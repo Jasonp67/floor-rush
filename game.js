@@ -652,8 +652,15 @@
     if (!titleWorld || !screens.title.classList.contains("is-active")) return;
     const t = performance.now() / 1000;
     titleWorld.player.position.x = Math.sin(t * 1.5) * 0.8;
+    titleWorld.player.position.y = 0.12 + Math.abs(Math.sin(t * 2.2)) * 0.35;
     titleWorld.player.rotation.y = Math.sin(t) * 0.15;
-    titleWorld.laneGroup.children.forEach((m, i) => {
+    const flames = titleWorld.player.getObjectByName("flames");
+    if (flames) {
+      flames.visible = true;
+      const pulse = 1.05 + Math.sin(t * 10) * 0.2;
+      flames.scale.set(pulse, 1.35 + Math.sin(t * 14) * 0.25, pulse);
+    }
+    titleWorld.laneGroup.children.forEach((m) => {
       m.position.z += 0.08;
       if (m.position.z > 6) m.position.z -= 160;
     });

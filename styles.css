@@ -131,11 +131,13 @@ button {
 }
 
 .hero {
+  margin-top: 0.75rem;
   padding: 0.85rem 1rem;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(10px);
   box-shadow: 0 12px 30px rgba(20, 6, 31, 0.12);
+  animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .top-bar {
@@ -177,7 +179,8 @@ button {
 .best-line {
   margin: 0.9rem 0 0;
   font-size: 0.9rem;
-  color: rgba(232, 251, 255, 0.75);
+  color: rgba(20, 6, 31, 0.7);
+  font-weight: 600;
 }
 
 .btn {
@@ -212,8 +215,6 @@ button {
   padding: 0.5rem 0.95rem;
   font-size: 0.8rem;
 }
-
-.hero { margin-top: 1rem; animation: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 .hero-preview {
   margin-top: 1rem;

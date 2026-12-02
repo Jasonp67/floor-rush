@@ -152,15 +152,23 @@
     matchScoreline: document.getElementById("match-scoreline"),
     matchClock: document.getElementById("match-clock"),
     matchPhase: document.getElementById("match-phase"),
+    matchWeather: document.getElementById("match-weather"),
+    matchLiveRating: document.getElementById("match-live-rating"),
     possHome: document.getElementById("poss-home"),
     possAway: document.getElementById("poss-away"),
     possFill: document.getElementById("poss-fill"),
+    momFill: document.getElementById("mom-fill"),
     board: document.getElementById("board"),
+    goalFlash: document.getElementById("goal-flash"),
+    matchTimeline: document.getElementById("match-timeline"),
+    matchStatsGrid: document.getElementById("match-stats-grid"),
+    matchZones: document.getElementById("match-zones"),
     comms: document.getElementById("comms"),
     instrRow: document.getElementById("instr-row"),
     btnDemand: document.getElementById("btn-demand"),
-    btnSimFast: document.getElementById("btn-sim-fast"),
+    btnSpeed: document.getElementById("btn-speed"),
     postKicker: document.getElementById("post-kicker"),
+    postTabloid: document.getElementById("post-tabloid"),
     postScore: document.getElementById("post-score"),
     postFixture: document.getElementById("post-fixture"),
     postRating: document.getElementById("post-rating"),
@@ -918,9 +926,60 @@
   }
 
   // ---------- MATCH SIM ----------
+  const WEATHERS = [
+    "Cool · Light breeze",
+    "Damp · Heavy pitch",
+    "Crisp evening · Floodlights",
+    "Warm · Still air",
+    "Windy · Swirling stands",
+  ];
+
+  function formationSlots(home) {
+    // 2-3 shape + GK abstract (5 outfield markers)
+    const xs = home ? [0.16, 0.28, 0.28, 0.42, 0.52] : [0.84, 0.72, 0.72, 0.58, 0.48];
+    const ys = [0.5, 0.28, 0.72, 0.38, 0.62];
+    return xs.map((x, i) => ({ x, y: ys[i] }));
+  }
+
+  function liveRatingEstimate(ms) {
+    let rating =
+      6.2 +
+      ms.hero.goals * 0.85 +
+      ms.hero.assists * 0.55 +
+      ms.hero.keyPasses * 0.12 +
+      ms.hero.shots * 0.08 +
+      ms.hero.involvements * 0.04;
+    return clamp(rating, 5.0, 9.4);
+  }
+
   function startMatchCentre(fixture) {
     const homeClub = fixture.home ? club(save.clubId) : club(fixture.oppId);
     const awayClub = fixture.home ? club(fixture.oppId) : club(save.clubId);
+    const homeSlots = formationSlots(true);
+    const awaySlots = formationSlots(false);
+    const units = [];
+    homeSlots.forEach((s, i) => {
+      units.push({
+        side: "home",
+        hero: fixture.home && i === 4,
+        x: s.x * BW,
+        y: s.y * BH,
+        tx: s.x * BW,
+        ty: s.y * BH,
+        color: homeClub.color,
+      });
+    });
+    awaySlots.forEach((s, i) => {
+      units.push({
+        side: "away",
+        hero: !fixture.home && i === 4,
+        x: s.x * BW,
+        y: s.y * BH,
+        tx: s.x * BW,
+        ty: s.y * BH,
+        color: awayClub.color,
+      });
+    });
     matchState = {
       fixture,
       homeClub,
@@ -929,9 +988,30 @@
       away: 0,
       minute: 0,
       possHome: 50,
+      momentum: 50,
       instr: "balanced",
       demandUsed: false,
+      speed: 1,
       events: [],
+      timeline: [],
+      ball: { x: BW / 2, y: BH / 2, trail: [] },
+      attackFocus: "mid",
+      units,
+      stats: {
+        shotsH: 0,
+        shotsA: 0,
+        sotH: 0,
+        sotA: 0,
+        xgH: 0,
+        xgA: 0,
+        cornersH: 0,
+        cornersA: 0,
+        foulsH: 0,
+        foulsA: 0,
+        zoneDef: 33,
+        zoneMid: 34,
+        zoneAtt: 33,
+      },
       hero: {
         goals: 0,
         assists: 0,
@@ -941,21 +1021,28 @@
         mins: 0,
         onPitch: true,
       },
+      goalPause: 0,
       done: false,
+      weather: pick(WEATHERS),
     };
     els.matchComp.textContent = "League · Match centre";
+    els.matchWeather.textContent = matchState.weather;
     els.comms.innerHTML = "";
+    els.matchTimeline.innerHTML = '<i class="playhead" id="tl-playhead"></i>';
     els.btnDemand.disabled = false;
     els.btnDemand.classList.remove("is-on");
+    els.btnSpeed.dataset.speed = "1";
+    els.btnSpeed.textContent = "Speed ×1";
+    els.goalFlash.hidden = true;
     document.querySelectorAll(".chip-btn[data-instr]").forEach((b) => {
       b.classList.toggle("is-on", b.dataset.instr === "balanced");
     });
     pushComm(0, "Teams are out. Quiet focus in the tunnel.", false);
     showScreen("match");
     updateMatchHeader();
-    drawBoard();
+    drawBoard(true);
     clearTimeout(matchTimer);
-    matchTimer = setTimeout(matchTick, 700);
+    matchTimer = setTimeout(matchTick, 650);
   }
 
   function updateMatchHeader() {
@@ -967,6 +1054,27 @@
     els.possHome.textContent = `${Math.round(ms.possHome)}%`;
     els.possAway.textContent = `${Math.round(100 - ms.possHome)}%`;
     els.possFill.style.width = `${ms.possHome}%`;
+    els.momFill.style.width = `${ms.momentum}%`;
+    els.matchLiveRating.textContent = `Your rating · ${liveRatingEstimate(ms).toFixed(1)}`;
+    const st = ms.stats;
+    els.matchStatsGrid.innerHTML = [
+      ["Shots", `${st.shotsH}–${st.shotsA}`],
+      ["On target", `${st.sotH}–${st.sotA}`],
+      ["xG", `${st.xgH.toFixed(1)}–${st.xgA.toFixed(1)}`],
+      ["Corners", `${st.cornersH}–${st.cornersA}`],
+    ]
+      .map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`)
+      .join("");
+    const z = [
+      ["Def third", st.zoneDef],
+      ["Middle", st.zoneMid],
+      ["Att third", st.zoneAtt],
+    ];
+    els.matchZones.innerHTML = z
+      .map(([l, v]) => `<div>${l}<i style="width:${clamp(v, 8, 100)}%"></i></div>`)
+      .join("");
+    const head = document.getElementById("tl-playhead");
+    if (head) head.style.left = `${(ms.minute / 90) * 100}%`;
   }
 
   function pushComm(minute, text, em) {
@@ -977,43 +1085,147 @@
     matchState.events.push({ minute, text, em });
   }
 
-  function drawBoard() {
+  function addTimelineGoal(homeTeam) {
+    const tick = document.createElement("span");
+    tick.className = `tick${homeTeam ? "" : " away"}`;
+    tick.style.left = `${(matchState.minute / 90) * 100}%`;
+    els.matchTimeline.appendChild(tick);
+    matchState.timeline.push({ minute: matchState.minute, home: homeTeam });
+  }
+
+  function flashGoal() {
+    els.goalFlash.hidden = false;
+    matchState.goalPause = 2;
+    setTimeout(() => {
+      if (els.goalFlash) els.goalFlash.hidden = true;
+    }, 900);
+  }
+
+  function moveBallToward(nx, ny) {
+    const b = matchState.ball;
+    b.trail.push({ x: b.x, y: b.y });
+    if (b.trail.length > 8) b.trail.shift();
+    b.x += (nx - b.x) * 0.45;
+    b.y += (ny - b.y) * 0.45;
+  }
+
+  function updateUnitTargets(homeAttacking) {
     const ms = matchState;
-    bctx.clearRect(0, 0, BW, BH);
-    // pitch
-    bctx.fillStyle = "#1b5c40";
-    bctx.fillRect(0, 0, BW, BH);
-    bctx.strokeStyle = "rgba(255,255,255,0.7)";
-    bctx.lineWidth = 2;
-    bctx.strokeRect(20, 20, BW - 40, BH - 40);
-    bctx.beginPath();
-    bctx.moveTo(BW / 2, 20);
-    bctx.lineTo(BW / 2, BH - 20);
-    bctx.stroke();
-    bctx.beginPath();
-    bctx.arc(BW / 2, BH / 2, 36, 0, Math.PI * 2);
-    bctx.stroke();
-    // abstract dots
-    const jitter = (seed) => Math.sin(ms.minute * 0.7 + seed) * 18;
-    for (let i = 0; i < 10; i++) {
-      const home = i < 5;
-      bctx.fillStyle = home ? ms.homeClub.color : "#c44";
-      const x = home ? 120 + (i % 5) * 40 + jitter(i) : BW - 120 - (i % 5) * 40 - jitter(i);
-      const y = 70 + (i % 5) * 45 + jitter(i + 3) * 0.4;
-      bctx.beginPath();
-      bctx.arc(x, y, i === 0 && ((home && ms.fixture.home) || (!home && !ms.fixture.home)) ? 8 : 6, 0, Math.PI * 2);
-      bctx.fill();
-      if (i === 0 && ((home && ms.fixture.home) || (!home && !ms.fixture.home))) {
-        bctx.strokeStyle = "#d7b15c";
-        bctx.stroke();
+    const ballX = ms.ball.x;
+    const ballY = ms.ball.y;
+    const push = ms.instr === "forward" ? 28 : ms.instr === "track" ? -18 : 0;
+    ms.units.forEach((u, i) => {
+      const base = formationSlots(u.side === "home")[i % 5];
+      let tx = base.x * BW;
+      let ty = base.y * BH;
+      // compress toward ball
+      tx = tx * 0.65 + ballX * 0.35;
+      ty = ty * 0.7 + ballY * 0.3;
+      if (u.side === "home") tx += push;
+      else tx -= push;
+      if (homeAttacking && u.side === "home") tx += 18;
+      if (!homeAttacking && u.side === "away") tx -= 18;
+      // hero seeks half-spaces
+      if (u.hero) {
+        tx = ballX + (u.side === "home" ? -12 : 12);
+        ty = clamp(ballY + Math.sin(ms.minute / 3 + i) * 26, 50, BH - 50);
       }
+      u.tx = clamp(tx, 40, BW - 40);
+      u.ty = clamp(ty, 40, BH - 40);
+      u.x += (u.tx - u.x) * 0.22;
+      u.y += (u.ty - u.y) * 0.22;
+    });
+  }
+
+  function drawBoard(init) {
+    const ms = matchState;
+    if (!ms) return;
+    const BW = els.board.width;
+    const BH = els.board.height;
+    bctx.clearRect(0, 0, BW, BH);
+
+    // stands / bowl
+    bctx.fillStyle = "#243040";
+    bctx.fillRect(0, 0, BW, BH);
+    // grass stripes
+    for (let i = 0; i < 14; i++) {
+      bctx.fillStyle = i % 2 ? "#1f6b48" : "#1a5d3e";
+      bctx.fillRect(24 + ((BW - 48) / 14) * i, 22, (BW - 48) / 14 + 1, BH - 44);
     }
-    // ball
-    const bx = BW * (0.25 + (ms.possHome / 100) * 0.5) + jitter(9);
-    const by = BH / 2 + jitter(2);
+    bctx.strokeStyle = "rgba(255,255,255,0.82)";
+    bctx.lineWidth = 2;
+    bctx.strokeRect(24, 22, BW - 48, BH - 44);
+    // halfway + circle
+    bctx.beginPath();
+    bctx.moveTo(BW / 2, 22);
+    bctx.lineTo(BW / 2, BH - 22);
+    bctx.stroke();
+    bctx.beginPath();
+    bctx.arc(BW / 2, BH / 2, 42, 0, Math.PI * 2);
+    bctx.stroke();
+    // boxes
+    bctx.strokeRect(24, BH * 0.22, 70, BH * 0.56);
+    bctx.strokeRect(BW - 94, BH * 0.22, 70, BH * 0.56);
+    bctx.strokeRect(24, BH * 0.34, 32, BH * 0.32);
+    bctx.strokeRect(BW - 56, BH * 0.34, 32, BH * 0.32);
+    // goals
+    bctx.fillStyle = "rgba(255,255,255,0.2)";
+    bctx.fillRect(12, BH * 0.38, 12, BH * 0.24);
+    bctx.fillRect(BW - 24, BH * 0.38, 12, BH * 0.24);
+    // center spot
     bctx.fillStyle = "#fff";
     bctx.beginPath();
-    bctx.arc(bx, by, 5, 0, Math.PI * 2);
+    bctx.arc(BW / 2, BH / 2, 3, 0, Math.PI * 2);
+    bctx.fill();
+
+    if (!init) updateUnitTargets(ms.attackFocus === "att" ? ms.fixture.home : Math.random() > 0.5);
+
+    // pass shadow / attack lane
+    bctx.strokeStyle = "rgba(255,255,255,0.08)";
+    bctx.beginPath();
+    bctx.moveTo(ms.ball.x, 22);
+    bctx.lineTo(ms.ball.x, BH - 22);
+    bctx.stroke();
+
+    // players
+    ms.units.forEach((u) => {
+      bctx.fillStyle = "rgba(0,0,0,0.25)";
+      bctx.beginPath();
+      bctx.ellipse(u.x, u.y + 7, 7, 3, 0, 0, Math.PI * 2);
+      bctx.fill();
+      bctx.fillStyle = u.color;
+      bctx.beginPath();
+      bctx.arc(u.x, u.y, u.hero ? 8 : 6.5, 0, Math.PI * 2);
+      bctx.fill();
+      if (u.hero) {
+        bctx.strokeStyle = "#d7b15c";
+        bctx.lineWidth = 2.5;
+        bctx.stroke();
+        bctx.fillStyle = "#fff";
+        bctx.font = "700 8px IBM Plex Sans, sans-serif";
+        bctx.textAlign = "center";
+        bctx.fillText("YOU", u.x, u.y - 12);
+      }
+    });
+
+    // ball trail
+    ms.ball.trail.forEach((p, i) => {
+      bctx.fillStyle = `rgba(255,255,255,${0.1 + i * 0.08})`;
+      bctx.beginPath();
+      bctx.arc(p.x, p.y, 2 + i * 0.2, 0, Math.PI * 2);
+      bctx.fill();
+    });
+    bctx.fillStyle = "rgba(0,0,0,0.3)";
+    bctx.beginPath();
+    bctx.ellipse(ms.ball.x, ms.ball.y + 5, 5, 2.5, 0, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.fillStyle = "#f5f5f5";
+    bctx.beginPath();
+    bctx.arc(ms.ball.x, ms.ball.y, 5, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.fillStyle = "#222";
+    bctx.beginPath();
+    bctx.arc(ms.ball.x - 1.5, ms.ball.y - 1, 1.6, 0, Math.PI * 2);
     bctx.fill();
   }
 
@@ -1029,33 +1241,85 @@
 
   function matchTick() {
     if (!matchState || matchState.done) return;
+    if (matchState.goalPause > 0) {
+      matchState.goalPause -= 1;
+      drawBoard();
+      matchTimer = setTimeout(matchTick, 380 / matchState.speed);
+      return;
+    }
+
     const step = matchState.minute >= 44 && matchState.minute < 45 ? 1 : irand(2, 5);
     matchState.minute = Math.min(90, matchState.minute + step);
     if (matchState.hero.onPitch) matchState.hero.mins = matchState.minute;
 
-    // possession drift
     const drift =
       (matchState.instr === "forward" ? -1.2 : matchState.instr === "track" ? 1.0 : 0) +
       rand(-2.5, 2.5);
     matchState.possHome = clamp(matchState.possHome + drift, 32, 68);
+    matchState.momentum = clamp(
+      matchState.momentum + (matchState.possHome - 50) * 0.08 + rand(-3, 3),
+      15,
+      85
+    );
+
+    // action zones accumulate
+    const st = matchState.stats;
+    const focusRoll = Math.random();
+    if (focusRoll < matchState.possHome / 300) {
+      st.zoneAtt = clamp(st.zoneAtt + 2, 10, 70);
+      st.zoneDef = clamp(st.zoneDef - 1, 10, 70);
+      matchState.attackFocus = "att";
+    } else if (focusRoll < 0.45) {
+      st.zoneMid = clamp(st.zoneMid + 2, 10, 70);
+      matchState.attackFocus = "mid";
+    } else {
+      st.zoneDef = clamp(st.zoneDef + 2, 10, 70);
+      st.zoneAtt = clamp(st.zoneAtt - 1, 10, 70);
+      matchState.attackFocus = "def";
+    }
+    const zsum = st.zoneDef + st.zoneMid + st.zoneAtt;
+    st.zoneDef = Math.round((st.zoneDef / zsum) * 100);
+    st.zoneMid = Math.round((st.zoneMid / zsum) * 100);
+    st.zoneAtt = 100 - st.zoneDef - st.zoneMid;
+
+    // ball drifts with possession / attack
+    const targetX =
+      BW * (0.22 + (matchState.possHome / 100) * 0.56) +
+      (matchState.attackFocus === "att" ? 30 : matchState.attackFocus === "def" ? -30 : 0);
+    const targetY = BH * (0.35 + Math.random() * 0.3);
+    moveBallToward(targetX, targetY);
 
     const minute = matchState.minute;
-    if (minute === 45) pushComm(45, "Half-time. Instructions still apply for the restart.", true);
+    if (minute === 45) {
+      pushComm(
+        45,
+        `HT · xG ${st.xgH.toFixed(1)}–${st.xgA.toFixed(1)} · Poss ${Math.round(matchState.possHome)}%`,
+        true
+      );
+    }
 
-    // chance events
-    const attackHome = Math.random() < matchState.possHome / 220;
-    const attackAway = Math.random() < (100 - matchState.possHome) / 220;
+    const attackHome = Math.random() < matchState.possHome / 210;
+    const attackAway = Math.random() < (100 - matchState.possHome) / 210;
     if (attackHome) resolveAttack(true);
     else if (attackAway) resolveAttack(false);
-    else if (Math.random() < involvementChance()) {
-      heroMoment();
-    } else if (Math.random() < 0.25) {
-      pushComm(minute, pick([
-        "Patient build-up in midfield.",
-        "Referee lets a firm challenge go.",
-        "Both sides probing for space.",
-        "Crowd lifts after a crunching tackle.",
-      ]), false);
+    else if (Math.random() < involvementChance()) heroMoment();
+    else if (Math.random() < 0.2) {
+      if (Math.random() < 0.35) {
+        if (Math.random() < 0.5) st.foulsH += 1;
+        else st.foulsA += 1;
+        pushComm(minute, pick(["Soft foul in midfield.", "Referee pulls play back.", "Shirt tug spotted."]), false);
+      } else {
+        pushComm(
+          minute,
+          pick([
+            "Patient build-up in midfield.",
+            "Switcher finds the far touchline.",
+            "Crowd lifts after a crunching tackle.",
+            "Keeper claims a looping cross.",
+          ]),
+          false
+        );
+      }
     }
 
     updateMatchHeader();
@@ -1065,71 +1329,117 @@
       finishMatch();
       return;
     }
-    matchTimer = setTimeout(matchTick, matchState.minute === 45 ? 900 : 520);
+    const delay = (matchState.minute === 45 ? 900 : 480) / matchState.speed;
+    matchTimer = setTimeout(matchTick, delay);
   }
 
   function resolveAttack(homeAttacking) {
     const ms = matchState;
+    const st = ms.stats;
     const heroIsHome = ms.fixture.home;
     const heroAttacking = homeAttacking === heroIsHome;
     const fin = save.attrs.finishing + save.attrs.composure * 0.4 + save.sharpness * 0.04;
     const chance = heroAttacking ? 0.22 + fin / 120 : 0.2;
     const quality = Math.random();
+    const xgBite = rand(0.04, 0.28);
+
+    // push ball into box
+    moveBallToward(homeAttacking ? BW * 0.82 : BW * 0.18, BH * (0.35 + Math.random() * 0.3));
+
+    if (Math.random() < 0.18) {
+      if (homeAttacking) st.cornersH += 1;
+      else st.cornersA += 1;
+      pushComm(ms.minute, "Corner won.", false);
+    }
+
     if (heroAttacking && Math.random() < involvementChance() + 0.1) {
       ms.hero.involvements += 1;
+      if (homeAttacking) {
+        st.shotsH += 1;
+        st.xgH += xgBite;
+      } else {
+        st.shotsA += 1;
+        st.xgA += xgBite;
+      }
       if (quality < chance) {
-        // goal by hero or assist chain
         if (Math.random() < 0.55) {
           ms.hero.goals += 1;
           ms.hero.shots += 1;
-          if (homeAttacking) ms.home += 1;
-          else ms.away += 1;
+          if (homeAttacking) {
+            ms.home += 1;
+            st.sotH += 1;
+          } else {
+            ms.away += 1;
+            st.sotA += 1;
+          }
+          ms.momentum = clamp(ms.momentum + (heroIsHome === homeAttacking ? 12 : -12), 10, 90);
           pushComm(ms.minute, `${save.name} finishes — clinical movement!`, true);
+          addTimelineGoal(homeAttacking);
+          flashGoal();
         } else {
           ms.hero.assists += 1;
           ms.hero.keyPasses += 1;
-          if (homeAttacking) ms.home += 1;
-          else ms.away += 1;
+          if (homeAttacking) {
+            ms.home += 1;
+            st.sotH += 1;
+          } else {
+            ms.away += 1;
+            st.sotA += 1;
+          }
           pushComm(ms.minute, `Keyed by ${save.name} — teammate taps in.`, true);
+          addTimelineGoal(homeAttacking);
+          flashGoal();
         }
       } else if (quality < chance + 0.25) {
         ms.hero.shots += 1;
-        pushComm(ms.minute, `${save.name} forces a save.`, true);
+        if (homeAttacking) st.sotH += 1;
+        else st.sotA += 1;
+        pushComm(ms.minute, `${save.name} forces a save. (xG ${xgBite.toFixed(2)})`, true);
       } else {
         pushComm(ms.minute, `${save.name} involved; move breaks down.`, false);
       }
       return;
     }
-    // generic team chance
-    if (quality < 0.2) {
-      if (homeAttacking) ms.home += 1;
-      else ms.away += 1;
-      pushComm(
-        ms.minute,
-        `Goal for ${homeAttacking ? ms.homeClub.short : ms.awayClub.short}!`,
-        true
-      );
+
+    if (homeAttacking) {
+      st.shotsH += 1;
+      st.xgH += xgBite * 0.85;
     } else {
-      pushComm(
-        ms.minute,
-        pick([
-          "Shot skewed wide.",
-          "Cross claimed by the keeper.",
-          "Dense block in the box.",
-        ]),
-        false
-      );
+      st.shotsA += 1;
+      st.xgA += xgBite * 0.85;
+    }
+    if (quality < 0.2) {
+      if (homeAttacking) {
+        ms.home += 1;
+        st.sotH += 1;
+      } else {
+        ms.away += 1;
+        st.sotA += 1;
+      }
+      ms.momentum = clamp(ms.momentum + (homeAttacking ? 10 : -10), 10, 90);
+      pushComm(ms.minute, `Goal for ${homeAttacking ? ms.homeClub.short : ms.awayClub.short}!`, true);
+      addTimelineGoal(homeAttacking);
+      flashGoal();
+    } else if (quality < 0.4) {
+      if (homeAttacking) st.sotH += 1;
+      else st.sotA += 1;
+      pushComm(ms.minute, pick(["Saved!", "Deflected over.", "Keeper holds."]), false);
+    } else {
+      pushComm(ms.minute, pick(["Shot skewed wide.", "Cross claimed by the keeper.", "Dense block in the box."]), false);
     }
   }
 
   function heroMoment() {
     const ms = matchState;
     ms.hero.involvements += 1;
+    const heroUnit = ms.units.find((u) => u.hero);
+    if (heroUnit) moveBallToward(heroUnit.x, heroUnit.y);
     const line = pick([
       `${save.name} drops into a pocket and switches play.`,
       `${save.name} presses high — turnover won.`,
       `${save.name} asks for it between the lines.`,
       `Smart angle from ${save.name}; recycled.`,
+      `${save.name} carries into the half-space.`,
     ]);
     pushComm(ms.minute, line, true);
   }
@@ -1231,16 +1541,28 @@
 
     write();
 
+    const xgLine = `${ms.stats.xgH.toFixed(1)}–${ms.stats.xgA.toFixed(1)}`;
+    let tabloid = "GRITTY SHIFT BETWEEN THE LINES";
+    if (ms.hero.goals >= 2) tabloid = "LOCAL HERO BAGS A BRACE";
+    else if (ms.hero.goals === 1) tabloid = "COLE ON THE SCORESHEET";
+    else if (res === "W") tabloid = "JOB DONE — DESK QUIET FOR A NIGHT";
+    else if (res === "L" && ms.stats.xgH > ms.stats.xgA) tabloid = "OUTPLAYED THE XG — STILL LOST";
+    else if (res === "L") tabloid = "ROUGH NIGHT UNDER THE LIGHTS";
+    else tabloid = "POINTS SHARED AFTER TIGHT SCRAP";
+
     els.postKicker.textContent = res === "W" ? "Win" : res === "L" ? "Defeat" : "Draw";
+    els.postTabloid.textContent = tabloid;
     els.postScore.textContent = `${ms.home}–${ms.away}`;
     els.postFixture.textContent = `${ms.homeClub.name} ${ms.home}–${ms.away} ${ms.awayClub.name}`;
     els.postRating.textContent = rating.toFixed(1);
     kv(els.postKv, [
       ["Minutes", String(ms.hero.mins)],
-      ["Goals", String(ms.hero.goals)],
-      ["Assists", String(ms.hero.assists)],
+      ["Goals / Ast", `${ms.hero.goals} / ${ms.hero.assists}`],
+      ["Shots (match)", `${ms.stats.shotsH}–${ms.stats.shotsA}`],
+      ["xG", xgLine],
       ["Result", res],
     ]);
+    gains.unshift(`Match xG ${xgLine}`);
     els.postGains.innerHTML = gains.map((g) => `<div>${g}</div>`).join("");
     showScreen("post");
   }
@@ -1445,6 +1767,15 @@
     els.btnDemand.disabled = true;
     els.btnDemand.classList.add("is-on");
     pushComm(matchState.minute, `${save.name} demands the ball more.`, true);
+  };
+
+  els.btnSpeed.onclick = () => {
+    if (!matchState) return;
+    const next = matchState.speed === 1 ? 2 : matchState.speed === 2 ? 3 : 1;
+    matchState.speed = next;
+    els.btnSpeed.dataset.speed = String(next);
+    els.btnSpeed.textContent = `Speed ×${next}`;
+    els.btnSpeed.classList.toggle("is-on", next > 1);
   };
 
   els.btnPostOk.onclick = () => {

@@ -267,12 +267,26 @@
           </div>
         </header>
         <div class="match-board box">
+          <div class="match-meta-line">
+            <span id="match-weather">Cool · Light breeze</span>
+            <span id="match-live-rating">Your rating · 6.5</span>
+          </div>
           <div class="poss">
             <span id="poss-home">50%</span>
             <div class="poss-bar"><i id="poss-fill"></i></div>
             <span id="poss-away">50%</span>
           </div>
-          <canvas id="board" width="640" height="360" aria-label="Tactical board"></canvas>
+          <div class="momentum">
+            <span>Momentum</span>
+            <div class="poss-bar mom"><i id="mom-fill"></i></div>
+          </div>
+          <div class="board-wrap">
+            <canvas id="board" width="720" height="400" aria-label="Tactical board"></canvas>
+            <div id="goal-flash" class="goal-flash" hidden>GOAL</div>
+          </div>
+          <div class="timeline" id="match-timeline" aria-label="Match timeline"></div>
+          <div class="match-stats-grid" id="match-stats-grid"></div>
+          <div class="zones" id="match-zones"></div>
           <ul class="comms" id="comms"></ul>
         </div>
         <div class="box match-instr">
@@ -290,15 +304,15 @@
             <button type="button" class="chip-btn" id="btn-demand" data-once="1">
               Demand ball
             </button>
+            <button type="button" class="chip-btn" id="btn-speed" data-speed="1">
+              Speed ×1
+            </button>
           </div>
           <p class="hint">
-            You don’t control every touch — shape the game like FM. Instructions
-            nudge involvement and risk.
+            FM-style match centre: watch the 2D pitch, shape the game with
+            instructions — no arcade dribbling.
           </p>
         </div>
-        <button type="button" class="btn primary" id="btn-sim-fast" hidden>
-          Finish match
-        </button>
       </section>
 
       <!-- POST -->
@@ -307,6 +321,7 @@
           <p class="kicker" id="post-kicker">Full time</p>
           <h1 id="post-score">1–0</h1>
           <p class="blurb" id="post-fixture">Riverside Rovers 1–0 Millbridge</p>
+          <p class="tabloid" id="post-tabloid">LOCAL LAD STEADIES THE SHIP</p>
           <div class="ovr-row">
             <div class="ovr-big"><span>Rating</span><strong id="post-rating">7.2</strong></div>
             <dl class="kv tight" id="post-kv"></dl>

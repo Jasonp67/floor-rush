@@ -164,17 +164,20 @@ button { cursor: pointer; border: 0; background: none; }
 
 .tabs {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   overflow-x: auto;
   padding-bottom: 2px;
   border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
+.tabs::-webkit-scrollbar { height: 4px; }
 .tab {
   flex: 0 0 auto;
-  padding: 0.55rem 0.7rem;
+  padding: 0.5rem 0.55rem;
   border-radius: 8px 8px 0 0;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 650;
   position: relative;
 }
@@ -443,10 +446,16 @@ button { cursor: pointer; border: 0; background: none; }
 .fixture-list .done { color: var(--muted); }
 
 .link-reset {
-  margin: 0.25rem auto 0;
+  margin: 0.65rem auto 0.25rem;
   color: var(--muted);
   font-size: 0.75rem;
   text-decoration: underline;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.shell .tab-panels {
+  padding-bottom: 0.25rem;
 }
 
 .match-top {

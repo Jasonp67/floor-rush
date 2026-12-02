@@ -220,15 +220,17 @@
     return CLUBS.find((c) => c.id === id) || CLUBS[0];
   }
 
-  function leagueClubs() {
-    const tier = club(save.clubId).tier;
+  function leagueClubs(clubId) {
+    const id = clubId || (save && save.clubId) || "rovers";
+    const tier = club(id).tier;
     return CLUBS.filter((c) => c.tier === tier);
   }
 
   function caFromAttrs(a) {
+    // Map 1–20 FM-style attrs to a CA-like 40–160 band for the desk
     const keys = [...TECH, ...MENTAL.slice(0, 5), ...PHYS.slice(0, 5)].map((x) => x[0]);
-    const sum = keys.reduce((s, k) => s + (a[k] || 10), 0);
-    return clamp(Math.round(sum / keys.length), 20, 180);
+    const avg = keys.reduce((s, k) => s + (a[k] || 10), 0) / keys.length;
+    return clamp(Math.round(avg * 7.2 + 8), 40, 180);
   }
 
   function moraleWord(v) {
@@ -338,7 +340,7 @@
   }
 
   function buildFixtures(clubId) {
-    const peers = leagueClubs().filter((c) => c.id !== clubId);
+    const peers = leagueClubs(clubId).filter((c) => c.id !== clubId);
     const fixtures = [];
     // 6 matchdays demo
     for (let i = 0; i < 6; i++) {
@@ -541,12 +543,10 @@
       .join("");
   }
 
-  function renderInbox() {
-    renderChrome();
+  function renderInboxList() {
     els.mailList.innerHTML = "";
     if (!save.inbox.length) {
       els.mailList.innerHTML = `<li><button type="button"><span class="from">Empty</span><span class="subj">No messages</span></button></li>`;
-      els.mailBody.innerHTML = `<p class="empty">Nothing in the inbox.</p>`;
       return;
     }
     save.inbox.forEach((m) => {
@@ -560,18 +560,25 @@
       li.appendChild(btn);
       els.mailList.appendChild(li);
     });
-    if (selectedMail) openMail(selectedMail);
   }
 
-  function openMail(id) {
+  function renderInbox() {
+    renderChrome();
+    renderInboxList();
+    if (!save.inbox.length) {
+      els.mailBody.innerHTML = `<p class="empty">Nothing in the inbox.</p>`;
+      return;
+    }
+    if (selectedMail && save.inbox.some((m) => m.id === selectedMail)) {
+      paintMailBody(selectedMail);
+    } else {
+      els.mailBody.innerHTML = `<p class="empty">Select a message.</p>`;
+    }
+  }
+
+  function paintMailBody(id) {
     const m = save.inbox.find((x) => x.id === id);
     if (!m) return;
-    selectedMail = id;
-    m.unread = false;
-    write();
-    renderChrome();
-    document.querySelectorAll(".mail-list button").forEach((b) => b.classList.remove("is-on", "unread"));
-    renderInbox();
     let actions = "";
     if (m.actions) {
       actions = `<div class="row-actions" style="margin-top:0.8rem">${m.actions
@@ -585,6 +592,17 @@
     els.mailBody.querySelectorAll(".mail-act").forEach((btn) => {
       btn.onclick = () => handleMailAction(+btn.dataset.mail, btn.dataset.act);
     });
+  }
+
+  function openMail(id) {
+    const m = save.inbox.find((x) => x.id === id);
+    if (!m) return;
+    selectedMail = id;
+    m.unread = false;
+    write();
+    renderChrome();
+    renderInboxList();
+    paintMailBody(id);
   }
 
   function handleMailAction(mailId, act) {

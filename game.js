@@ -195,22 +195,22 @@
           emissiveIntensity: 1.4,
         })
       );
-      outer.rotation.x = Math.PI;
-      outer.position.set(x, 0.2, 1.05);
+      outer.rotation.x = Math.PI / 2;
+      outer.position.set(x, 0.12, -1.05);
       flameGroup.add(outer);
       const mid = new THREE.Mesh(
         new THREE.ConeGeometry(0.16, 0.95, 8),
         mat("#ffe678", { emissive: "#ffd36a", emissiveIntensity: 1.5 })
       );
-      mid.rotation.x = Math.PI;
-      mid.position.set(x, 0.2, 0.85);
+      mid.rotation.x = Math.PI / 2;
+      mid.position.set(x, 0.12, -0.85);
       flameGroup.add(mid);
       const core = new THREE.Mesh(
         new THREE.ConeGeometry(0.09, 0.55, 6),
         mat("#ffffff", { emissive: "#ffffff", emissiveIntensity: 1.2 })
       );
-      core.rotation.x = Math.PI;
-      core.position.set(x, 0.2, 0.62);
+      core.rotation.x = Math.PI / 2;
+      core.position.set(x, 0.12, -0.62);
       flameGroup.add(core);
     });
     // trailing glow discs
@@ -222,7 +222,7 @@
           emissiveIntensity: 1.1,
         })
       );
-      blob.position.set((k % 2 ? -0.12 : 0.12), 0.18, 1.35 + k * 0.28);
+      blob.position.set((k % 2 ? -0.12 : 0.12), 0.1, -(1.35 + k * 0.28));
       flameGroup.add(blob);
     }
     g.add(flameGroup);
@@ -672,7 +672,7 @@
     const t = performance.now() / 1000;
     titleWorld.player.position.x = Math.sin(t * 1.5) * 0.8;
     titleWorld.player.position.y = 0.2 + Math.abs(Math.sin(t * 2.2)) * 0.28;
-    titleWorld.player.rotation.y = Math.sin(t) * 0.12;
+    titleWorld.player.rotation.y = Math.PI + Math.sin(t) * 0.12;
     const flames = titleWorld.player.getObjectByName("flames");
     if (flames) {
       flames.visible = true;

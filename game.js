@@ -306,7 +306,7 @@
           vy: 0,
           facing: team === "home" ? 1 : -1,
           radius: isHero ? 14 : 12,
-          pace: isHero ? save.stats.pac : club.attack * 0.7 + rand(0, 15),
+          pace: isHero ? save.stats.pac : club.attack * 0.85 + rand(5, 18),
           stamina: 100,
           color: club.color,
           accent: club.accent,
@@ -388,7 +388,9 @@
     const b = match.ball;
     if (b.owner) return;
     const d = Math.hypot(b.x - p.x, b.y - p.y);
-    if (d < p.radius + 10 && Math.hypot(b.vx, b.vy) < 5.5) {
+    const reach = p.hero ? p.radius + 9 : p.radius + 11;
+    const catchSpeed = p.hero ? 4.8 : 6.2;
+    if (d < reach && Math.hypot(b.vx, b.vy) < catchSpeed) {
       b.owner = p;
       b.vx = 0;
       b.vy = 0;
@@ -438,9 +440,9 @@
     const sho = save.stats.sho / 99;
     const com = save.stats.com / 99;
     const fit = save.fitness / 100;
-    const power = 7 + power01 * (8 + sho * 7);
-    const accuracy = clamp(0.55 + sho * 0.25 + com * 0.2 - (1 - fit) * 0.15, 0.35, 0.95);
-    const err = (1 - accuracy) * rand(-55, 55);
+    const power = 5.5 + power01 * (6.5 + sho * 5.5);
+    const accuracy = clamp(0.42 + sho * 0.22 + com * 0.18 - (1 - fit) * 0.2, 0.28, 0.88);
+    const err = (1 - accuracy) * rand(-80, 80);
     releaseBall(p, (dx / dist) * power, (dy / dist) * power + err * 0.04);
     match.heroStats.shots += 1;
     match.lastPasser = null;
@@ -458,7 +460,7 @@
 
     if (b.owner === p) {
       const distGoal = Math.abs(goalX - p.x);
-      if (distGoal < 170 && Math.random() < 0.025) {
+      if (distGoal < 150 && Math.random() < 0.018) {
         const dx = goalX - p.x;
         const dy = H / 2 - p.y + rand(-30, 30);
         const dist = Math.hypot(dx, dy) || 1;
@@ -597,7 +599,7 @@
         b.vy *= -0.75;
         b.y = clamp(b.y, 55, H - 55);
       }
-      const inGoalMouth = b.y > H * 0.35 && b.y < H * 0.65;
+      const inGoalMouth = b.y > H * 0.38 && b.y < H * 0.62;
       if (b.x < 28) {
         if (inGoalMouth) registerGoal("away");
         else {

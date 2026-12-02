@@ -385,7 +385,7 @@ button {
 }
 
 .match-screen {
-  padding: calc(10px + var(--safe-t)) 8px calc(8px + var(--safe-b));
+  padding: calc(8px + var(--safe-t)) 8px calc(6px + var(--safe-b));
   background: #083224;
   overflow: hidden;
 }
@@ -439,11 +439,14 @@ button {
 #pitch {
   display: block;
   width: 100%;
-  height: auto;
+  flex: 1;
+  min-height: 280px;
+  max-height: none;
   border-radius: 14px;
   background: #0f6b45;
   box-shadow: var(--shadow);
   touch-action: none;
+  object-fit: contain;
 }
 
 .power-wrap {
@@ -478,15 +481,16 @@ button {
 }
 
 .match-controls {
-  margin-top: auto;
+  margin-top: 6px;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 6px;
-  padding-top: 8px;
+  padding-top: 4px;
+  flex-shrink: 0;
 }
 
 .ctrl {
-  min-height: 52px;
+  min-height: 46px;
   border-radius: 12px;
   background: rgba(243, 255, 248, 0.12);
   color: var(--foam);
@@ -572,4 +576,12 @@ button {
 
 @media (min-width: 720px) {
   #app { max-width: 560px; }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  .match-hud { margin-bottom: 2px; }
+  #pitch { min-height: 0; }
+  .ctrl { min-height: 40px; font-size: 1rem; }
+  .touch-hint { display: none; }
+  .power-wrap { margin-top: 2px; }
 }

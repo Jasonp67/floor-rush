@@ -8,157 +8,191 @@
     />
     <meta
       name="description"
-      content="Vice Rush — endless neon getaway. Dodge heat, flip for boosts, spend Vice Coins on skins."
+      content="Rising Boots — side-on football career. Train, play matches, climb the leagues."
     />
-    <meta name="theme-color" content="#12051c" />
+    <meta name="theme-color" content="#0b3d2e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <title>Vice Rush</title>
+    <title>Rising Boots</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Teko:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="atmosphere" aria-hidden="true">
-      <div class="sky"></div>
-      <div class="neon-haze"></div>
-    </div>
-
-    <main id="app">
-      <section id="screen-title" class="screen is-active" aria-label="Title">
-        <div class="top-bar">
-          <button type="button" class="wallet" id="btn-wallet" aria-label="Open shop">
-            <span class="coin-icon" aria-hidden="true"></span>
-            <span id="title-coins">0</span>
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-shop">Shop</button>
-        </div>
-        <div class="hero">
-          <p class="brand">Vice Rush</p>
-          <h1 class="headline">Surf the strip.</h1>
-          <p class="sub">
-            Bright neon getaway. Dodge heat, flip for boosts, unlock riders —
-            built to pop on the store shelf.
+    <div id="app">
+      <!-- INTRO / CREATE -->
+      <section id="screen-create" class="screen is-active" aria-label="Create player">
+        <div class="create-wrap">
+          <p class="eyebrow">Demo career</p>
+          <h1 class="logo">Rising Boots</h1>
+          <p class="lede">
+            You’re one player. Side-on matches, real attributes, and a climb from
+            park pitches to the big clubs.
           </p>
-          <div class="cta-row">
-            <button type="button" class="btn btn-primary" id="btn-start">Play</button>
-            <button type="button" class="btn btn-ghost" id="btn-how">How to play</button>
-          </div>
-          <p class="best-line" id="title-best" hidden></p>
-        </div>
-            <div class="hero-preview" aria-hidden="true">
-          <div id="title-stage" class="title-stage"></div>
+
+          <label class="field">
+            <span>Player name</span>
+            <input id="input-name" type="text" maxlength="16" autocomplete="off" value="Jamie Cole" />
+          </label>
+
+          <label class="field">
+            <span>Position</span>
+            <select id="input-pos">
+              <option value="ST">Striker</option>
+              <option value="CAM" selected>Attacking mid</option>
+              <option value="CM">Central mid</option>
+              <option value="W">Winger</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Strong foot</span>
+            <select id="input-foot">
+              <option value="R" selected>Right</option>
+              <option value="L">Left</option>
+            </select>
+          </label>
+
+          <button type="button" class="btn btn-primary" id="btn-create">Start career</button>
+          <p class="fine">Short demo · local save on this device</p>
         </div>
       </section>
 
-      <section id="screen-how" class="screen" aria-label="How to play" hidden>
+      <!-- HUB -->
+      <section id="screen-hub" class="screen" aria-label="Career hub" hidden>
+        <header class="hub-top">
+          <div>
+            <p class="club" id="hub-club">Riverside Rovers</p>
+            <h2 id="hub-name">Jamie Cole</h2>
+            <p class="meta" id="hub-meta">Week 1 · Season 1</p>
+          </div>
+          <div class="wallet-stack">
+            <div class="pill gold" id="hub-money">£250</div>
+            <div class="pill" id="hub-wage">Wage £40</div>
+          </div>
+        </header>
+
+        <div class="card player-card">
+          <div class="ovr-block">
+            <span class="ovr-label">OVR</span>
+            <strong id="hub-ovr">62</strong>
+            <span class="pos-badge" id="hub-pos">CAM</span>
+          </div>
+          <div class="stat-grid" id="hub-stats"></div>
+          <div class="bars">
+            <div class="bar-row">
+              <span>Fitness</span>
+              <div class="track"><i id="bar-fitness"></i></div>
+              <b id="hub-fitness">100%</b>
+            </div>
+            <div class="bar-row">
+              <span>Morale</span>
+              <div class="track"><i id="bar-morale" class="morale"></i></div>
+              <b id="hub-morale">Good</b>
+            </div>
+            <div class="bar-row">
+              <span>Form</span>
+              <div class="form" id="hub-form">— — — — —</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card next-card">
+          <p class="eyebrow">Next match</p>
+          <h3 id="next-fixture">vs Millbridge FC</h3>
+          <p class="meta" id="next-detail">League · Home</p>
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary" id="btn-play">Play match</button>
+            <button type="button" class="btn btn-ghost" id="btn-train">Train</button>
+          </div>
+        </div>
+
+        <div class="record" id="hub-record">0 apps · 0 goals · 0 assists</div>
+        <button type="button" class="linkish" id="btn-reset">Reset demo career</button>
+      </section>
+
+      <!-- TRAIN -->
+      <section id="screen-train" class="screen" aria-label="Training" hidden>
         <div class="panel">
-          <p class="brand brand-sm">Vice Rush</p>
-          <h2>How to play</h2>
-          <ol class="howto">
-            <li>Swipe or tap left / right to change lanes.</li>
-            <li>Swipe up or tap Jump to hop obstacles — land flips for boost.</li>
-            <li>Swipe down to slide under signs.</li>
-            <li>Collect coins for skins. Miss too many hits and you’re busted.</li>
-          </ol>
-          <button type="button" class="btn btn-primary" id="btn-how-back">Got it</button>
+          <p class="eyebrow">Training ground</p>
+          <h2>Pick a session</h2>
+          <p class="lede tight">One session per week in this demo. Costs fitness, pays attributes.</p>
+          <div class="train-grid" id="train-grid"></div>
+          <button type="button" class="btn btn-ghost" id="btn-train-back">Back to hub</button>
         </div>
       </section>
 
-      <section id="screen-shop" class="screen" aria-label="Shop" hidden>
-        <div class="panel shop-panel">
-          <div class="shop-head">
+      <!-- MATCH -->
+      <section id="screen-match" class="screen match-screen" aria-label="Match" hidden>
+        <div class="match-hud">
+          <div class="scoreboard">
+            <span id="score-home">Rovers</span>
+            <strong id="score-line">0–0</strong>
+            <span id="score-away">Millbridge</span>
+          </div>
+          <div class="clock" id="match-clock">0'</div>
+          <div class="stamina-mini">
+            <span>STA</span>
+            <div class="track"><i id="bar-stamina"></i></div>
+          </div>
+        </div>
+        <canvas id="pitch" width="960" height="540" aria-label="Side-on pitch"></canvas>
+        <div class="power-wrap" id="power-wrap" hidden>
+          <span>Shot power</span>
+          <div class="power-track"><i id="power-bar"></i></div>
+        </div>
+        <p class="touch-hint" id="match-hint">Hold Shoot for power · Pass finds a teammate</p>
+        <div class="match-controls">
+          <button type="button" class="ctrl" id="btn-left" aria-label="Left">◀</button>
+          <button type="button" class="ctrl" id="btn-sprint">Sprint</button>
+          <button type="button" class="ctrl" id="btn-pass">Pass</button>
+          <button type="button" class="ctrl ctrl-shoot" id="btn-shoot">Shoot</button>
+          <button type="button" class="ctrl" id="btn-right" aria-label="Right">▶</button>
+        </div>
+      </section>
+
+      <!-- POST MATCH -->
+      <section id="screen-post" class="screen" aria-label="Match result" hidden>
+        <div class="panel">
+          <p class="eyebrow" id="post-result">Full time</p>
+          <h2 id="post-score">1–0</h2>
+          <p class="meta" id="post-fixture">Rising Boots 1–0 Millbridge</p>
+
+          <div class="rating-row">
             <div>
-              <p class="brand brand-sm">Vice Rush</p>
-              <h2>Shop</h2>
+              <span class="ovr-label">Match rating</span>
+              <strong class="rating" id="post-rating">7.4</strong>
             </div>
-            <div class="wallet wallet-static">
-              <span class="coin-icon" aria-hidden="true"></span>
-              <span id="shop-coins">0</span>
-            </div>
+            <ul class="post-stats" id="post-stats"></ul>
           </div>
-          <h3 class="shop-section">Rider skins</h3>
-          <div class="skin-grid" id="skin-grid"></div>
-          <h3 class="shop-section">Vice Coin packs</h3>
-          <div class="iap-grid" id="iap-grid"></div>
-          <h3 class="shop-section">Premium</h3>
-          <div class="iap-grid" id="premium-grid"></div>
-          <p class="shop-note">
-            Coin packs &amp; Remove Ads use a demo checkout on this web build.
-            Unlocks save on this device.
-          </p>
-          <button type="button" class="btn btn-primary" id="btn-shop-back">Back</button>
-        </div>
-      </section>
 
-      <section id="screen-game" class="screen screen-game" aria-label="Gameplay" hidden>
-        <div class="game-hud">
-          <div class="wallet wallet-static">
-            <span class="coin-icon" aria-hidden="true"></span>
-            <span id="hud-coins">0</span>
-          </div>
-          <div class="meter">
-            <span class="meter-label" id="hud-boost-label">Boost</span>
-            <div class="meter-track"><span id="hud-boost"></span></div>
-          </div>
-          <div class="hud-dist"><span id="hud-score">0</span><small>m</small></div>
-        </div>
-        <div id="game-stage" class="game-stage" aria-label="Vice Rush 3D track"></div>
-        <div class="touch-hint" id="touch-hint">Swipe to steer · Up jump · Down slide</div>
-        <div class="game-controls">
-          <button type="button" class="ctrl" id="btn-left" aria-label="Left">‹</button>
-          <button type="button" class="ctrl" id="btn-slide" aria-label="Slide">Slide</button>
-          <button type="button" class="ctrl" id="btn-jump" aria-label="Jump">Jump</button>
-          <button type="button" class="ctrl" id="btn-right" aria-label="Right">›</button>
-        </div>
-      </section>
-
-      <section id="screen-over" class="screen" aria-label="Run over" hidden>
-        <div class="panel over-panel">
-          <p class="brand brand-sm">Vice Rush</p>
-          <h2 id="over-title">Busted.</h2>
-          <p class="over-score">
-            <span class="over-score-label">Distance</span>
-            <span class="over-score-value" id="over-score">0</span>
-          </p>
-          <p class="over-meta" id="over-meta"></p>
-          <p class="over-coins" id="over-coins"></p>
+          <div class="gains" id="post-gains"></div>
           <div class="cta-row">
-            <button type="button" class="btn btn-primary" id="btn-again">Ride again</button>
-            <button type="button" class="btn btn-ghost" id="btn-home">Title</button>
-            <button type="button" class="btn btn-ghost" id="btn-over-shop">Shop</button>
+            <button type="button" class="btn btn-primary" id="btn-post-hub">Continue</button>
           </div>
         </div>
       </section>
-    </main>
 
-    <div id="ad-banner" class="ad-banner" hidden>
-      <div class="ad-inner">
-        <span class="ad-kicker">Ad</span>
-        <span class="ad-copy" id="ad-copy">Neon Motors — drive hotter.</span>
-        <button type="button" class="ad-cta" id="btn-remove-ads">Remove ads</button>
-      </div>
-    </div>
-
-    <div id="iap-modal" class="iap-modal" hidden>
-      <div class="iap-card">
-        <p class="brand brand-sm">Checkout</p>
-        <h3 id="iap-title">Coin pack</h3>
-        <p id="iap-desc" class="iap-desc"></p>
-        <p class="iap-price" id="iap-price"></p>
-        <div class="cta-row">
-          <button type="button" class="btn btn-primary" id="iap-confirm">Buy</button>
-          <button type="button" class="btn btn-ghost" id="iap-cancel">Cancel</button>
+      <!-- CONTRACT -->
+      <section id="screen-offer" class="screen" aria-label="Contract offer" hidden>
+        <div class="panel offer">
+          <p class="eyebrow">Contract offer</p>
+          <h2 id="offer-club">Harbor United</h2>
+          <p class="lede tight" id="offer-blurb">They watched your last game and want you now.</p>
+          <p class="wage-big" id="offer-wage">£180 / week</p>
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary" id="btn-accept">Sign</button>
+            <button type="button" class="btn btn-ghost" id="btn-reject">Stay put</button>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="./vendor/three.min.js"></script>
     <script src="./game.js"></script>
   </body>
 </html>

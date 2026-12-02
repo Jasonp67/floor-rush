@@ -1,1111 +1,134 @@
 (() => {
   "use strict";
 
-  if (!window.THREE) {
-    console.error("Three.js failed to load");
-    return;
-  }
+  const SAVE_KEY = "rising-boots-demo-v1";
 
-  const THREE = window.THREE;
-  const SAVE_KEY = "vice-rush-3d-v1";
-  const LANES = [-1, 0, 1];
-  const LANE_X = 2.2;
-
-  const SKINS = [
-    { id: "cyan", name: "Neon Runner", price: 0, accent: "#2de2e6", torso: "#1ec8d0" },
-    { id: "sunset", name: "Sunset Fade", price: 120, accent: "#ff7a45", torso: "#d45520" },
-    { id: "vice", name: "Vice Magenta", price: 200, accent: "#ff2d95", torso: "#c2186a" },
-    { id: "gold", name: "Gold Rush", price: 350, accent: "#ffd36a", torso: "#c9a227" },
-    { id: "ghost", name: "Ghost White", price: 500, accent: "#e8fbff", torso: "#9bb0b8" },
-    { id: "heat", name: "Heatwave", price: 750, accent: "#ff3b6b", torso: "#8a1f38" },
+  const CLUBS = [
+    { id: "rovers", name: "Riverside Rovers", tier: 1, wage: 40, attack: 48, defense: 50, color: "#1e6b4a", accent: "#e8f7ee" },
+    { id: "mill", name: "Millbridge FC", tier: 2, wage: 90, attack: 56, defense: 55, color: "#1c3d7a", accent: "#dce8ff" },
+    { id: "county", name: "County Athletic", tier: 3, wage: 160, attack: 64, defense: 62, color: "#7a1c2e", accent: "#ffe0e6" },
+    { id: "harbor", name: "Harbor United", tier: 4, wage: 260, attack: 72, defense: 70, color: "#0f4f6b", accent: "#dff6ff" },
+    { id: "capital", name: "Capital City", tier: 5, wage: 420, attack: 80, defense: 78, color: "#4a1570", accent: "#f0e0ff" },
   ];
 
-  const COIN_PACKS = [
-    { id: "pack_s", name: "Street Stash", coins: 150, price: "$0.99", blurb: "A quick top-up for a new skin." },
-    { id: "pack_m", name: "Neon Bundle", coins: 500, price: "$2.99", blurb: "Best value for regular riders." },
-    { id: "pack_l", name: "Vice Vault", coins: 1200, price: "$5.99", blurb: "Stack coins for the whole shop." },
+  const TRAININGS = [
+    { id: "shooting", name: "Finishing lane", blurb: "+SHO, small COM. −12 fitness", costFit: 12, gains: { sho: 2, com: 1 } },
+    { id: "passing", name: "Rondo circles", blurb: "+PAS, +DRI. −10 fitness", costFit: 10, gains: { pas: 2, dri: 1 } },
+    { id: "speed", name: "Sprint repeats", blurb: "+PAC, +STA. −14 fitness", costFit: 14, gains: { pac: 2, sta: 1 } },
+    { id: "gym", name: "Gym & recovery", blurb: "+STA, restore fitness", costFit: -18, gains: { sta: 2 }, morale: -4 },
   ];
 
-  const REMOVE_ADS = {
-    id: "remove_ads",
-    name: "Remove Ads",
-    price: "$3.99",
-    blurb: "Hide banner ads forever on this device.",
-  };
-
-  const AD_LINES = [
-    "Neon Motors — drive hotter.",
-    "Palm Fuel — fill up, peel out.",
-    "Leonida Loans — cash before sunrise.",
-    "Vice Radio 103.9 — no commercials… wait.",
+  const STAT_KEYS = [
+    { key: "pac", label: "PAC" },
+    { key: "sho", label: "SHO" },
+    { key: "pas", label: "PAS" },
+    { key: "dri", label: "DRI" },
+    { key: "sta", label: "STA" },
+    { key: "com", label: "COM" },
   ];
-
-  const NEON_WORDS = ["VICE", "PALM", "24", "NEON", "RUSH", "HOT", "WAVE", "CLUB"];
 
   const screens = {
-    title: document.getElementById("screen-title"),
-    how: document.getElementById("screen-how"),
-    shop: document.getElementById("screen-shop"),
-    game: document.getElementById("screen-game"),
-    over: document.getElementById("screen-over"),
+    create: document.getElementById("screen-create"),
+    hub: document.getElementById("screen-hub"),
+    train: document.getElementById("screen-train"),
+    match: document.getElementById("screen-match"),
+    post: document.getElementById("screen-post"),
+    offer: document.getElementById("screen-offer"),
   };
 
   const els = {
-    start: document.getElementById("btn-start"),
-    how: document.getElementById("btn-how"),
-    howBack: document.getElementById("btn-how-back"),
-    shop: document.getElementById("btn-shop"),
-    wallet: document.getElementById("btn-wallet"),
-    shopBack: document.getElementById("btn-shop-back"),
-    overShop: document.getElementById("btn-over-shop"),
-    again: document.getElementById("btn-again"),
-    home: document.getElementById("btn-home"),
-    left: document.getElementById("btn-left"),
-    right: document.getElementById("btn-right"),
-    jump: document.getElementById("btn-jump"),
-    slide: document.getElementById("btn-slide"),
-    titleCoins: document.getElementById("title-coins"),
-    shopCoins: document.getElementById("shop-coins"),
-    hudCoins: document.getElementById("hud-coins"),
-    hudScore: document.getElementById("hud-score"),
-    hudBoost: document.getElementById("hud-boost"),
-    titleBest: document.getElementById("title-best"),
-    touchHint: document.getElementById("touch-hint"),
-    skinGrid: document.getElementById("skin-grid"),
-    iapGrid: document.getElementById("iap-grid"),
-    premiumGrid: document.getElementById("premium-grid"),
-    overTitle: document.getElementById("over-title"),
-    overScore: document.getElementById("over-score"),
-    overMeta: document.getElementById("over-meta"),
-    overCoins: document.getElementById("over-coins"),
+    name: document.getElementById("input-name"),
+    pos: document.getElementById("input-pos"),
+    foot: document.getElementById("input-foot"),
+    create: document.getElementById("btn-create"),
+    hubClub: document.getElementById("hub-club"),
+    hubName: document.getElementById("hub-name"),
+    hubMeta: document.getElementById("hub-meta"),
+    hubMoney: document.getElementById("hub-money"),
+    hubWage: document.getElementById("hub-wage"),
+    hubOvr: document.getElementById("hub-ovr"),
+    hubPos: document.getElementById("hub-pos"),
+    hubStats: document.getElementById("hub-stats"),
+    barFitness: document.getElementById("bar-fitness"),
+    hubFitness: document.getElementById("hub-fitness"),
+    barMorale: document.getElementById("bar-morale"),
+    hubMorale: document.getElementById("hub-morale"),
+    hubForm: document.getElementById("hub-form"),
+    nextFixture: document.getElementById("next-fixture"),
+    nextDetail: document.getElementById("next-detail"),
+    hubRecord: document.getElementById("hub-record"),
+    play: document.getElementById("btn-play"),
+    train: document.getElementById("btn-train"),
+    reset: document.getElementById("btn-reset"),
+    trainGrid: document.getElementById("train-grid"),
+    trainBack: document.getElementById("btn-train-back"),
+    canvas: document.getElementById("pitch"),
+    scoreHome: document.getElementById("score-home"),
+    scoreAway: document.getElementById("score-away"),
+    scoreLine: document.getElementById("score-line"),
+    clock: document.getElementById("match-clock"),
+    barStamina: document.getElementById("bar-stamina"),
+    powerWrap: document.getElementById("power-wrap"),
+    powerBar: document.getElementById("power-bar"),
+    matchHint: document.getElementById("match-hint"),
+    btnLeft: document.getElementById("btn-left"),
+    btnRight: document.getElementById("btn-right"),
+    btnSprint: document.getElementById("btn-sprint"),
+    btnPass: document.getElementById("btn-pass"),
+    btnShoot: document.getElementById("btn-shoot"),
+    postResult: document.getElementById("post-result"),
+    postScore: document.getElementById("post-score"),
+    postFixture: document.getElementById("post-fixture"),
+    postRating: document.getElementById("post-rating"),
+    postStats: document.getElementById("post-stats"),
+    postGains: document.getElementById("post-gains"),
+    postHub: document.getElementById("btn-post-hub"),
+    offerClub: document.getElementById("offer-club"),
+    offerBlurb: document.getElementById("offer-blurb"),
+    offerWage: document.getElementById("offer-wage"),
+    accept: document.getElementById("btn-accept"),
+    reject: document.getElementById("btn-reject"),
     toast: document.getElementById("toast"),
-    adBanner: document.getElementById("ad-banner"),
-    adCopy: document.getElementById("ad-copy"),
-    btnRemoveAds: document.getElementById("btn-remove-ads"),
-    iapModal: document.getElementById("iap-modal"),
-    iapTitle: document.getElementById("iap-title"),
-    iapDesc: document.getElementById("iap-desc"),
-    iapPrice: document.getElementById("iap-price"),
-    iapConfirm: document.getElementById("iap-confirm"),
-    iapCancel: document.getElementById("iap-cancel"),
-    gameStage: document.getElementById("game-stage"),
-    titleStage: document.getElementById("title-stage"),
   };
 
-  const defaultSave = () => ({
-    coins: 100,
-    best: 0,
-    ownedSkins: ["cyan"],
-    equippedSkin: "cyan",
-    adsRemoved: false,
-  });
+  const ctx = els.canvas.getContext("2d");
+  const W = els.canvas.width;
+  const H = els.canvas.height;
 
-  function loadSave() {
-    try {
-      return { ...defaultSave(), ...JSON.parse(localStorage.getItem(SAVE_KEY) || "{}") };
-    } catch {
-      return defaultSave();
-    }
-  }
+  let save = null;
+  let toastTimer = 0;
+  let pendingOffer = null;
+  let match = null;
+  let raf = 0;
+  let lastTs = 0;
 
-  let save = loadSave();
-  const writeSave = () => localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-
-  const state = {
-    running: false,
-    distance: 0,
-    coinsRun: 0,
-    flips: 0,
-    hits: 0,
-    speed: 18,
-    boost: 0,
-    lane: 0,
-    x: 0,
-    y: 0,
-    vy: 0,
-    grounded: true,
-    sliding: false,
-    slideUntil: 0,
-    flipRot: 0,
-    flipping: false,
-    invulnUntil: 0,
-    entities: [],
-    spawnAt: 0,
-    raf: 0,
-    lastTs: 0,
-    pendingIap: null,
-    toastTimer: 0,
-    shake: 0,
-    fovPunch: 0,
-    bursts: [],
-    clock: new THREE.Clock(),
+  const input = {
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+    sprint: false,
+    shootHeld: false,
+    shootPower: 0,
   };
 
-  let audioCtx = null;
-  let world = null;
-  let titleWorld = null;
-
-  function skin() {
-    return SKINS.find((s) => s.id === save.equippedSkin) || SKINS[0];
+  function clamp(n, a, b) {
+    return Math.max(a, Math.min(b, n));
   }
 
-  function hex(c) {
-    return new THREE.Color(c);
+  function rand(a, b) {
+    return a + Math.random() * (b - a);
   }
 
-  function mat(color, opts = {}) {
-    const m = new THREE.MeshStandardMaterial({
-      color: hex(color),
-      emissive: hex(opts.emissive || "#000000"),
-      emissiveIntensity: opts.emissiveIntensity || 0,
-      roughness: opts.roughness != null ? opts.roughness : 0.42,
-      metalness: opts.metalness != null ? opts.metalness : 0.08,
-      flatShading: false,
-      ...opts.extra,
-    });
-    return m;
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  function glow(color, intensity = 1) {
-    return new THREE.MeshBasicMaterial({
-      color: hex(color),
-      transparent: true,
-      opacity: Math.min(1, 0.35 + intensity * 0.35),
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      toneMapped: false,
-    });
-  }
-
-  // Lightweight selective bloom (bright-pass + dual blur + composite)
-  function createBloom(renderer) {
-    const maxDpr = Math.min(window.devicePixelRatio || 1, 2);
-    let rtType = THREE.UnsignedByteType;
-    try {
-      const gl = renderer.getContext();
-      if (gl.getExtension("EXT_color_buffer_half_float") || gl.getExtension("EXT_color_buffer_float")) {
-        rtType = THREE.HalfFloatType;
-      }
-    } catch (_) {}
-    const rtScene = new THREE.WebGLRenderTarget(1, 1, {
-      type: rtType,
-      samples: 0,
-    });
-    const rtBright = rtScene.clone();
-    const rtBlurA = rtScene.clone();
-    const rtBlurB = rtScene.clone();
-
-    const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial());
-    const quadScene = new THREE.Scene();
-    quadScene.add(quad);
-
-    const brightMat = new THREE.ShaderMaterial({
-      uniforms: {
-        tDiffuse: { value: null },
-        threshold: { value: 0.72 },
-        knee: { value: 0.35 },
-      },
-      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
-      fragmentShader: `
-        uniform sampler2D tDiffuse; uniform float threshold; uniform float knee; varying vec2 vUv;
-        void main(){
-          vec4 c = texture2D(tDiffuse, vUv);
-          float b = max(max(c.r, c.g), c.b);
-          float soft = clamp(b - threshold + knee, 0.0, 2.0 * knee);
-          soft = (soft * soft) / (4.0 * knee + 1e-4);
-          float contrib = max(b - threshold, soft);
-          gl_FragColor = vec4(c.rgb * contrib / max(b, 1e-4), 1.0);
-        }`,
-    });
-
-    const blurMat = new THREE.ShaderMaterial({
-      uniforms: {
-        tDiffuse: { value: null },
-        direction: { value: new THREE.Vector2(1, 0) },
-        resolution: { value: new THREE.Vector2(1, 1) },
-      },
-      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
-      fragmentShader: `
-        uniform sampler2D tDiffuse; uniform vec2 direction; uniform vec2 resolution; varying vec2 vUv;
-        void main(){
-          vec2 off = direction / resolution;
-          vec4 c = texture2D(tDiffuse, vUv) * 0.227027;
-          c += texture2D(tDiffuse, vUv + off * 1.384615) * 0.316216;
-          c += texture2D(tDiffuse, vUv - off * 1.384615) * 0.316216;
-          c += texture2D(tDiffuse, vUv + off * 3.230769) * 0.070270;
-          c += texture2D(tDiffuse, vUv - off * 3.230769) * 0.070270;
-          gl_FragColor = c;
-        }`,
-    });
-
-    const combineMat = new THREE.ShaderMaterial({
-      uniforms: {
-        tScene: { value: null },
-        tBloom: { value: null },
-        strength: { value: 0.72 },
-        vignette: { value: 0.18 },
-      },
-      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
-      fragmentShader: `
-        uniform sampler2D tScene; uniform sampler2D tBloom; uniform float strength; uniform float vignette; varying vec2 vUv;
-        void main(){
-          vec3 base = texture2D(tScene, vUv).rgb;
-          vec3 bloom = texture2D(tBloom, vUv).rgb * strength;
-          vec3 col = base + bloom;
-          float d = distance(vUv, vec2(0.5));
-          col *= 1.0 - smoothstep(0.35, 0.95, d) * vignette;
-          gl_FragColor = vec4(col, 1.0);
-        }`,
-    });
-
-    function setSize(w, h) {
-      const rw = Math.max(2, Math.floor(w * maxDpr));
-      const rh = Math.max(2, Math.floor(h * maxDpr));
-      const bw = Math.max(2, Math.floor(rw * 0.5));
-      const bh = Math.max(2, Math.floor(rh * 0.5));
-      rtScene.setSize(rw, rh);
-      rtBright.setSize(bw, bh);
-      rtBlurA.setSize(bw, bh);
-      rtBlurB.setSize(bw, bh);
-      blurMat.uniforms.resolution.value.set(bw, bh);
-    }
-
-    function render(scene, camera) {
-      const prev = renderer.getRenderTarget();
-      renderer.setRenderTarget(rtScene);
-      renderer.clear();
-      renderer.render(scene, camera);
-
-      quad.material = brightMat;
-      brightMat.uniforms.tDiffuse.value = rtScene.texture;
-      renderer.setRenderTarget(rtBright);
-      renderer.clear();
-      renderer.render(quadScene, quadCam);
-
-      // 2-pass blur twice for soft neon halo
-      for (let i = 0; i < 2; i++) {
-        quad.material = blurMat;
-        blurMat.uniforms.tDiffuse.value = i === 0 ? rtBright.texture : rtBlurB.texture;
-        blurMat.uniforms.direction.value.set(1, 0);
-        renderer.setRenderTarget(rtBlurA);
-        renderer.clear();
-        renderer.render(quadScene, quadCam);
-
-        blurMat.uniforms.tDiffuse.value = rtBlurA.texture;
-        blurMat.uniforms.direction.value.set(0, 1);
-        renderer.setRenderTarget(rtBlurB);
-        renderer.clear();
-        renderer.render(quadScene, quadCam);
-      }
-
-      quad.material = combineMat;
-      combineMat.uniforms.tScene.value = rtScene.texture;
-      combineMat.uniforms.tBloom.value = rtBlurB.texture;
-      renderer.setRenderTarget(prev);
-      renderer.render(quadScene, quadCam);
-    }
-
-    function dispose() {
-      [rtScene, rtBright, rtBlurA, rtBlurB].forEach((r) => r.dispose());
-      [brightMat, blurMat, combineMat].forEach((m) => m.dispose());
-      quad.geometry.dispose();
-    }
-
-    return { setSize, render, dispose, combineMat };
-  }
-
-  function makeNeonSign(text, color) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 96;
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, 256, 96);
-    ctx.fillStyle = "rgba(8,2,16,0.55)";
-    ctx.fillRect(8, 16, 240, 64);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(12, 20, 232, 56);
-    ctx.font = "700 42px Teko, Impact, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = color;
-    ctx.fillText(text, 128, 50);
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const board = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.4, 0.9),
-      new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false })
-    );
-    const halo = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.6, 1.05),
-      glow(color, 0.9)
-    );
-    halo.position.z = -0.02;
-    const g = new THREE.Group();
-    g.add(halo, board);
-    g.userData.neonPulse = true;
-    return g;
-  }
-
-  function makeThrusterParticles() {
-    const count = 64;
-    const geo = new THREE.BufferGeometry();
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const ages = new Float32Array(count);
-    const cOrange = hex("#ff7a45");
-    const cGold = hex("#ffe678");
-    for (let i = 0; i < count; i++) {
-      ages[i] = Math.random();
-      positions[i * 3 + 2] = -1 - Math.random() * 2;
-      const c = i % 2 ? cOrange : cGold;
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    const matP = new THREE.PointsMaterial({
-      size: 0.28,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.95,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      sizeAttenuation: true,
-      toneMapped: false,
-    });
-    const points = new THREE.Points(geo, matP);
-    points.name = "thrusterParticles";
-    points.userData.ages = ages;
-    points.frustumCulled = false;
-    return points;
-  }
-
-  function updateThrusterParticles(points, power, dt) {
-    if (!points) return;
-    const pos = points.geometry.attributes.position.array;
-    const ages = points.userData.ages;
-    const count = ages.length;
-    for (let i = 0; i < count; i++) {
-      ages[i] += dt * (1.8 + power * 3.5);
-      if (ages[i] > 1) {
-        ages[i] = Math.random() * 0.2;
-        pos[i * 3] = (Math.random() - 0.5) * 0.55;
-        pos[i * 3 + 1] = 0.05 + Math.random() * 0.2;
-        pos[i * 3 + 2] = -0.55;
-      } else {
-        pos[i * 3 + 2] -= (2.8 + power * 6) * dt;
-        pos[i * 3 + 1] += Math.sin(ages[i] * 12 + i) * 0.01;
-        pos[i * 3] *= 1 + dt * 0.4;
-      }
-    }
-    points.geometry.attributes.position.needsUpdate = true;
-    points.material.size = 0.14 + power * 0.22;
-    points.material.opacity = 0.55 + power * 0.4;
-  }
-
-  function spawnBurst(root, x, y, z, color, n = 18) {
-    const group = new THREE.Group();
-    group.position.set(x, y, z);
-    const bits = [];
-    for (let i = 0; i < n; i++) {
-      const m = new THREE.Mesh(
-        new THREE.SphereGeometry(0.08 + Math.random() * 0.08, 6, 6),
-        glow(color, 1.2)
-      );
-      const vel = new THREE.Vector3(
-        (Math.random() - 0.5) * 4,
-        2 + Math.random() * 3,
-        (Math.random() - 0.5) * 4
-      );
-      m.userData.vel = vel;
-      group.add(m);
-      bits.push(m);
-    }
-    root.add(group);
-    state.bursts.push({ group, bits, life: 0.55 });
-  }
-
-  function updateBursts(dt) {
-    state.bursts = state.bursts.filter((b) => {
-      b.life -= dt;
-      b.bits.forEach((m) => {
-        m.userData.vel.y -= 8 * dt;
-        m.position.addScaledVector(m.userData.vel, dt);
-        m.scale.multiplyScalar(0.96);
-      });
-      if (b.life <= 0) {
-        b.group.parent?.remove(b.group);
-        return false;
-      }
-      return true;
-    });
-  }
-
-  function makeHuman(accent, torso, opts = {}) {
-    const g = new THREE.Group();
-    g.userData.kind = "human";
-    g.userData.accent = accent;
-    g.userData.torso = torso;
-
-    const board = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.72, 0.78, 0.16, 28),
-      mat(accent, { emissive: accent, emissiveIntensity: 0.85, roughness: 0.35, metalness: 0.35 })
-    );
-    board.position.y = 0.1;
-    board.userData.part = "board";
-    g.add(board);
-
-    const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.74, 0.055, 10, 28),
-      mat("#ffffff", { emissive: "#ffffff", emissiveIntensity: 0.35, roughness: 0.25 })
-    );
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = 0.16;
-    g.add(rim);
-
-    const underGlow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.95, 28),
-      glow(accent, 1.1)
-    );
-    underGlow.rotation.x = -Math.PI / 2;
-    underGlow.position.y = 0.02;
-    underGlow.name = "underGlow";
-    g.add(underGlow);
-
-    // Thruster cones + particles
-    const flameGroup = new THREE.Group();
-    flameGroup.name = "flames";
-    [-0.3, 0, 0.3].forEach((x, i) => {
-      const outer = new THREE.Mesh(
-        new THREE.ConeGeometry(0.26, 1.25, 12),
-        mat(i === 1 ? "#ffd36a" : "#ff7a45", {
-          emissive: i === 1 ? "#ffe678" : "#ff5a1f",
-          emissiveIntensity: 1.15,
-          roughness: 0.4,
-        })
-      );
-      outer.rotation.x = Math.PI / 2;
-      outer.position.set(x, 0.1, -1.0);
-      flameGroup.add(outer);
-      const core = new THREE.Mesh(
-        new THREE.ConeGeometry(0.1, 0.7, 8),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })
-      );
-      core.rotation.x = Math.PI / 2;
-      core.position.set(x, 0.1, -0.7);
-      flameGroup.add(core);
-      const aura = new THREE.Mesh(
-        new THREE.SphereGeometry(0.22, 10, 10),
-        glow(i === 1 ? "#ffe678" : "#ff7a45", 1.3)
-      );
-      aura.position.set(x, 0.1, -0.55);
-      flameGroup.add(aura);
-    });
-    const particles = makeThrusterParticles();
-    flameGroup.add(particles);
-    g.add(flameGroup);
-
-    // Articulated body
-    const bodyRoot = new THREE.Group();
-    bodyRoot.name = "bodyRoot";
-    bodyRoot.position.y = 0.22;
-    g.add(bodyRoot);
-
-    const hips = new THREE.Group();
-    hips.name = "hips";
-    bodyRoot.add(hips);
-
-    const torsoM = new THREE.Mesh(
-      new THREE.SphereGeometry(0.42, 20, 20),
-      mat(torso, { emissive: torso, emissiveIntensity: 0.55, roughness: 0.45, metalness: 0.12 })
-    );
-    torsoM.position.y = 0.56;
-    torsoM.scale.set(0.95, 1.08, 0.85);
-    torsoM.userData.part = "torso";
-    hips.add(torsoM);
-
-    const collar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.28, 0.05, 8, 18),
-      mat(accent, { emissive: accent, emissiveIntensity: 0.45 })
-    );
-    collar.position.y = 0.9;
-    collar.rotation.x = Math.PI / 2;
-    collar.userData.part = "hair";
-    hips.add(collar);
-
-    const head = new THREE.Group();
-    head.name = "head";
-    head.position.y = 1.08;
-    hips.add(head);
-
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 20), mat("#ffe0c2", { emissive: "#ffb089", emissiveIntensity: 0.22, roughness: 0.55 }));
-    skull.userData.part = "head";
-    head.add(skull);
-
-    const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 16, 16),
-      mat(accent, { emissive: accent, emissiveIntensity: 0.35 })
-    );
-    hair.position.set(0, 0.14, -0.04);
-    hair.scale.set(1.08, 0.72, 1.08);
-    hair.userData.part = "hair";
-    head.add(hair);
-
-    [-0.26, 0.26].forEach((x) => {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), mat(accent, { emissive: accent, emissiveIntensity: 0.25 }));
-      puff.position.set(x, 0.06, 0.02);
-      puff.userData.part = "hair";
-      head.add(puff);
-    });
-
-    if (!opts.hat) {
-      const shades = new THREE.Mesh(
-        new THREE.BoxGeometry(0.36, 0.09, 0.07),
-        mat("#12051c", { emissive: "#2de2e6", emissiveIntensity: 0.45, metalness: 0.6, roughness: 0.25 })
-      );
-      shades.position.set(0, 0.02, 0.24);
-      head.add(shades);
-      // smile
-      const smile = new THREE.Mesh(
-        new THREE.TorusGeometry(0.08, 0.018, 6, 12, Math.PI),
-        mat("#c45a6a", { emissive: "#ff7a9a", emissiveIntensity: 0.15 })
-      );
-      smile.position.set(0, -0.1, 0.26);
-      smile.rotation.x = Math.PI;
-      head.add(smile);
-    } else {
-      const hat = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.28, 0.34, 0.2, 14),
-        mat("#1a1224", { emissive: "#ff2d95", emissiveIntensity: 0.35 })
-      );
-      hat.position.y = 0.24;
-      head.add(hat);
-      const brim = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.4, 0.4, 0.04, 16),
-        mat("#1a1224", { emissive: "#ff2d95", emissiveIntensity: 0.2 })
-      );
-      brim.position.y = 0.14;
-      head.add(brim);
-    }
-
-    const limbMat = mat(torso, { roughness: 0.65 });
-    [-0.2, 0.2].forEach((x, i) => {
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.28, 4, 10), limbMat.clone());
-      leg.position.set(x * 1.15, 0.12, 0.08);
-      leg.name = i === 0 ? "legL" : "legR";
-      leg.userData.part = "limb";
-      hips.add(leg);
-
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.26, 4, 10), limbMat.clone());
-      arm.position.set(x * 1.65, 0.62, 0.1);
-      arm.name = i === 0 ? "armL" : "armR";
-      arm.userData.part = "limb";
-      hips.add(arm);
-    });
-
-    g.scale.setScalar(opts.scale || 1);
-    return g;
-  }
-
-  function animateRider(player, now, opts) {
-    const { grounded, sliding, flipping, boost, speed } = opts;
-    const t = now / 1000;
-    const hips = player.getObjectByName("hips");
-    const head = player.getObjectByName("head");
-    const legL = player.getObjectByName("legL");
-    const legR = player.getObjectByName("legR");
-    const armL = player.getObjectByName("armL");
-    const armR = player.getObjectByName("armR");
-    const under = player.getObjectByName("underGlow");
-    const run = 8 + speed * 0.15 + boost * 4;
-    const swing = Math.sin(t * run) * (grounded && !sliding ? 0.85 : 0.18);
-
-    if (hips) {
-      hips.rotation.z = grounded && !sliding ? Math.sin(t * run) * 0.12 : 0;
-      hips.position.y = grounded && !sliding ? Math.abs(Math.sin(t * run)) * 0.08 : 0;
-    }
-    if (head) head.rotation.y = Math.sin(t * 2.2) * 0.08;
-    if (legL && legR) {
-      legL.rotation.x = sliding ? 1.1 : swing;
-      legR.rotation.x = sliding ? 1.1 : -swing;
-    }
-    if (armL && armR) {
-      armL.rotation.x = flipping ? -0.8 : -swing * 0.85;
-      armR.rotation.x = flipping ? -0.8 : swing * 0.85;
-      armL.rotation.z = 0.35;
-      armR.rotation.z = -0.35;
-    }
-    if (under) {
-      const s = 1 + Math.sin(t * 10) * 0.08 + boost * 0.35;
-      under.scale.set(s, s, s);
-      under.material.opacity = 0.35 + boost * 0.4;
-    }
-  }
-
-  function makeBuilding(x, z, w, h, d, color, neon) {
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, d),
-      mat(color, { roughness: 0.55, metalness: 0.02, emissive: color, emissiveIntensity: 0.35 })
-    );
-    body.position.y = h / 2;
-    g.add(body);
-
-    // Window grid with emissive panes
-    const cols = 3;
-    const rows = Math.max(4, Math.floor(h / 1.35));
-    const winW = (w * 0.7) / cols;
-    const winH = 0.35;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        if (Math.random() < 0.18) continue;
-        const lit = Math.random() > 0.35;
-        const win = new THREE.Mesh(
-          new THREE.PlaneGeometry(winW * 0.72, winH),
-          lit
-            ? mat("#fff0c2", { emissive: Math.random() > 0.5 ? "#ffd36a" : "#2de2e6", emissiveIntensity: 0.7 + Math.random() * 0.5, roughness: 0.4 })
-            : mat("#2a1838", { roughness: 0.9 })
-        );
-        const face = x < 0 ? 1 : -1;
-        win.position.set(
-          (c - (cols - 1) / 2) * winW,
-          1.0 + r * (h / (rows + 0.4)),
-          face * (d / 2 + 0.03)
-        );
-        if (x > 0) win.rotation.y = Math.PI;
-        if (lit) win.userData.flicker = 0.5 + Math.random();
-        g.add(win);
-      }
-    }
-
-    const neonBar = new THREE.Mesh(
-      new THREE.BoxGeometry(w * 0.6, 0.32, 0.12),
-      mat(neon, { emissive: neon, emissiveIntensity: 1.2, roughness: 0.3, metalness: 0.2 })
-    );
-    neonBar.position.set(0, h * 0.78, x < 0 ? d / 2 + 0.1 : -d / 2 - 0.1);
-    if (x > 0) neonBar.rotation.y = Math.PI;
-    neonBar.userData.neonPulse = true;
-    g.add(neonBar);
-
-    const neonHalo = new THREE.Mesh(
-      new THREE.PlaneGeometry(w * 0.75, 0.55),
-      glow(neon, 1)
-    );
-    neonHalo.position.copy(neonBar.position);
-    neonHalo.position.z += x < 0 ? 0.05 : -0.05;
-    if (x > 0) neonHalo.rotation.y = Math.PI;
-    g.add(neonHalo);
-
-    if (Math.random() > 0.45) {
-      const sign = makeNeonSign(NEON_WORDS[(Math.abs(Math.floor(z)) + Math.floor(w * 10)) % NEON_WORDS.length], neon);
-      sign.position.set(0, h * 0.45, x < 0 ? d / 2 + 0.2 : -d / 2 - 0.2);
-      if (x > 0) sign.rotation.y = Math.PI;
-      g.add(sign);
-    }
-
-    g.position.set(x, 0, z);
-    g.userData.city = true;
-    return g;
-  }
-
-  function makePalm(x, z) {
-    const g = new THREE.Group();
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.1, 0.18, 2.5, 8),
-      mat("#e89a4a", { roughness: 0.85 })
-    );
-    trunk.position.y = 1.25;
-    g.add(trunk);
-    for (let i = 0; i < 5; i++) {
-      const leaf = new THREE.Mesh(
-        new THREE.SphereGeometry(0.55, 10, 10),
-        mat(i % 2 ? "#3ddc84" : "#2bb673", { roughness: 0.7 })
-      );
-      const a = (i / 5) * Math.PI * 2;
-      leaf.position.set(Math.cos(a) * 0.45, 2.55 + Math.sin(i) * 0.08, Math.sin(a) * 0.45);
-      leaf.scale.set(1.1, 0.35, 0.7);
-      leaf.userData.sway = 0.8 + i * 0.1;
-      g.add(leaf);
-    }
-    g.position.set(x, 0, z);
-    g.userData.palm = true;
-    return g;
-  }
-
-  function makeCoin() {
-    const g = new THREE.Group();
-    const coin = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.34, 0.34, 0.1, 24),
-      mat("#ffd36a", { emissive: "#ffb347", emissiveIntensity: 0.95, metalness: 0.55, roughness: 0.3 })
-    );
-    coin.rotation.x = Math.PI / 2;
-    g.add(coin);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 8, 20), glow("#ffe678", 1));
-    ring.rotation.x = Math.PI / 2;
-    g.add(ring);
-    g.position.y = 1.05;
-    return g;
-  }
-
-  function makeBarrier() {
-    const g = new THREE.Group();
-    const base = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.35, 0.42, 0.35, 14),
-      mat("#ff4d6d", { emissive: "#ff2d55", emissiveIntensity: 0.4 })
-    );
-    base.position.y = 0.2;
-    g.add(base);
-    const mid = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.22, 0.28, 0.55, 14),
-      mat("#ff7a45", { emissive: "#ff7a45", emissiveIntensity: 0.25 })
-    );
-    mid.position.y = 0.6;
-    g.add(mid);
-    const top = new THREE.Mesh(
-      new THREE.SphereGeometry(0.2, 14, 14),
-      mat("#ffd36a", { emissive: "#ffd36a", emissiveIntensity: 0.55 })
-    );
-    top.position.y = 0.95;
-    g.add(top);
-    const halo = new THREE.Mesh(new THREE.CircleGeometry(0.55, 16), glow("#ff4d6d", 0.8));
-    halo.rotation.x = -Math.PI / 2;
-    halo.position.y = 0.03;
-    g.add(halo);
-    return g;
-  }
-
-  function makeSign() {
-    const g = new THREE.Group();
-    const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.3, 8), mat("#8b6914"));
-    postL.position.set(-1.1, 1.15, 0);
-    const postR = postL.clone();
-    postR.position.x = 1.1;
-    g.add(postL, postR);
-    const rope = new THREE.Mesh(
-      new THREE.BoxGeometry(2.3, 0.1, 0.1),
-      mat("#ffe678", { emissive: "#ffd36a", emissiveIntensity: 0.55 })
-    );
-    rope.position.y = 1.55;
-    g.add(rope);
-    const banner = new THREE.Mesh(
-      new THREE.BoxGeometry(1.8, 0.4, 0.08),
-      mat("#2de2e6", { emissive: "#2de2e6", emissiveIntensity: 0.9 })
-    );
-    banner.position.y = 1.95;
-    g.add(banner);
-    const bannerGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.55), glow("#2de2e6", 0.9));
-    bannerGlow.position.y = 1.95;
-    bannerGlow.position.z = 0.06;
-    g.add(bannerGlow);
-    return g;
-  }
-
-  function makeCar(color) {
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 0.45, 2.0),
-      mat(color, { metalness: 0.35, roughness: 0.4, emissive: color, emissiveIntensity: 0.15 })
-    );
-    body.position.y = 0.4;
-    g.add(body);
-    const cabin = new THREE.Mesh(
-      new THREE.BoxGeometry(0.9, 0.35, 1.0),
-      mat("#dcecff", { metalness: 0.2, roughness: 0.25, emissive: "#9ad7ff", emissiveIntensity: 0.2 })
-    );
-    cabin.position.set(0, 0.72, -0.1);
-    g.add(cabin);
-    // headlights
-    [-0.3, 0.3].forEach((x) => {
-      const light = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), glow("#fff4c8", 1.2));
-      light.position.set(x, 0.35, 1.0);
-      g.add(light);
-    });
-    return g;
-  }
-
-  function makeSpeedLines() {
-    const root = new THREE.Group();
-    root.name = "speedLines";
-    for (let i = 0; i < 18; i++) {
-      const line = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.05, 2.2 + Math.random()),
-        glow(Math.random() > 0.5 ? "#ffffff" : "#2de2e6", 0.7)
-      );
-      line.rotation.x = Math.PI / 2;
-      line.position.set((Math.random() - 0.5) * 7, 0.6 + Math.random() * 2.5, -Math.random() * 20);
-      line.userData.baseOpacity = 0.15 + Math.random() * 0.25;
-      root.add(line);
-    }
-    root.visible = false;
-    return root;
-  }
-
-  function makeSkyDome() {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 512;
-    const c = canvas.getContext("2d");
-    const grd = c.createLinearGradient(0, 0, 0, 512);
-    grd.addColorStop(0, "#5eb8ff");
-    grd.addColorStop(0.28, "#9ad7ff");
-    grd.addColorStop(0.48, "#ffc2e8");
-    grd.addColorStop(0.68, "#ff9a6a");
-    grd.addColorStop(1, "#ffd9a8");
-    c.fillStyle = grd;
-    c.fillRect(0, 0, 1024, 512);
-    // sun
-    const sun = c.createRadialGradient(760, 280, 10, 760, 280, 140);
-    sun.addColorStop(0, "#fff7d0");
-    sun.addColorStop(0.35, "#ffb070");
-    sun.addColorStop(1, "rgba(255,140,90,0)");
-    c.fillStyle = sun;
-    c.beginPath();
-    c.arc(760, 280, 140, 0, Math.PI * 2);
-    c.fill();
-    // soft clouds
-    c.fillStyle = "rgba(255,255,255,0.22)";
-    for (let i = 0; i < 8; i++) {
-      const x = 80 + i * 110;
-      const y = 90 + (i % 3) * 30;
-      c.beginPath();
-      c.ellipse(x, y, 70, 22, 0, 0, Math.PI * 2);
-      c.fill();
-    }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.Mesh(
-      new THREE.SphereGeometry(95, 32, 20),
-      new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide })
-    );
-  }
-
-  function createWorld(container, preview) {
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xc8e8ff, preview ? 24 : 34, preview ? 62 : 95);
-    scene.background = new THREE.Color(0xb8e0ff);
-
-    const baseFov = preview ? 58 : 56;
-    const camera = new THREE.PerspectiveCamera(baseFov, 1, 0.1, 160);
-    camera.position.set(0, preview ? 4.0 : 5.2, preview ? 9.2 : 12.2);
-    camera.lookAt(0, 1.15, preview ? -5 : -8);
-    camera.userData.baseFov = baseFov;
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.38;
-    container.innerHTML = "";
-    container.appendChild(renderer.domElement);
-
-    const bloom = createBloom(renderer);
-
-    scene.add(makeSkyDome());
-
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xb8d4ff, 1.65));
-    const sun = new THREE.DirectionalLight(0xfff2d6, 1.85);
-    sun.position.set(-6, 18, 10);
-    scene.add(sun);
-    const fill = new THREE.DirectionalLight(0x9ad7ff, 0.35);
-    fill.position.set(8, 6, -4);
-    scene.add(fill);
-    const neonA = new THREE.PointLight(0xff2d95, 2.2, 48);
-    neonA.position.set(-6, 3.5, -8);
-    scene.add(neonA);
-    const neonB = new THREE.PointLight(0x2de2e6, 2.0, 48);
-    neonB.position.set(6, 3.5, -12);
-    scene.add(neonB);
-    const neonC = new THREE.PointLight(0xffd36a, 1.2, 36);
-    neonC.position.set(0, 4, -4);
-    scene.add(neonC);
-
-    const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(10.5, 240),
-      mat("#b5a0e8", { emissive: "#9a82d8", emissiveIntensity: 0.32, roughness: 0.65 })
-    );
-    road.rotation.x = -Math.PI / 2;
-    road.position.z = -80;
-    scene.add(road);
-
-    const laneWash = new THREE.Mesh(
-      new THREE.PlaneGeometry(6.2, 240),
-      mat("#d0bef8", { emissive: "#b9a3ec", emissiveIntensity: 0.22, roughness: 0.55 })
-    );
-    laneWash.rotation.x = -Math.PI / 2;
-    laneWash.position.set(0, 0.01, -80);
-    scene.add(laneWash);
-
-    // Reflective fake wet sheen strip
-    const sheen = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.5, 240),
-      new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.08,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      })
-    );
-    sheen.rotation.x = -Math.PI / 2;
-    sheen.position.set(0, 0.02, -80);
-    scene.add(sheen);
-
-    const railGeo = new THREE.BoxGeometry(0.55, 1.05, 240);
-    const railMat = mat("#ffffff", { emissive: "#ff9ad5", emissiveIntensity: 0.7, roughness: 0.35, metalness: 0.2 });
-    const railL = new THREE.Mesh(railGeo, railMat);
-    railL.position.set(-5.2, 0.52, -80);
-    scene.add(railL);
-    const railR = railL.clone();
-    railR.position.x = 5.2;
-    scene.add(railR);
-    const glowL = new THREE.Mesh(
-      new THREE.BoxGeometry(0.7, 0.32, 240),
-      mat("#ff2d95", { emissive: "#ff2d95", emissiveIntensity: 1.45 })
-    );
-    glowL.position.set(-5.2, 1.12, -80);
-    scene.add(glowL);
-    const glowR = glowL.clone();
-    glowR.position.x = 5.2;
-    scene.add(glowR);
-    // additive rail halos
-    [-5.2, 5.2].forEach((x) => {
-      const halo = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 240), glow("#ff2d95", 0.85));
-      halo.position.set(x, 0.9, -80);
-      scene.add(halo);
-      const cyan = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 0.2, 240),
-        mat("#2de2e6", { emissive: "#2de2e6", emissiveIntensity: 1.3 })
-      );
-      cyan.position.set(x, 0.1, -80);
-      scene.add(cyan);
-    });
-
-    const sand = new THREE.Mesh(new THREE.PlaneGeometry(30, 240), mat("#f0c89a", { roughness: 0.9 }));
-    sand.rotation.x = -Math.PI / 2;
-    sand.position.set(0, -0.05, -80);
-    scene.add(sand);
-
-    const laneGroup = new THREE.Group();
-    scene.add(laneGroup);
-    for (let i = 0; i < 48; i++) {
-      [-1.2, 1.2].forEach((x) => {
-        const mark = new THREE.Mesh(
-          new THREE.BoxGeometry(0.18, 0.05, 1.7),
-          mat("#ffe678", { emissive: "#ffd36a", emissiveIntensity: 0.75 })
-        );
-        mark.position.set(x, 0.035, -i * 4);
-        laneGroup.add(mark);
-      });
-    }
-
-    const props = new THREE.Group();
-    scene.add(props);
-    const palette = [
-      ["#e0c4ff", "#ff2d95"],
-      ["#b8e7ff", "#2de2e6"],
-      ["#ffc8e4", "#ff7a45"],
-      ["#c8f7ec", "#5ef0d0"],
-      ["#ffe0b8", "#ff9f1c"],
-      ["#e6d0ff", "#ff4fd8"],
-    ];
-    for (let i = 0; i < 30; i++) {
-      const z = -i * 8 - 2;
-      const h = 6.5 + (i % 5) * 2.8;
-      const p1 = palette[i % palette.length];
-      const p2 = palette[(i + 2) % palette.length];
-      props.add(makeBuilding(-8.3 - (i % 2) * 0.35, z, 3.1, h, 3.5, p1[0], p1[1]));
-      props.add(makeBuilding(8.3 + (i % 2) * 0.35, z - 2, 3.3, h + 1.5, 3.6, p2[0], p2[1]));
-      if (i % 2 === 0) {
-        props.add(makePalm(-5.55, z - 1));
-        props.add(makePalm(5.55, z - 3));
-      }
-      if (i % 3 === 0) {
-        const car = makeCar(["#ff5a7a", "#ffd36a", "#2de2e6", "#ffffff"][i % 4]);
-        car.position.set(i % 2 ? 6.65 : -6.65, 0, z - 1.5);
-        car.rotation.y = i % 2 ? 0 : Math.PI;
-        props.add(car);
-      }
-    }
-
-    const player = makeHuman(skin().accent, skin().torso);
-    player.position.set(0, 0, 0);
-    player.rotation.y = Math.PI;
-    scene.add(player);
-
-    const entityRoot = new THREE.Group();
-    scene.add(entityRoot);
-    const fxRoot = new THREE.Group();
-    scene.add(fxRoot);
-
-    const sparkRoot = new THREE.Group();
-    scene.add(sparkRoot);
-    for (let i = 0; i < 40; i++) {
-      const s = new THREE.Mesh(
-        new THREE.SphereGeometry(0.05 + Math.random() * 0.04, 6, 6),
-        glow(Math.random() > 0.5 ? "#ffffff" : "#ffd6f0", 0.8)
-      );
-      s.position.set((Math.random() - 0.5) * 9, 0.6 + Math.random() * 3.5, -Math.random() * 70);
-      sparkRoot.add(s);
-    }
-
-    const speedLines = makeSpeedLines();
-    scene.add(speedLines);
-
-    function resize() {
-      const w = container.clientWidth || 360;
-      const h = container.clientHeight || (preview ? 220 : 640);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
-      bloom.setSize(w, h);
-    }
-    resize();
-
-    return {
-      scene,
-      camera,
-      renderer,
-      bloom,
-      player,
-      laneGroup,
-      props,
-      entityRoot,
-      fxRoot,
-      sparkRoot,
-      speedLines,
-      neonA,
-      neonB,
-      neonC,
-      resize,
-      preview,
-      render() {
-        bloom.render(scene, camera);
-      },
-      dispose() {
-        bloom.dispose();
-        renderer.dispose();
-        container.innerHTML = "";
-      },
-    };
-  }
-
-  function pulseCity(root, t) {
-    root.traverse((obj) => {
-      if (obj.userData.flicker && obj.material && obj.material.emissiveIntensity != null) {
-        obj.material.emissiveIntensity = 0.45 + Math.sin(t * 3 * obj.userData.flicker) * 0.25;
-      }
-      if (obj.userData.neonPulse && obj.material && obj.material.emissiveIntensity != null) {
-        obj.material.emissiveIntensity = 1.0 + Math.sin(t * 4) * 0.35;
-      }
-      if (obj.userData.sway) {
-        obj.rotation.z = Math.sin(t * obj.userData.sway) * 0.12;
-      }
-    });
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove("is-on"), 1600);
   }
 
   function showScreen(name) {
@@ -1114,632 +137,884 @@
       el.hidden = !on;
       el.classList.toggle("is-active", on);
     });
-    refreshAds();
-    if (name === "title") ensureTitleWorld();
   }
 
-  function ensureTitleWorld() {
-    if (!titleWorld) {
-      titleWorld = createWorld(els.titleStage, true);
-      const cop1 = makeHuman("#ff3b6b", "#8a1f38", { scale: 0.85, hat: true });
-      cop1.position.set(-2.2, 0, -3);
-      cop1.rotation.y = Math.PI;
-      titleWorld.scene.add(cop1);
-      const cop2 = makeHuman("#ff3b6b", "#8a1f38", { scale: 0.75, hat: true });
-      cop2.position.set(-3.2, 0, -4.5);
-      cop2.rotation.y = Math.PI;
-      titleWorld.scene.add(cop2);
-      titleWorld._cops = [cop1, cop2];
-      titleLoop();
-    } else {
-      titleWorld.resize();
-      applyPlayerSkin(titleWorld.player);
-    }
+  function ovrFromStats(s) {
+    return Math.round((s.pac + s.sho + s.pas + s.dri + s.sta + s.com) / 6);
   }
 
-  let titleRaf = 0;
-  function titleLoop() {
-    if (!titleWorld || !screens.title.classList.contains("is-active")) return;
-    const t = performance.now() / 1000;
-    const dt = 1 / 60;
-    titleWorld.player.position.x = Math.sin(t * 1.5) * 0.8;
-    titleWorld.player.position.y = 0.18 + Math.abs(Math.sin(t * 2.2)) * 0.3;
-    titleWorld.player.rotation.y = Math.PI + Math.sin(t) * 0.12;
-    const flames = titleWorld.player.getObjectByName("flames");
-    const parts = titleWorld.player.getObjectByName("thrusterParticles");
-    if (flames) {
-      flames.visible = true;
-      const pulse = 1.05 + Math.sin(t * 12) * 0.12;
-      flames.scale.set(pulse, 1.3 + Math.sin(t * 16) * 0.18, pulse);
-    }
-    updateThrusterParticles(parts, 1.1, dt);
-    animateRider(titleWorld.player, performance.now(), {
-      grounded: true,
-      sliding: false,
-      flipping: false,
-      boost: 0.7,
-      speed: 20,
+  function baseStatsForPos(pos) {
+    const base = { pac: 60, sho: 58, pas: 60, dri: 61, sta: 62, com: 57 };
+    if (pos === "ST") Object.assign(base, { sho: 66, pac: 63, pas: 54, com: 60 });
+    if (pos === "CAM") Object.assign(base, { pas: 65, dri: 64, sho: 60, com: 62 });
+    if (pos === "CM") Object.assign(base, { pas: 66, sta: 66, dri: 58, sho: 55 });
+    if (pos === "W") Object.assign(base, { pac: 68, dri: 65, sho: 58, pas: 57 });
+    STAT_KEYS.forEach(({ key }) => {
+      base[key] = clamp(base[key] + Math.round(rand(-2, 3)), 45, 78);
     });
-    if (titleWorld._cops) {
-      titleWorld._cops.forEach((c, i) => {
-        c.position.x = -2.2 - i + Math.sin(t * 1.2 + i) * 0.15;
-        const pf = c.getObjectByName("thrusterParticles");
-        updateThrusterParticles(pf, 0.7, dt);
-        animateRider(c, performance.now(), { grounded: true, sliding: false, flipping: false, boost: 0.4, speed: 16 });
-      });
+    return base;
+  }
+
+  function clubById(id) {
+    return CLUBS.find((c) => c.id === id) || CLUBS[0];
+  }
+
+  function nextOpponent(saveData) {
+    const my = clubById(saveData.clubId);
+    const others = CLUBS.filter((c) => c.id !== my.id);
+    const near = others.filter((c) => Math.abs(c.tier - my.tier) <= 1);
+    return pick(near.length ? near : others);
+  }
+
+  function moraleLabel(m) {
+    if (m >= 80) return "Buzzing";
+    if (m >= 65) return "Good";
+    if (m >= 45) return "Okay";
+    if (m >= 30) return "Low";
+    return "Fragile";
+  }
+
+  function defaultSave(profile) {
+    return {
+      name: profile.name.slice(0, 16) || "Jamie Cole",
+      pos: profile.pos,
+      foot: profile.foot,
+      stats: baseStatsForPos(profile.pos),
+      fitness: 100,
+      morale: 72,
+      money: 250,
+      clubId: "rovers",
+      week: 1,
+      season: 1,
+      apps: 0,
+      goals: 0,
+      assists: 0,
+      form: [],
+      trainedThisWeek: false,
+      matchesPlayed: 0,
+      pendingOffer: null,
+      nextOppId: "mill",
+      homeNext: true,
+    };
+  }
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
     }
-    titleWorld.laneGroup.children.forEach((m) => {
-      m.position.z += 0.1;
-      if (m.position.z > 6) m.position.z -= 160;
-    });
-    titleWorld.neonA.intensity = 2.8 + Math.sin(t * 3) * 0.6;
-    titleWorld.neonB.intensity = 2.4 + Math.cos(t * 2.5) * 0.5;
-    pulseCity(titleWorld.props, t);
-    if (titleWorld.sparkRoot) {
-      titleWorld.sparkRoot.children.forEach((s) => {
-        s.position.z += 0.12;
-        if (s.position.z > 6) s.position.z -= 60;
-      });
-    }
-    if (titleWorld.speedLines) {
-      titleWorld.speedLines.visible = true;
-      titleWorld.speedLines.children.forEach((line) => {
-        line.material.opacity = 0.25;
-        line.position.z += 0.5;
-        if (line.position.z > 4) line.position.z -= 24;
-      });
-    }
-    titleWorld.render();
-    titleRaf = requestAnimationFrame(titleLoop);
   }
 
-  function clamp(n, a, b) {
-    return Math.max(a, Math.min(b, n));
+  function writeSave() {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
   }
 
-  function ensureAudio() {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
-    }
-    if (audioCtx?.state === "suspended") audioCtx.resume();
+  function renderHub() {
+    const club = clubById(save.clubId);
+    const opp = clubById(save.nextOppId);
+    els.hubClub.textContent = club.name;
+    els.hubName.textContent = save.name;
+    els.hubMeta.textContent = `Week ${save.week} · Season ${save.season}`;
+    els.hubMoney.textContent = `£${save.money}`;
+    els.hubWage.textContent = `Wage £${club.wage}`;
+    els.hubOvr.textContent = String(ovrFromStats(save.stats));
+    els.hubPos.textContent = save.pos;
+    els.hubStats.innerHTML = STAT_KEYS.map(
+      ({ key, label }) =>
+        `<div class="stat"><b>${save.stats[key]}</b><span>${label}</span></div>`
+    ).join("");
+    els.barFitness.style.width = `${clamp(save.fitness, 0, 100)}%`;
+    els.hubFitness.textContent = `${Math.round(save.fitness)}%`;
+    els.barMorale.style.width = `${clamp(save.morale, 0, 100)}%`;
+    els.hubMorale.textContent = moraleLabel(save.morale);
+    const form = (save.form || []).slice(-5);
+    while (form.length < 5) form.unshift("·");
+    els.hubForm.textContent = form.join(" ");
+    els.nextFixture.textContent = `${save.homeNext ? "vs" : "@"} ${opp.name}`;
+    els.nextDetail.textContent = `League · ${save.homeNext ? "Home" : "Away"} · Tier ${opp.tier}`;
+    els.hubRecord.textContent = `${save.apps} apps · ${save.goals} goals · ${save.assists} assists`;
+    els.play.disabled = save.fitness < 25;
+    els.play.textContent = save.fitness < 25 ? "Too fatigued" : "Play match";
   }
 
-  function beep(freq, dur = 0.07, type = "sine", gain = 0.035) {
-    if (!audioCtx) return;
-    const t0 = audioCtx.currentTime;
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(gain, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g);
-    g.connect(audioCtx.destination);
-    o.start(t0);
-    o.stop(t0 + dur);
-  }
-
-  function toast(msg, kind = "") {
-    els.toast.textContent = msg;
-    els.toast.className = `toast is-on${kind ? ` is-${kind}` : ""}`;
-    clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => els.toast.classList.remove("is-on"), 900);
-  }
-
-  function refreshCoins() {
-    els.titleCoins.textContent = String(save.coins);
-    els.shopCoins.textContent = String(save.coins);
-    els.hudCoins.textContent = String(save.coins + (state.running ? Math.floor(state.coinsRun) : 0));
-  }
-
-  function refreshBest() {
-    if (save.best > 0) {
-      els.titleBest.hidden = false;
-      els.titleBest.textContent = `Best ride · ${save.best}m`;
-    } else els.titleBest.hidden = true;
-  }
-
-  function refreshAds() {
-    const onMenu =
-      screens.title.classList.contains("is-active") ||
-      screens.over.classList.contains("is-active");
-    const show = !save.adsRemoved && onMenu;
-    els.adBanner.hidden = !show;
-    if (show) els.adCopy.textContent = AD_LINES[Math.floor(Math.random() * AD_LINES.length)];
-  }
-
-  function applyPlayerSkin(player) {
-    const s = skin();
-    player.userData.accent = s.accent;
-    player.userData.torso = s.torso;
-    player.traverse((obj) => {
-      if (!obj.isMesh || !obj.material) return;
-      const part = obj.userData.part;
-      if (part === "board" || part === "hair") {
-        if (obj.material.color) obj.material.color = hex(s.accent);
-        if ("emissive" in obj.material) {
-          obj.material.emissive = hex(s.accent);
-          obj.material.emissiveIntensity = part === "board" ? 0.85 : 0.35;
-        }
-      } else if (part === "torso" || part === "limb") {
-        if (obj.material.color) obj.material.color = hex(s.torso);
-        if ("emissive" in obj.material) {
-          obj.material.emissive = hex(s.torso);
-          obj.material.emissiveIntensity = 0.55;
-        }
-      }
-      if (obj.name === "underGlow" && obj.material.color) {
-        obj.material.color = hex(s.accent);
-      }
-    });
-  }
-
-  function renderShop() {
-    els.skinGrid.innerHTML = "";
-    SKINS.forEach((s) => {
-      const owned = save.ownedSkins.includes(s.id);
-      const equipped = save.equippedSkin === s.id;
+  function renderTrain() {
+    els.trainGrid.innerHTML = "";
+    TRAININGS.forEach((t) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `skin-card${equipped ? " is-equipped" : ""}`;
-      btn.innerHTML = `<span class="skin-swatch" style="background:linear-gradient(180deg,${s.accent},${s.torso})"></span>
-        <span class="skin-name">${s.name}</span>
-        <span class="skin-meta">${equipped ? "Equipped" : owned ? "Owned" : `${s.price} coins`}</span>`;
-      btn.onclick = () => {
-        if (owned) {
-          save.equippedSkin = s.id;
-          writeSave();
-          if (world) applyPlayerSkin(world.player);
-          if (titleWorld) applyPlayerSkin(titleWorld.player);
-          renderShop();
-          toast("Skin equipped", "good");
-          return;
-        }
-        if (save.coins < s.price) return toast("Need more coins", "bad");
-        save.coins -= s.price;
-        save.ownedSkins.push(s.id);
-        save.equippedSkin = s.id;
-        writeSave();
-        refreshCoins();
-        if (world) applyPlayerSkin(world.player);
-        if (titleWorld) applyPlayerSkin(titleWorld.player);
-        renderShop();
-        toast("Skin unlocked", "good");
-        beep(680, 0.1);
-      };
-      els.skinGrid.appendChild(btn);
+      btn.className = "train-card";
+      btn.disabled = save.trainedThisWeek;
+      const gainTxt = Object.entries(t.gains)
+        .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
+        .join(", ");
+      btn.innerHTML = `<strong>${t.name}</strong><span>${t.blurb}<br>${gainTxt}</span>`;
+      btn.onclick = () => doTrain(t);
+      els.trainGrid.appendChild(btn);
     });
+  }
 
-    els.iapGrid.innerHTML = "";
-    COIN_PACKS.forEach((p) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "iap-card-btn";
-      btn.innerHTML = `<span class="iap-name">${p.name}</span><span class="iap-meta">+${p.coins} coins</span><span class="iap-tag">${p.price}</span>`;
-      btn.onclick = () => openIap(p);
-      els.iapGrid.appendChild(btn);
+  function doTrain(t) {
+    if (save.trainedThisWeek) return toast("Already trained this week");
+    save.fitness = clamp(save.fitness - t.costFit, 5, 100);
+    Object.entries(t.gains).forEach(([k, v]) => {
+      save.stats[k] = clamp(save.stats[k] + v, 1, 99);
     });
-
-    els.premiumGrid.innerHTML = "";
-    const prem = document.createElement("button");
-    prem.type = "button";
-    prem.className = "iap-card-btn";
-    prem.disabled = save.adsRemoved;
-    prem.innerHTML = `<span class="iap-name">${REMOVE_ADS.name}</span>
-      <span class="iap-meta">${save.adsRemoved ? "Owned" : "No more banners"}</span>
-      <span class="iap-tag">${save.adsRemoved ? "✓" : REMOVE_ADS.price}</span>`;
-    if (!save.adsRemoved) prem.onclick = () => openIap(REMOVE_ADS);
-    els.premiumGrid.appendChild(prem);
-    refreshCoins();
-  }
-
-  function openIap(item) {
-    state.pendingIap = item;
-    els.iapTitle.textContent = item.name;
-    els.iapDesc.textContent = item.blurb || "";
-    els.iapPrice.textContent = item.price;
-    els.iapModal.hidden = false;
-  }
-  function closeIap() {
-    state.pendingIap = null;
-    els.iapModal.hidden = true;
-  }
-  function confirmIap() {
-    const item = state.pendingIap;
-    if (!item) return;
-    if (item.id === "remove_ads") {
-      save.adsRemoved = true;
-      toast("Ads removed", "good");
-    } else if (item.coins) {
-      save.coins += item.coins;
-      toast(`+${item.coins} coins`, "good");
-    }
+    if (t.morale) save.morale = clamp(save.morale + t.morale, 0, 100);
+    else save.morale = clamp(save.morale + 3, 0, 100);
+    save.trainedThisWeek = true;
     writeSave();
-    refreshCoins();
-    renderShop();
-    refreshAds();
-    beep(720, 0.12, "triangle");
-    closeIap();
+    renderTrain();
+    toast(`${t.name} complete`);
   }
 
-  function clearEntities() {
-    if (!world) return;
-    state.entities.forEach((e) => world.entityRoot.remove(e.mesh));
-    state.entities = [];
-    state.bursts.forEach((b) => b.group.parent?.remove(b.group));
-    state.bursts = [];
+  function advanceWeek() {
+    save.week += 1;
+    save.trainedThisWeek = false;
+    save.fitness = clamp(save.fitness + 18, 0, 100);
+    save.money += clubById(save.clubId).wage;
+    save.morale = clamp(save.morale + (save.morale < 60 ? 2 : -1), 0, 100);
+    if (save.week > 12) {
+      save.week = 1;
+      save.season += 1;
+    }
+    const opp = nextOpponent(save);
+    save.nextOppId = opp.id;
+    save.homeNext = Math.random() > 0.45;
+    writeSave();
   }
 
-  function spawnEntity() {
-    const roll = Math.random();
-    const lane = LANES[Math.floor(Math.random() * 3)];
-    const z = -55 - Math.random() * 10;
-    let type = "coin";
-    let mesh;
-    if (roll < 0.42) {
-      type = "coin";
-      mesh = makeCoin();
-      mesh.position.y = 1.1;
-    } else if (roll < 0.68) {
-      type = "barrier";
-      mesh = makeBarrier();
-    } else if (roll < 0.86) {
-      type = "sign";
-      mesh = makeSign();
-    } else {
-      type = "cop";
-      mesh = makeHuman("#ff3b6b", "#8a1f38", { scale: 0.95, hat: true });
-      mesh.rotation.y = Math.PI;
-    }
-    mesh.position.x = lane * LANE_X;
-    mesh.position.z = z;
-    world.entityRoot.add(mesh);
-    state.entities.push({ type, lane, mesh, tall: type === "sign" || type === "cop" });
-  }
+  function createMatch() {
+    const homeClub = save.homeNext ? clubById(save.clubId) : clubById(save.nextOppId);
+    const awayClub = save.homeNext ? clubById(save.nextOppId) : clubById(save.clubId);
+    const heroTeam = save.homeNext ? "home" : "away";
+    const players = [];
 
-  function moveLane(dir) {
-    if (!state.running) return;
-    state.lane = clamp(state.lane + dir, -1, 1);
-    state.fovPunch = Math.max(state.fovPunch, 0.25);
-    els.touchHint.classList.add("is-gone");
-    beep(360, 0.04);
-  }
-
-  function doJump() {
-    if (!state.running || !state.grounded || state.sliding) return;
-    state.grounded = false;
-    state.vy = 9.4;
-    state.flipping = true;
-    state.flipRot = 0;
-    state.fovPunch = 0.45;
-    els.touchHint.classList.add("is-gone");
-    beep(520, 0.06, "square");
-  }
-
-  function doSlide() {
-    if (!state.running || !state.grounded) return;
-    state.sliding = true;
-    state.slideUntil = performance.now() + 520;
-    els.touchHint.classList.add("is-gone");
-    beep(240, 0.05, "triangle");
-  }
-
-  function update(dt, now) {
-    const boostMul = 1 + state.boost * 0.85;
-    state.speed = 16 + Math.min(18, state.distance * 0.01);
-    const vel = state.speed * boostMul;
-    state.distance += vel * dt * 2.2;
-    state.boost = Math.max(0, state.boost - dt * 0.2);
-    state.shake = Math.max(0, state.shake - dt * 2.5);
-    state.fovPunch = Math.max(0, state.fovPunch - dt * 1.6);
-
-    world.laneGroup.children.forEach((m) => {
-      m.position.z += vel * dt;
-      if (m.position.z > 8) m.position.z -= 160;
-    });
-    world.props.children.forEach((m) => {
-      m.position.z += vel * dt * 0.95;
-      if (m.position.z > 12) m.position.z -= 200;
-    });
-
-    const targetX = state.lane * LANE_X;
-    state.x += (targetX - state.x) * Math.min(1, dt * 12);
-    world.player.position.x = state.x;
-
-    if (!state.grounded) {
-      state.vy -= 22 * dt;
-      state.y += state.vy * dt;
-      if (state.flipping) {
-        state.flipRot += 10 * dt;
-        world.player.rotation.x = -state.flipRot;
-      }
-      if (state.y <= 0) {
-        state.y = 0;
-        state.vy = 0;
-        state.grounded = true;
-        world.player.rotation.x = 0;
-        if (state.flipping && Math.abs(state.flipRot) > 4.2) {
-          state.flips += 1;
-          state.boost = clamp(state.boost + 0.45, 0, 1);
-          state.coinsRun += 6;
-          state.fovPunch = 0.7;
-          spawnBurst(world.fxRoot, state.x, 0.6, 0.2, "#ffe678", 22);
-          toast("Flip boost", "good");
-          beep(700, 0.09, "sawtooth");
-        }
-        state.flipping = false;
-        state.flipRot = 0;
-      }
-    }
-    world.player.position.y = state.y;
-
-    const flames = world.player.getObjectByName("flames");
-    const parts = world.player.getObjectByName("thrusterParticles");
-    const hot = state.boost > 0.05 || state.flipping || !state.grounded;
-    const power = hot ? 1.15 + state.boost * 0.95 : 1.0 + Math.sin(now / 160) * 0.08;
-    if (flames) {
-      flames.visible = true;
-      const pulse = 1 + Math.sin(now / 50) * 0.1;
-      flames.scale.set(pulse * power, power * 1.25, pulse * power);
-    }
-    updateThrusterParticles(parts, power, dt);
-
-    if (state.sliding) {
-      world.player.scale.y = 0.55;
-      world.player.position.y = state.y - 0.15;
-      if (now > state.slideUntil) {
-        state.sliding = false;
-        world.player.scale.y = 1;
-      }
-    } else if (state.grounded) {
-      world.player.scale.y = 1;
-    }
-
-    animateRider(world.player, now, {
-      grounded: state.grounded,
-      sliding: state.sliding,
-      flipping: state.flipping,
-      boost: state.boost,
-      speed: state.speed * boostMul,
-    });
-
-    state.entities.forEach((e) => {
-      e.mesh.position.z += vel * dt;
-      if (e.type === "coin") {
-        e.mesh.rotation.z += dt * 5;
-        e.mesh.position.y = 1.1 + Math.sin(now / 180 + e.mesh.position.x) * 0.12;
-      }
-      if (e.type === "cop") {
-        const pf = e.mesh.getObjectByName("thrusterParticles");
-        updateThrusterParticles(pf, 0.8, dt);
-        animateRider(e.mesh, now, { grounded: true, sliding: false, flipping: false, boost: 0.5, speed: state.speed });
-      }
-    });
-    state.entities = state.entities.filter((e) => {
-      if (e.mesh.position.z > 6) {
-        world.entityRoot.remove(e.mesh);
-        return false;
-      }
-      return true;
-    });
-
-    if (now > state.spawnAt) {
-      spawnEntity();
-      if (Math.random() < 0.4) spawnEntity();
-      state.spawnAt = now + Math.max(320, 820 - state.distance * 0.4);
-    }
-
-    for (const e of state.entities) {
-      const z = e.mesh.position.z;
-      if (z < -1.2 || z > 1.6) continue;
-      if (e.lane !== state.lane) continue;
-      if (e.type === "coin") {
-        state.coinsRun += 1;
-        spawnBurst(world.fxRoot, e.mesh.position.x, e.mesh.position.y, e.mesh.position.z, "#ffd36a", 14);
-        world.entityRoot.remove(e.mesh);
-        e.mesh.position.z = 99;
-        beep(880, 0.04, "sine", 0.03);
-        continue;
-      }
-      if (now < state.invulnUntil) continue;
-      if (e.type === "barrier" && !state.grounded) continue;
-      if (e.type === "sign" && state.sliding) continue;
-      state.hits += 1;
-      state.boost = 0;
-      state.invulnUntil = now + 900;
-      state.shake = 0.7;
-      spawnBurst(world.fxRoot, state.x, 1.0, 0.4, "#ff3b6b", 20);
-      toast(e.type === "cop" ? "Heat hit" : "Crash", "bad");
-      beep(140, 0.12, "sawtooth");
-      world.entityRoot.remove(e.mesh);
-      e.mesh.position.z = 99;
-      if (state.hits >= 3) {
-        endRun();
-        return;
-      }
-    }
-
-    updateBursts(dt);
-    pulseCity(world.props, now / 1000);
-
-    // camera: follow + FOV punch + shake
-    const shakeX = (Math.random() - 0.5) * state.shake * 0.35;
-    const shakeY = (Math.random() - 0.5) * state.shake * 0.25;
-    world.camera.position.x += (state.x * 0.38 + shakeX - world.camera.position.x) * 0.1;
-    world.camera.position.y += (5.1 + state.y * 0.22 + shakeY - world.camera.position.y) * 0.08;
-    const targetFov = world.camera.userData.baseFov + state.boost * 8 + state.fovPunch * 10;
-    world.camera.fov += (targetFov - world.camera.fov) * 0.12;
-    world.camera.updateProjectionMatrix();
-    world.camera.lookAt(state.x * 0.35, 1.05 + state.y * 0.28, -8);
-
-    world.neonA.intensity = 2.0 + Math.sin(now / 200) * 0.5 + state.boost;
-    world.neonB.intensity = 1.8 + Math.cos(now / 180) * 0.45 + state.boost * 0.6;
-    if (world.neonC) world.neonC.intensity = 1.1 + state.boost * 0.8;
-
-    if (world.sparkRoot) {
-      world.sparkRoot.children.forEach((s, i) => {
-        s.position.z += state.speed * dt * 0.75;
-        s.position.y += Math.sin(now / 280 + i) * 0.012;
-        if (s.position.z > 8) s.position.z -= 70;
-      });
-    }
-
-    if (world.speedLines) {
-      const show = state.boost > 0.12 || !state.grounded;
-      world.speedLines.visible = show;
-      if (show) {
-        world.speedLines.children.forEach((line, i) => {
-          line.material.opacity = (line.userData.baseOpacity || 0.25) * (0.9 + state.boost);
-          line.position.z += (18 + state.boost * 30) * dt;
-          line.position.x = ((i * 97) % 70) / 10 - 3.5 + state.x * 0.2;
-          if (line.position.z > 6) line.position.z -= 26;
+    function addTeam(team, club, count, isHeroTeam) {
+      for (let i = 0; i < count; i++) {
+        const isHero = isHeroTeam && i === 0;
+        const xBase = team === "home" ? 180 + i * 70 : W - 180 - i * 70;
+        const y = 120 + (i % 5) * 70 + rand(-10, 10);
+        players.push({
+          id: `${team}-${i}`,
+          team,
+          hero: isHero,
+          x: isHero ? (team === "home" ? 320 : W - 320) : xBase + rand(-20, 20),
+          y: isHero ? H / 2 : clamp(y, 80, H - 80),
+          vx: 0,
+          vy: 0,
+          facing: team === "home" ? 1 : -1,
+          radius: isHero ? 14 : 12,
+          pace: isHero ? save.stats.pac : club.attack * 0.7 + rand(0, 15),
+          stamina: 100,
+          color: club.color,
+          accent: club.accent,
+          number: isHero ? 10 : i + 2,
         });
       }
     }
 
-    // bloom strength responds to boost
-    if (world.bloom?.combineMat) {
-      world.bloom.combineMat.uniforms.strength.value = 0.7 + state.boost * 0.35;
-    }
+    addTeam("home", homeClub, 5, heroTeam === "home");
+    addTeam("away", awayClub, 5, heroTeam === "away");
 
-    els.hudScore.textContent = String(Math.floor(state.distance));
-    els.hudBoost.style.width = `${Math.floor(state.boost * 100)}%`;
-    refreshCoins();
+    return {
+      homeClub,
+      awayClub,
+      heroTeam,
+      players,
+      ball: { x: W / 2, y: H / 2, vx: 0, vy: 0, owner: null },
+      score: { home: 0, away: 0 },
+      minute: 0,
+      timeAcc: 0,
+      durationSec: 75,
+      phase: "live",
+      phaseTimer: 0,
+      kickoffTimer: 1.2,
+      heroStats: { goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, touches: 0 },
+      lastPasser: null,
+      lastTouchHero: false,
+      message: "",
+      messageTimer: 0,
+    };
   }
 
-  function frame(ts) {
-    if (!state.running) return;
-    if (!state.lastTs) state.lastTs = ts;
-    const dt = Math.min(0.033, (ts - state.lastTs) / 1000);
-    state.lastTs = ts;
-    update(dt, ts);
-    if (!state.running) return;
-    world.render();
-    state.raf = requestAnimationFrame(frame);
+  function hero() {
+    return match.players.find((p) => p.hero);
   }
 
-  function startRun() {
-    ensureAudio();
-    cancelAnimationFrame(titleRaf);
-    if (world) {
-      clearEntities();
-      world.dispose();
-    }
-    world = createWorld(els.gameStage, false);
-    applyPlayerSkin(world.player);
+  function teamGoalX(team) {
+    return team === "home" ? 36 : W - 36;
+  }
 
-    state.running = true;
-    state.distance = 0;
-    state.coinsRun = 0;
-    state.flips = 0;
-    state.hits = 0;
-    state.speed = 16;
-    state.boost = 0;
-    state.lane = 0;
-    state.x = 0;
-    state.y = 0;
-    state.vy = 0;
-    state.grounded = true;
-    state.sliding = false;
-    state.flipping = false;
-    state.flipRot = 0;
-    state.invulnUntil = 0;
-    state.entities = [];
-    state.shake = 0;
-    state.fovPunch = 0.3;
-    state.bursts = [];
-    state.spawnAt = performance.now() + 600;
-    state.lastTs = 0;
-    els.touchHint.classList.remove("is-gone");
-    showScreen("game");
-    requestAnimationFrame(() => {
-      world.resize();
-      cancelAnimationFrame(state.raf);
-      state.raf = requestAnimationFrame(frame);
+  function resetKickoff(toward) {
+    match.ball.x = W / 2;
+    match.ball.y = H / 2;
+    match.ball.vx = toward * 1.2;
+    match.ball.vy = rand(-0.4, 0.4);
+    match.ball.owner = null;
+    match.players.forEach((p, i) => {
+      const homeSide = p.team === "home";
+      p.vx = 0;
+      p.vy = 0;
+      if (p.hero) {
+        p.x = homeSide ? 340 : W - 340;
+        p.y = H / 2;
+      } else {
+        p.x = homeSide ? 150 + (i % 5) * 55 : W - 150 - (i % 5) * 55;
+        p.y = 100 + ((i * 97) % 340);
+      }
     });
-    beep(440, 0.08);
+    match.kickoffTimer = 1.0;
   }
 
-  function endRun() {
-    if (!state.running) return;
-    state.running = false;
-    cancelAnimationFrame(state.raf);
-    els.toast.classList.remove("is-on");
-    els.toast.textContent = "";
-    const dist = Math.floor(state.distance);
-    const earned = Math.max(8, Math.floor(state.coinsRun) + state.flips * 4 + Math.floor(dist / 40));
-    const record = dist > save.best;
-    save.coins += earned;
-    if (record) save.best = dist;
+  function nearestTeammate(p) {
+    let best = null;
+    let bestD = 1e9;
+    match.players.forEach((o) => {
+      if (o.team !== p.team || o === p) return;
+      const dir = p.team === "home" ? 1 : -1;
+      const ahead = (o.x - p.x) * dir;
+      const d = Math.hypot(o.x - p.x, o.y - p.y) - ahead * 0.35;
+      if (d < bestD) {
+        bestD = d;
+        best = o;
+      }
+    });
+    return best;
+  }
+
+  function tryPossess(p) {
+    const b = match.ball;
+    if (b.owner) return;
+    const d = Math.hypot(b.x - p.x, b.y - p.y);
+    if (d < p.radius + 10 && Math.hypot(b.vx, b.vy) < 5.5) {
+      b.owner = p;
+      b.vx = 0;
+      b.vy = 0;
+      if (p.hero) {
+        match.heroStats.touches += 1;
+        match.lastTouchHero = true;
+      } else {
+        match.lastTouchHero = false;
+      }
+    }
+  }
+
+  function releaseBall(owner, vx, vy) {
+    const b = match.ball;
+    b.owner = null;
+    b.x = owner.x + owner.facing * (owner.radius + 8);
+    b.y = owner.y;
+    b.vx = vx;
+    b.vy = vy;
+  }
+
+  function doPass() {
+    const p = hero();
+    if (!p || match.ball.owner !== p || match.phase !== "live") return;
+    const mate = nearestTeammate(p);
+    if (!mate) return;
+    const pas = save.stats.pas / 99;
+    const dx = mate.x - p.x;
+    const dy = mate.y - p.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const speed = 6.2 + pas * 4.5;
+    const spread = (1 - pas) * 0.35;
+    releaseBall(p, (dx / dist) * speed + rand(-spread, spread), (dy / dist) * speed + rand(-spread, spread));
+    match.lastPasser = p;
+    match.heroStats.passes += 1;
+    match.message = "Pass";
+    match.messageTimer = 0.6;
+  }
+
+  function doShoot(power01) {
+    const p = hero();
+    if (!p || match.ball.owner !== p || match.phase !== "live") return;
+    const goalX = teamGoalX(p.team === "home" ? "away" : "home");
+    const dx = goalX - p.x;
+    const dy = H / 2 - p.y + rand(-40, 40) * (1 - save.stats.com / 120);
+    const dist = Math.hypot(dx, dy) || 1;
+    const sho = save.stats.sho / 99;
+    const com = save.stats.com / 99;
+    const fit = save.fitness / 100;
+    const power = 7 + power01 * (8 + sho * 7);
+    const accuracy = clamp(0.55 + sho * 0.25 + com * 0.2 - (1 - fit) * 0.15, 0.35, 0.95);
+    const err = (1 - accuracy) * rand(-55, 55);
+    releaseBall(p, (dx / dist) * power, (dy / dist) * power + err * 0.04);
+    match.heroStats.shots += 1;
+    match.lastPasser = null;
+    match.message = power01 > 0.75 ? "Hit it!" : "Shot";
+    match.messageTimer = 0.7;
+  }
+
+  function aiThink(p, dt) {
+    if (p.hero) return;
+    const b = match.ball;
+    const attackDir = p.team === "home" ? 1 : -1;
+    const goalX = teamGoalX(p.team === "home" ? "away" : "home");
+    let tx = p.x;
+    let ty = p.y;
+
+    if (b.owner === p) {
+      const distGoal = Math.abs(goalX - p.x);
+      if (distGoal < 170 && Math.random() < 0.025) {
+        const dx = goalX - p.x;
+        const dy = H / 2 - p.y + rand(-30, 30);
+        const dist = Math.hypot(dx, dy) || 1;
+        releaseBall(p, (dx / dist) * (8 + Math.random() * 5), (dy / dist) * (8 + Math.random() * 5));
+        return;
+      }
+      if (Math.random() < 0.012) {
+        const mate = nearestTeammate(p);
+        if (mate) {
+          const dx = mate.x - p.x;
+          const dy = mate.y - p.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          releaseBall(p, (dx / dist) * 8, (dy / dist) * 8);
+          return;
+        }
+      }
+      tx = p.x + attackDir * 80;
+      ty = H / 2 + Math.sin(performance.now() / 700 + p.number) * 40;
+    } else if (!b.owner) {
+      const d = Math.hypot(b.x - p.x, b.y - p.y);
+      if (d < 220) {
+        tx = b.x;
+        ty = b.y;
+      } else {
+        tx = clamp(b.x * 0.35 + (p.team === "home" ? 220 : W - 220), 60, W - 60);
+        ty = clamp(b.y * 0.5 + p.y * 0.5, 70, H - 70);
+      }
+    } else if (b.owner.team === p.team) {
+      tx = b.owner.x + attackDir * (60 + p.number * 18);
+      ty = clamp(b.owner.y + (p.number % 2 ? 50 : -50), 70, H - 70);
+    } else {
+      tx = b.owner.x - attackDir * 40;
+      ty = b.owner.y + (p.y < b.owner.y ? -20 : 20);
+    }
+
+    const maxSpd = 1.3 + p.pace / 55;
+    const dx = tx - p.x;
+    const dy = ty - p.y;
+    p.vx += clamp(dx * 0.08, -maxSpd, maxSpd) * dt * 60 * 0.08;
+    p.vy += clamp(dy * 0.08, -maxSpd, maxSpd) * dt * 60 * 0.08;
+  }
+
+  function updateHero(dt) {
+    const p = hero();
+    if (!p) return;
+    const tired = clamp(p.stamina / 100, 0.45, 1);
+    const fit = clamp(save.fitness / 100, 0.55, 1);
+    const base = 1.55 + (save.stats.pac / 99) * 1.5;
+    const spd = base * tired * fit * (input.sprint && p.stamina > 8 ? 1.45 : 1);
+    let ax = 0;
+    let ay = 0;
+    if (input.left) ax -= 1;
+    if (input.right) ax += 1;
+    if (input.up) ay -= 1;
+    if (input.down) ay += 1;
+    if (ax || ay) {
+      const len = Math.hypot(ax, ay) || 1;
+      p.vx += (ax / len) * spd * 0.55;
+      p.vy += (ay / len) * spd * 0.55;
+      p.facing = ax !== 0 ? Math.sign(ax) : p.facing;
+    }
+    if (input.sprint && (ax || ay)) p.stamina = Math.max(0, p.stamina - 22 * dt);
+    else p.stamina = Math.min(100, p.stamina + 10 * dt * (save.stats.sta / 90));
+
+    if (input.shootHeld && match.ball.owner === p) {
+      input.shootPower = Math.min(1, input.shootPower + dt * 1.15);
+      els.powerWrap.hidden = false;
+      els.powerBar.style.width = `${Math.round(input.shootPower * 100)}%`;
+    }
+  }
+
+  function registerGoal(team) {
+    if (match.phase !== "live") return;
+    match.score[team] += 1;
+    match.phase = "goal";
+    match.phaseTimer = 1.8;
+    const heroTeamScored = team === match.heroTeam;
+    const last = match.ball.owner;
+    if (heroTeamScored) {
+      if (match.lastTouchHero || (last && last.hero)) {
+        match.heroStats.goals += 1;
+        match.message = "GOAL!";
+      } else if (match.lastPasser && match.lastPasser.hero) {
+        match.heroStats.assists += 1;
+        match.message = "Assist!";
+      } else match.message = "Team goal";
+    } else match.message = "Conceded";
+    match.messageTimer = 1.8;
+    match.ball.owner = null;
+    match.ball.vx = 0;
+    match.ball.vy = 0;
+  }
+
+  function physics(dt) {
+    const b = match.ball;
+    match.players.forEach((p) => {
+      if (!p.hero) aiThink(p, dt);
+      p.vx *= 0.84;
+      p.vy *= 0.84;
+      p.x = clamp(p.x + p.vx, 40, W - 40);
+      p.y = clamp(p.y + p.vy, 60, H - 60);
+      match.players.forEach((o) => {
+        if (o === p) return;
+        const dx = o.x - p.x;
+        const dy = o.y - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const min = p.radius + o.radius;
+        if (d < min) {
+          const push = (min - d) * 0.5;
+          p.x -= (dx / d) * push;
+          p.y -= (dy / d) * push;
+          o.x += (dx / d) * push;
+          o.y += (dy / d) * push;
+          if (b.owner === p && o.team !== p.team && Math.random() < 0.02) {
+            b.owner = null;
+            b.vx = rand(-2, 2);
+            b.vy = rand(-2, 2);
+            if (o.hero) match.heroStats.tackles += 1;
+          }
+        }
+      });
+      tryPossess(p);
+    });
+
+    if (b.owner) {
+      b.x = b.owner.x + b.owner.facing * (b.owner.radius + 6);
+      b.y = b.owner.y + 2;
+      b.vx = b.owner.vx;
+      b.vy = b.owner.vy;
+    } else {
+      b.vx *= 0.991;
+      b.vy *= 0.991;
+      b.x += b.vx;
+      b.y += b.vy;
+      if (b.y < 55 || b.y > H - 55) {
+        b.vy *= -0.75;
+        b.y = clamp(b.y, 55, H - 55);
+      }
+      const inGoalMouth = b.y > H * 0.35 && b.y < H * 0.65;
+      if (b.x < 28) {
+        if (inGoalMouth) registerGoal("away");
+        else {
+          b.x = 28;
+          b.vx *= -0.7;
+        }
+      }
+      if (b.x > W - 28) {
+        if (inGoalMouth) registerGoal("home");
+        else {
+          b.x = W - 28;
+          b.vx *= -0.7;
+        }
+      }
+    }
+  }
+
+  function drawPitch() {
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = i % 2 ? "#128554" : "#0f6b45";
+      ctx.fillRect((W / 12) * i, 0, W / 12 + 1, H);
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(40, 40, W - 80, H - 80);
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 40);
+    ctx.lineTo(W / 2, H - 40);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, 50, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeRect(40, H * 0.22, 90, H * 0.56);
+    ctx.strokeRect(W - 130, H * 0.22, 90, H * 0.56);
+    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.fillRect(18, H * 0.35, 22, H * 0.3);
+    ctx.fillRect(W - 40, H * 0.35, 22, H * 0.3);
+  }
+
+  function drawPlayer(p) {
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + p.radius + 2, p.radius * 0.9, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f0c2a0";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y - p.radius * 0.85, p.radius * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    if (p.hero) {
+      ctx.strokeStyle = "#e6b35a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius + 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = p.accent;
+    ctx.font = `700 ${p.hero ? 11 : 10}px Manrope, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(p.number), p.x, p.y + 1);
+  }
+
+  function drawBall() {
+    const b = match.ball;
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(b.x, b.y + 8, 7, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f5f5f5";
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1a1a1a";
+    ctx.beginPath();
+    ctx.arc(b.x - 2, b.y - 1, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawHudOverlay() {
+    if (match.messageTimer > 0) {
+      ctx.fillStyle = "rgba(8,30,22,0.55)";
+      ctx.fillRect(W / 2 - 120, 56, 240, 40);
+      ctx.fillStyle = "#f3fff8";
+      ctx.font = "700 22px Bebas Neue, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(match.message, W / 2, 84);
+    }
+    if (match.kickoffTimer > 0) {
+      ctx.fillStyle = "rgba(8,30,22,0.35)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 40px Bebas Neue, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("KICK OFF", W / 2, H / 2);
+    }
+  }
+
+  function renderMatch() {
+    drawPitch();
+    [...match.players].sort((a, b) => a.y - b.y).forEach(drawPlayer);
+    drawBall();
+    drawHudOverlay();
+  }
+
+  function updateMatch(dt) {
+    if (!match || match.phase === "over") return;
+
+    if (match.messageTimer > 0) match.messageTimer -= dt;
+    if (match.kickoffTimer > 0) {
+      match.kickoffTimer -= dt;
+      renderMatch();
+      return;
+    }
+
+    if (match.phase === "goal") {
+      match.phaseTimer -= dt;
+      renderMatch();
+      if (match.phaseTimer <= 0) {
+        match.phase = "live";
+        resetKickoff((match.score.home + match.score.away) % 2 === 0 ? 1 : -1);
+      }
+      return;
+    }
+
+    match.timeAcc += dt;
+    match.minute = Math.min(90, (match.timeAcc / match.durationSec) * 90);
+    els.clock.textContent = `${Math.floor(match.minute)}'`;
+    els.scoreLine.textContent = `${match.score.home}–${match.score.away}`;
+    const h = hero();
+    if (h) els.barStamina.style.width = `${Math.round(h.stamina)}%`;
+
+    updateHero(dt);
+    physics(dt);
+    renderMatch();
+
+    if (match.timeAcc >= match.durationSec) endMatch();
+  }
+
+  function matchFrame(ts) {
+    if (!match || match.phase === "over") return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.033, (ts - lastTs) / 1000);
+    lastTs = ts;
+    updateMatch(dt);
+    raf = requestAnimationFrame(matchFrame);
+  }
+
+  function startMatch() {
+    if (save.fitness < 25) return toast("You need rest — train recovery");
+    match = createMatch();
+    els.scoreHome.textContent = match.homeClub.name.split(" ")[0];
+    els.scoreAway.textContent = match.awayClub.name.split(" ")[0];
+    els.scoreLine.textContent = "0–0";
+    els.clock.textContent = "0'";
+    els.powerWrap.hidden = true;
+    els.matchHint.hidden = false;
+    setTimeout(() => {
+      els.matchHint.hidden = true;
+    }, 3500);
+    showScreen("match");
+    lastTs = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(matchFrame);
+  }
+
+  function endMatch() {
+    match.phase = "over";
+    cancelAnimationFrame(raf);
+    const home = match.score.home;
+    const away = match.score.away;
+    const heroIsHome = match.heroTeam === "home";
+    const gf = heroIsHome ? home : away;
+    const ga = heroIsHome ? away : home;
+    let result = "D";
+    if (gf > ga) result = "W";
+    if (gf < ga) result = "L";
+
+    let rating =
+      6.0 +
+      match.heroStats.goals * 0.9 +
+      match.heroStats.assists * 0.55 +
+      match.heroStats.shots * 0.08 +
+      match.heroStats.passes * 0.03 +
+      match.heroStats.tackles * 0.12;
+    if (result === "W") rating += 0.4;
+    if (result === "L") rating -= 0.35;
+    rating -= (1 - save.fitness / 100) * 0.4;
+    rating = clamp(rating + rand(-0.15, 0.2), 4.5, 9.8);
+
+    save.apps += 1;
+    save.goals += match.heroStats.goals;
+    save.assists += match.heroStats.assists;
+    save.form = [...(save.form || []), result].slice(-5);
+    save.fitness = clamp(save.fitness - (18 + (100 - hero().stamina) * 0.12), 8, 100);
+    save.matchesPlayed += 1;
+
+    const bonus = Math.round(30 + rating * 8 + match.heroStats.goals * 25 + match.heroStats.assists * 15);
+    save.money += bonus;
+    if (result === "W") save.morale = clamp(save.morale + 8, 0, 100);
+    if (result === "D") save.morale = clamp(save.morale + 2, 0, 100);
+    if (result === "L") save.morale = clamp(save.morale - 7, 0, 100);
+
+    const gains = [];
+    if (match.heroStats.goals > 0) {
+      save.stats.sho = clamp(save.stats.sho + 1, 1, 99);
+      save.stats.com = clamp(save.stats.com + 1, 1, 99);
+      gains.push("+1 SHO  +1 COM (goals)");
+    }
+    if (match.heroStats.assists > 0) {
+      save.stats.pas = clamp(save.stats.pas + 1, 1, 99);
+      gains.push("+1 PAS (assist)");
+    }
+    if (match.heroStats.passes >= 6) {
+      save.stats.pas = clamp(save.stats.pas + 1, 1, 99);
+      gains.push("+1 PAS (passing)");
+    }
+    if (match.heroStats.touches >= 10) {
+      save.stats.dri = clamp(save.stats.dri + 1, 1, 99);
+      gains.push("+1 DRI (on ball)");
+    }
+    gains.push(`£${bonus} match bonus`);
+    gains.push(`Fitness now ${Math.round(save.fitness)}%`);
+
+    pendingOffer = null;
+    const my = clubById(save.clubId);
+    const better = CLUBS.filter((c) => c.tier === my.tier + 1);
+    if (better.length && rating >= 7.2 && (result === "W" || match.heroStats.goals > 0)) {
+      pendingOffer = better[0];
+      save.pendingOffer = pendingOffer.id;
+    } else save.pendingOffer = null;
+
     writeSave();
-    els.overTitle.textContent = record ? "New strip record." : "Busted.";
-    els.overScore.textContent = String(dist);
-    els.overMeta.textContent = `${state.flips} flips · ${state.hits} hits · best ${save.best}m`;
-    els.overCoins.textContent = `+${earned} Vice Coins`;
-    refreshCoins();
-    refreshBest();
-    showScreen("over");
-    beep(record ? 720 : 180, 0.18, "triangle");
+
+    els.postResult.textContent = result === "W" ? "Win" : result === "L" ? "Defeat" : "Draw";
+    els.postScore.textContent = `${home}–${away}`;
+    els.postFixture.textContent = `${match.homeClub.name} ${home}–${away} ${match.awayClub.name}`;
+    els.postRating.textContent = rating.toFixed(1);
+    els.postStats.innerHTML = `
+      <li><span>Goals</span><b>${match.heroStats.goals}</b></li>
+      <li><span>Assists</span><b>${match.heroStats.assists}</b></li>
+      <li><span>Shots</span><b>${match.heroStats.shots}</b></li>
+      <li><span>Passes</span><b>${match.heroStats.passes}</b></li>
+      <li><span>Result</span><b>${result}</b></li>`;
+    els.postGains.innerHTML = gains.map((g) => `<div>${g}</div>`).join("");
+    showScreen("post");
   }
 
-  let touchStart = null;
-  els.gameStage.addEventListener("pointerdown", (e) => {
-    touchStart = { x: e.clientX, y: e.clientY };
-  });
-  els.gameStage.addEventListener("pointerup", (e) => {
-    if (!touchStart || !state.running) return;
-    const dx = e.clientX - touchStart.x;
-    const dy = e.clientY - touchStart.y;
-    const adx = Math.abs(dx);
-    const ady = Math.abs(dy);
-    if (Math.max(adx, ady) < 24) doJump();
-    else if (adx > ady) moveLane(dx > 0 ? 1 : -1);
-    else if (dy < 0) doJump();
-    else doSlide();
-    touchStart = null;
+  function afterPost() {
+    advanceWeek();
+    if (pendingOffer) {
+      els.offerClub.textContent = pendingOffer.name;
+      els.offerWage.textContent = `£${pendingOffer.wage} / week`;
+      els.offerBlurb.textContent = `${pendingOffer.name} tracked your rating and want you on a bigger stage.`;
+      showScreen("offer");
+    } else {
+      renderHub();
+      showScreen("hub");
+    }
+  }
+
+  function acceptOffer() {
+    if (!pendingOffer) return;
+    save.clubId = pendingOffer.id;
+    save.morale = clamp(save.morale + 12, 0, 100);
+    save.money += 150;
+    toast(`Signed for ${pendingOffer.name}`);
+    pendingOffer = null;
+    save.pendingOffer = null;
+    writeSave();
+    renderHub();
+    showScreen("hub");
+  }
+
+  function rejectOffer() {
+    pendingOffer = null;
+    save.pendingOffer = null;
+    save.morale = clamp(save.morale - 3, 0, 100);
+    writeSave();
+    toast("You stayed loyal — for now");
+    renderHub();
+    showScreen("hub");
+  }
+
+  function bindHold(btn, key) {
+    const down = (e) => {
+      e.preventDefault();
+      input[key] = true;
+      btn.classList.add("is-on");
+    };
+    const up = (e) => {
+      e.preventDefault();
+      input[key] = false;
+      btn.classList.remove("is-on");
+    };
+    btn.addEventListener("pointerdown", down);
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointerleave", up);
+    btn.addEventListener("pointercancel", up);
+  }
+
+  bindHold(els.btnLeft, "left");
+  bindHold(els.btnRight, "right");
+  bindHold(els.btnSprint, "sprint");
+
+  els.btnPass.addEventListener("click", (e) => {
+    e.preventDefault();
+    doPass();
   });
 
-  els.left.onclick = () => moveLane(-1);
-  els.right.onclick = () => moveLane(1);
-  els.jump.onclick = () => doJump();
-  els.slide.onclick = () => doSlide();
+  const shootDown = (e) => {
+    e.preventDefault();
+    if (match?.ball.owner === hero()) {
+      input.shootHeld = true;
+      input.shootPower = 0.05;
+      els.btnShoot.classList.add("is-on");
+    }
+  };
+  const shootUp = (e) => {
+    e.preventDefault();
+    if (input.shootHeld) doShoot(input.shootPower);
+    input.shootHeld = false;
+    input.shootPower = 0;
+    els.powerWrap.hidden = true;
+    els.powerBar.style.width = "0%";
+    els.btnShoot.classList.remove("is-on");
+  };
+  els.btnShoot.addEventListener("pointerdown", shootDown);
+  els.btnShoot.addEventListener("pointerup", shootUp);
+  els.btnShoot.addEventListener("pointerleave", shootUp);
+  els.btnShoot.addEventListener("pointercancel", shootUp);
 
   window.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft" || e.key === "a") moveLane(-1);
-    if (e.key === "ArrowRight" || e.key === "d") moveLane(1);
-    if (e.key === "ArrowUp" || e.key === "w" || e.key === " ") doJump();
-    if (e.key === "ArrowDown" || e.key === "s") doSlide();
+    if (e.key === "ArrowLeft" || e.key === "a") input.left = true;
+    if (e.key === "ArrowRight" || e.key === "d") input.right = true;
+    if (e.key === "ArrowUp" || e.key === "w") input.up = true;
+    if (e.key === "ArrowDown" || e.key === "s") input.down = true;
+    if (e.key === "Shift") input.sprint = true;
+    if (e.key === " " && !input.shootHeld) {
+      e.preventDefault();
+      input.shootHeld = true;
+      input.shootPower = 0.05;
+    }
+    if (e.key === "q" || e.key === "e" || e.key === "Enter") doPass();
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a") input.left = false;
+    if (e.key === "ArrowRight" || e.key === "d") input.right = false;
+    if (e.key === "ArrowUp" || e.key === "w") input.up = false;
+    if (e.key === "ArrowDown" || e.key === "s") input.down = false;
+    if (e.key === "Shift") input.sprint = false;
+    if (e.key === " ") {
+      if (input.shootHeld) doShoot(input.shootPower);
+      input.shootHeld = false;
+      input.shootPower = 0;
+      els.powerWrap.hidden = true;
+    }
   });
 
-  window.addEventListener("resize", () => {
-    if (world && state.running) world.resize();
-    if (titleWorld) titleWorld.resize();
+  let pointerOnPitch = null;
+  els.canvas.addEventListener("pointerdown", (e) => {
+    pointerOnPitch = { x: e.clientX, y: e.clientY };
+    els.canvas.setPointerCapture(e.pointerId);
+  });
+  els.canvas.addEventListener("pointermove", (e) => {
+    if (!pointerOnPitch) return;
+    const dx = e.clientX - pointerOnPitch.x;
+    const dy = e.clientY - pointerOnPitch.y;
+    input.left = dx < -12;
+    input.right = dx > 12;
+    input.up = dy < -12;
+    input.down = dy > 12;
+  });
+  els.canvas.addEventListener("pointerup", () => {
+    pointerOnPitch = null;
+    input.left = input.right = input.up = input.down = false;
   });
 
-  els.start.onclick = startRun;
-  els.again.onclick = startRun;
-  els.how.onclick = () => showScreen("how");
-  els.howBack.onclick = () => showScreen("title");
-  els.shop.onclick = () => {
-    renderShop();
-    showScreen("shop");
+  els.create.onclick = () => {
+    save = defaultSave({
+      name: els.name.value.trim() || "Jamie Cole",
+      pos: els.pos.value,
+      foot: els.foot.value,
+    });
+    writeSave();
+    renderHub();
+    showScreen("hub");
+    toast(`Welcome to ${clubById(save.clubId).name}`);
   };
-  els.wallet.onclick = () => {
-    renderShop();
-    showScreen("shop");
-  };
-  els.shopBack.onclick = () => showScreen("title");
-  els.overShop.onclick = () => {
-    renderShop();
-    showScreen("shop");
-  };
-  els.home.onclick = () => showScreen("title");
-  els.btnRemoveAds.onclick = () => openIap(REMOVE_ADS);
-  els.iapConfirm.onclick = confirmIap;
-  els.iapCancel.onclick = closeIap;
 
-  refreshCoins();
-  refreshBest();
-  showScreen("title");
+  els.play.onclick = startMatch;
+  els.train.onclick = () => {
+    renderTrain();
+    showScreen("train");
+  };
+  els.trainBack.onclick = () => {
+    renderHub();
+    showScreen("hub");
+  };
+  els.postHub.onclick = afterPost;
+  els.accept.onclick = acceptOffer;
+  els.reject.onclick = rejectOffer;
+  els.reset.onclick = () => {
+    localStorage.removeItem(SAVE_KEY);
+    save = null;
+    showScreen("create");
+    toast("Career cleared");
+  };
+
+  save = loadSave();
+  if (save && save.name) {
+    renderHub();
+    showScreen("hub");
+  } else {
+    showScreen("create");
+  }
 })();

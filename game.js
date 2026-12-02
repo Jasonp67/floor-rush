@@ -169,7 +169,7 @@
     // Bright round disc board (Sled Surfers sled vibe)
     const board = new THREE.Mesh(
       new THREE.CylinderGeometry(0.72, 0.78, 0.16, 24),
-      mat(accent, { emissive: accent, emissiveIntensity: 0.35 })
+      mat(accent, { emissive: accent, emissiveIntensity: 0.7 })
     );
     board.position.y = 0.1;
     board.userData.part = "board";
@@ -187,14 +187,24 @@
     const flameGroup = new THREE.Group();
     flameGroup.name = "flames";
     flameGroup.visible = false;
-    [ -0.18, 0.18 ].forEach((x, i) => {
+    [ -0.22, 0, 0.22 ].forEach((x, i) => {
       const flame = new THREE.Mesh(
-        new THREE.ConeGeometry(0.12, 0.55, 8),
-        mat(i ? "#ff7a45" : "#ffe678", { emissive: i ? "#ff2d95" : "#ffd36a", emissiveIntensity: 0.9 })
+        new THREE.ConeGeometry(0.16, 0.85, 8),
+        mat(i === 1 ? "#ffe678" : "#ff7a45", {
+          emissive: i === 1 ? "#ffd36a" : "#ff2d95",
+          emissiveIntensity: 1.2,
+        })
       );
       flame.rotation.x = Math.PI;
-      flame.position.set(x, 0.12, 0.55);
+      flame.position.set(x, 0.18, 0.72);
       flameGroup.add(flame);
+      const core = new THREE.Mesh(
+        new THREE.ConeGeometry(0.08, 0.5, 6),
+        mat("#ffffff", { emissive: "#ffffff", emissiveIntensity: 1 })
+      );
+      core.rotation.x = Math.PI;
+      core.position.set(x, 0.18, 0.55);
+      flameGroup.add(core);
     });
     g.add(flameGroup);
 
@@ -455,32 +465,49 @@
 
     // Light, readable track (SS ice-path clarity → vice asphalt candy)
     const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(10, 240),
-      mat("#5a4a78", { emissive: "#3a2a58", emissiveIntensity: 0.08 })
+      new THREE.PlaneGeometry(10.5, 240),
+      mat("#8b78c2", { emissive: "#6a55aa", emissiveIntensity: 0.18 })
     );
     road.rotation.x = -Math.PI / 2;
     road.position.z = -80;
     scene.add(road);
 
-    // Bright railings like SS white rails → neon candy rails
-    const railGeo = new THREE.BoxGeometry(0.18, 0.55, 240);
-    const railMat = mat("#ffffff", { emissive: "#ff8ad4", emissiveIntensity: 0.35 });
+    // Center bright lane wash
+    const laneWash = new THREE.Mesh(
+      new THREE.PlaneGeometry(6.2, 240),
+      mat("#a994e0", { emissive: "#8b74d0", emissiveIntensity: 0.12 })
+    );
+    laneWash.rotation.x = -Math.PI / 2;
+    laneWash.position.set(0, 0.01, -80);
+    scene.add(laneWash);
+
+    // Thick candy rails — App Store readable
+    const railGeo = new THREE.BoxGeometry(0.42, 0.85, 240);
+    const railMat = mat("#ffffff", { emissive: "#ff9ad5", emissiveIntensity: 0.55 });
     const railL = new THREE.Mesh(railGeo, railMat);
-    railL.position.set(-5.0, 0.28, -80);
+    railL.position.set(-5.15, 0.42, -80);
     scene.add(railL);
     const railR = railL.clone();
-    railR.position.x = 5.0;
+    railR.position.x = 5.15;
     scene.add(railR);
-    // outer glow rails
     const glowL = new THREE.Mesh(
-      new THREE.BoxGeometry(0.22, 0.12, 240),
-      mat("#2de2e6", { emissive: "#2de2e6", emissiveIntensity: 0.7 })
+      new THREE.BoxGeometry(0.5, 0.22, 240),
+      mat("#ff2d95", { emissive: "#ff2d95", emissiveIntensity: 1.1 })
     );
-    glowL.position.set(-5.0, 0.58, -80);
+    glowL.position.set(-5.15, 0.9, -80);
     scene.add(glowL);
     const glowR = glowL.clone();
-    glowR.position.x = 5.0;
+    glowR.position.x = 5.15;
     scene.add(glowR);
+    const cyanL = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.14, 240),
+      mat("#2de2e6", { emissive: "#2de2e6", emissiveIntensity: 1 })
+    );
+    cyanL.position.set(-5.15, 0.08, -80);
+    scene.add(cyanL);
+    const cyanR = cyanL.clone();
+    cyanR.position.x = 5.15;
+    scene.add(cyanR);
 
     const sand = new THREE.Mesh(
       new THREE.PlaneGeometry(28, 240),
@@ -913,7 +940,14 @@
     }
     world.player.position.y = state.y;
     const flames = world.player.getObjectByName("flames");
-    if (flames) flames.visible = state.boost > 0.08 || state.flipping;
+    if (flames) {
+      const on = state.boost > 0.05 || state.flipping || !state.grounded;
+      flames.visible = on;
+      if (on) {
+        const pulse = 1 + Math.sin(now / 60) * 0.15;
+        flames.scale.set(pulse, 1 + state.boost, pulse);
+      }
+    }
 
     if (state.sliding) {
       world.player.scale.y = 0.55;

@@ -434,8 +434,8 @@ button {
 .over-score { display: flex; flex-direction: column; gap: 0.15rem; margin: 0 0 0.5rem; }
 .over-score-label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(232, 251, 255, 0.7); }
 .over-score-value { font-family: var(--font-brand); font-size: clamp(2.6rem, 12vw, 3.4rem); line-height: 1; }
-.over-meta { margin: 0 0 0.4rem; color: rgba(232, 251, 255, 0.8); }
-.over-coins { margin: 0 0 1rem; font-family: var(--font-brand); font-size: 1.4rem; color: var(--gold); }
+.over-meta { margin: 0 0 0.4rem; color: rgba(20, 6, 31, 0.75); font-weight: 600; }
+.over-coins { margin: 0 0 1rem; font-family: var(--font-brand); font-size: 1.4rem; color: #9a6b00; }
 
 .ad-banner {
   position: fixed;

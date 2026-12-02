@@ -12,7 +12,7 @@
   const LANE_X = 2.2;
 
   const SKINS = [
-    { id: "cyan", name: "Neon Runner", price: 0, accent: "#2de2e6", torso: "#149aa0" },
+    { id: "cyan", name: "Neon Runner", price: 0, accent: "#2de2e6", torso: "#1ec8d0" },
     { id: "sunset", name: "Sunset Fade", price: 120, accent: "#ff7a45", torso: "#d45520" },
     { id: "vice", name: "Vice Magenta", price: 200, accent: "#ff2d95", torso: "#c2186a" },
     { id: "gold", name: "Gold Rush", price: 350, accent: "#ffd36a", torso: "#c9a227" },
@@ -158,7 +158,7 @@
       color: hex(color),
       emissive: hex(opts.emissive || "#000000"),
       emissiveIntensity: opts.emissiveIntensity || 0,
-      roughness: opts.roughness != null ? opts.roughness : 0.55,
+      roughness: opts.roughness != null ? opts.roughness : 0.42,
       metalness: opts.metalness != null ? opts.metalness : 0.08,
       flatShading: false,
       ...opts.extra,
@@ -651,7 +651,7 @@
     const g = new THREE.Group();
     const body = new THREE.Mesh(
       new THREE.BoxGeometry(w, h, d),
-      mat(color, { roughness: 0.7, metalness: 0.05 })
+      mat(color, { roughness: 0.55, metalness: 0.02, emissive: color, emissiveIntensity: 0.35 })
     );
     body.position.y = h / 2;
     g.add(body);
@@ -907,8 +907,8 @@
 
     scene.add(makeSkyDome());
 
-    scene.add(new THREE.HemisphereLight(0xfff5ff, 0xa8c8ff, 1.45));
-    const sun = new THREE.DirectionalLight(0xfff2d6, 1.55);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb8d4ff, 1.65));
+    const sun = new THREE.DirectionalLight(0xfff2d6, 1.85);
     sun.position.set(-6, 18, 10);
     scene.add(sun);
     const fill = new THREE.DirectionalLight(0x9ad7ff, 0.35);
@@ -1666,6 +1666,7 @@
     state.running = false;
     cancelAnimationFrame(state.raf);
     els.toast.classList.remove("is-on");
+    els.toast.textContent = "";
     const dist = Math.floor(state.distance);
     const earned = Math.max(8, Math.floor(state.coinsRun) + state.flips * 4 + Math.floor(dist / 40));
     const record = dist > save.best;

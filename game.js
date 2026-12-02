@@ -327,7 +327,7 @@
       score: { home: 0, away: 0 },
       minute: 0,
       timeAcc: 0,
-      durationSec: 75,
+      durationSec: 60,
       phase: "live",
       phaseTimer: 0,
       kickoffTimer: 1.2,

@@ -203,7 +203,7 @@
     const brightMat = new THREE.ShaderMaterial({
       uniforms: {
         tDiffuse: { value: null },
-        threshold: { value: 0.62 },
+        threshold: { value: 0.72 },
         knee: { value: 0.35 },
       },
       vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
@@ -243,8 +243,8 @@
       uniforms: {
         tScene: { value: null },
         tBloom: { value: null },
-        strength: { value: 1.15 },
-        vignette: { value: 0.28 },
+        strength: { value: 0.72 },
+        vignette: { value: 0.18 },
       },
       vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
       fragmentShader: `
@@ -404,7 +404,7 @@
       }
     }
     points.geometry.attributes.position.needsUpdate = true;
-    points.material.size = 0.18 + power * 0.28;
+    points.material.size = 0.14 + power * 0.22;
     points.material.opacity = 0.55 + power * 0.4;
   }
 
@@ -485,7 +485,7 @@
         new THREE.ConeGeometry(0.26, 1.25, 12),
         mat(i === 1 ? "#ffd36a" : "#ff7a45", {
           emissive: i === 1 ? "#ffe678" : "#ff5a1f",
-          emissiveIntensity: 1.6,
+          emissiveIntensity: 1.15,
           roughness: 0.4,
         })
       );
@@ -522,7 +522,7 @@
 
     const torsoM = new THREE.Mesh(
       new THREE.SphereGeometry(0.42, 20, 20),
-      mat(torso, { emissive: torso, emissiveIntensity: 0.18, roughness: 0.6 })
+      mat(torso, { emissive: torso, emissiveIntensity: 0.55, roughness: 0.45, metalness: 0.12 })
     );
     torsoM.position.y = 0.56;
     torsoM.scale.set(0.95, 1.08, 0.85);
@@ -543,7 +543,7 @@
     head.position.y = 1.08;
     hips.add(head);
 
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 20), mat("#ffd7b5", { roughness: 0.7 }));
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 20), mat("#ffe0c2", { emissive: "#ffb089", emissiveIntensity: 0.22, roughness: 0.55 }));
     skull.userData.part = "head";
     head.add(skull);
 
@@ -595,14 +595,14 @@
 
     const limbMat = mat(torso, { roughness: 0.65 });
     [-0.2, 0.2].forEach((x, i) => {
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.2, 4, 10), limbMat.clone());
-      leg.position.set(x, 0.14, 0.04);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.28, 4, 10), limbMat.clone());
+      leg.position.set(x * 1.15, 0.12, 0.08);
       leg.name = i === 0 ? "legL" : "legR";
       leg.userData.part = "limb";
       hips.add(leg);
 
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.2, 4, 10), limbMat.clone());
-      arm.position.set(x * 1.45, 0.62, 0.06);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.26, 4, 10), limbMat.clone());
+      arm.position.set(x * 1.65, 0.62, 0.1);
       arm.name = i === 0 ? "armL" : "armR";
       arm.userData.part = "limb";
       hips.add(arm);
@@ -623,11 +623,11 @@
     const armR = player.getObjectByName("armR");
     const under = player.getObjectByName("underGlow");
     const run = 8 + speed * 0.15 + boost * 4;
-    const swing = Math.sin(t * run) * (grounded && !sliding ? 0.55 : 0.12);
+    const swing = Math.sin(t * run) * (grounded && !sliding ? 0.85 : 0.18);
 
     if (hips) {
-      hips.rotation.z = grounded && !sliding ? Math.sin(t * run) * 0.06 : 0;
-      hips.position.y = grounded && !sliding ? Math.abs(Math.sin(t * run)) * 0.04 : 0;
+      hips.rotation.z = grounded && !sliding ? Math.sin(t * run) * 0.12 : 0;
+      hips.position.y = grounded && !sliding ? Math.abs(Math.sin(t * run)) * 0.08 : 0;
     }
     if (head) head.rotation.y = Math.sin(t * 2.2) * 0.08;
     if (legL && legR) {
@@ -886,7 +886,7 @@
 
   function createWorld(container, preview) {
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xb8e0ff, preview ? 22 : 30, preview ? 58 : 90);
+    scene.fog = new THREE.Fog(0xc8e8ff, preview ? 24 : 34, preview ? 62 : 95);
     scene.background = new THREE.Color(0xb8e0ff);
 
     const baseFov = preview ? 58 : 56;
@@ -899,7 +899,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.22;
+    renderer.toneMappingExposure = 1.38;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
@@ -907,8 +907,8 @@
 
     scene.add(makeSkyDome());
 
-    scene.add(new THREE.HemisphereLight(0xfff0ff, 0x88b0ff, 1.15));
-    const sun = new THREE.DirectionalLight(0xfff2d6, 1.35);
+    scene.add(new THREE.HemisphereLight(0xfff5ff, 0xa8c8ff, 1.45));
+    const sun = new THREE.DirectionalLight(0xfff2d6, 1.55);
     sun.position.set(-6, 18, 10);
     scene.add(sun);
     const fill = new THREE.DirectionalLight(0x9ad7ff, 0.35);
@@ -1006,12 +1006,12 @@
     const props = new THREE.Group();
     scene.add(props);
     const palette = [
-      ["#c9a0ff", "#ff2d95"],
-      ["#9ad7ff", "#2de2e6"],
-      ["#ffb3d9", "#ff7a45"],
-      ["#b8f2e6", "#5ef0d0"],
-      ["#ffd6a5", "#ff9f1c"],
-      ["#d4b5ff", "#ff4fd8"],
+      ["#e0c4ff", "#ff2d95"],
+      ["#b8e7ff", "#2de2e6"],
+      ["#ffc8e4", "#ff7a45"],
+      ["#c8f7ec", "#5ef0d0"],
+      ["#ffe0b8", "#ff9f1c"],
+      ["#e6d0ff", "#ff4fd8"],
     ];
     for (let i = 0; i < 30; i++) {
       const z = -i * 8 - 2;
@@ -1266,7 +1266,7 @@
         if (obj.material.color) obj.material.color = hex(s.torso);
         if ("emissive" in obj.material) {
           obj.material.emissive = hex(s.torso);
-          obj.material.emissiveIntensity = 0.18;
+          obj.material.emissiveIntensity = 0.55;
         }
       }
       if (obj.name === "underGlow" && obj.material.color) {
@@ -1590,7 +1590,7 @@
       world.speedLines.visible = show;
       if (show) {
         world.speedLines.children.forEach((line, i) => {
-          line.material.opacity = (line.userData.baseOpacity || 0.2) * (0.6 + state.boost);
+          line.material.opacity = (line.userData.baseOpacity || 0.25) * (0.9 + state.boost);
           line.position.z += (18 + state.boost * 30) * dt;
           line.position.x = ((i * 97) % 70) / 10 - 3.5 + state.x * 0.2;
           if (line.position.z > 6) line.position.z -= 26;
@@ -1600,7 +1600,7 @@
 
     // bloom strength responds to boost
     if (world.bloom?.combineMat) {
-      world.bloom.combineMat.uniforms.strength.value = 1.05 + state.boost * 0.55;
+      world.bloom.combineMat.uniforms.strength.value = 0.7 + state.boost * 0.35;
     }
 
     els.hudScore.textContent = String(Math.floor(state.distance));
@@ -1665,6 +1665,7 @@
     if (!state.running) return;
     state.running = false;
     cancelAnimationFrame(state.raf);
+    els.toast.classList.remove("is-on");
     const dist = Math.floor(state.distance);
     const earned = Math.max(8, Math.floor(state.coinsRun) + state.flips * 4 + Math.floor(dist / 40));
     const record = dist > save.best;

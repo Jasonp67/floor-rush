@@ -534,6 +534,9 @@ button { cursor: pointer; border: 0; background: none; }
   border-radius: 8px;
   pointer-events: none;
 }
+.goal-flash[hidden] {
+  display: none !important;
+}
 .timeline {
   display: flex;
   gap: 3px;

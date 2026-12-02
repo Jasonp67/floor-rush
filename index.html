@@ -8,185 +8,329 @@
     />
     <meta
       name="description"
-      content="Rising Boots — side-on football career. Train, play matches, climb the leagues."
+      content="Rising Boots — player career with Football Manager depth. Inbox, attributes, training, fixtures, simulated matchdays."
     />
-    <meta name="theme-color" content="#0b3d2e" />
+    <meta name="theme-color" content="#121a24" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <title>Rising Boots</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <div id="app">
-      <!-- INTRO / CREATE -->
-      <section id="screen-create" class="screen is-active" aria-label="Create player">
-        <div class="create-wrap">
-          <p class="eyebrow">Demo career</p>
-          <h1 class="logo">Rising Boots</h1>
-          <p class="lede">
-            You’re one player. Side-on matches, real attributes, and a climb from
-            park pitches to the big clubs.
+      <!-- CREATE -->
+      <section id="screen-create" class="screen is-active">
+        <div class="create-card">
+          <p class="kicker">Player career · demo</p>
+          <h1>Rising Boots</h1>
+          <p class="blurb">
+            Less arcade, more desk. Manage your career like a Football Manager
+            save — inbox, attributes, training plans, fixtures — while matches
+            play out as simulated matchdays.
           </p>
-
-          <label class="field">
-            <span>Player name</span>
-            <input id="input-name" type="text" maxlength="16" autocomplete="off" value="Jamie Cole" />
-          </label>
-
-          <label class="field">
-            <span>Position</span>
+          <label class="field"
+            >Name<input id="input-name" maxlength="18" value="Jamie Cole"
+          /></label>
+          <label class="field"
+            >Preferred role
             <select id="input-pos">
-              <option value="ST">Striker</option>
-              <option value="CAM" selected>Attacking mid</option>
-              <option value="CM">Central mid</option>
-              <option value="W">Winger</option>
+              <option value="ST">Striker (AF)</option>
+              <option value="CAM" selected>Attacking mid (AP)</option>
+              <option value="CM">Central mid (BWM/CM)</option>
+              <option value="W">Winger (W)</option>
             </select>
           </label>
-
-          <label class="field">
-            <span>Strong foot</span>
-            <select id="input-foot">
-              <option value="R" selected>Right</option>
-              <option value="L">Left</option>
+          <label class="field"
+            >Personality
+            <select id="input-persona">
+              <option value="balanced">Balanced</option>
+              <option value="ambitious">Ambitious</option>
+              <option value="professional">Professional</option>
+              <option value="temperamental">Temperamental</option>
+              <option value="loyal">Model citizen / loyal</option>
             </select>
           </label>
-
-          <button type="button" class="btn btn-primary" id="btn-create">Start career</button>
-          <p class="fine">Short demo · local save on this device</p>
+          <button type="button" class="btn primary" id="btn-create">
+            Begin career
+          </button>
+          <p class="fine">Local save on this device · short demo season</p>
         </div>
       </section>
 
-      <!-- HUB -->
-      <section id="screen-hub" class="screen" aria-label="Career hub" hidden>
-        <header class="hub-top">
-          <div>
-            <p class="club" id="hub-club">Riverside Rovers</p>
-            <h2 id="hub-name">Jamie Cole</h2>
-            <p class="meta" id="hub-meta">Week 1 · Season 1</p>
+      <!-- MAIN SHELL -->
+      <section id="screen-main" class="screen shell" hidden>
+        <header class="topbar">
+          <div class="identity">
+            <strong id="top-name">Jamie Cole</strong>
+            <span id="top-club">Riverside Rovers</span>
           </div>
-          <div class="wallet-stack">
-            <div class="pill gold" id="hub-money">£250</div>
-            <div class="pill" id="hub-wage">Wage £40</div>
+          <div class="top-meta">
+            <span id="top-date">Mon 12 Aug · Wk 1</span>
+            <span class="chip" id="top-money">£250</span>
           </div>
         </header>
 
-        <div class="card player-card">
-          <div class="ovr-block">
-            <span class="ovr-label">OVR</span>
-            <strong id="hub-ovr">62</strong>
-            <span class="pos-badge" id="hub-pos">CAM</span>
+        <nav class="tabs" id="nav-tabs" aria-label="Sections">
+          <button type="button" class="tab is-on" data-tab="home">Home</button>
+          <button type="button" class="tab" data-tab="inbox">
+            Inbox<span class="badge" id="inbox-badge" hidden>0</span>
+          </button>
+          <button type="button" class="tab" data-tab="attrs">Attrs</button>
+          <button type="button" class="tab" data-tab="train">Train</button>
+          <button type="button" class="tab" data-tab="sched">Diary</button>
+          <button type="button" class="tab" data-tab="league">League</button>
+          <button type="button" class="tab" data-tab="contract">Deal</button>
+        </nav>
+
+        <div class="tab-panels">
+          <!-- HOME -->
+          <div class="panel is-on" id="tab-home">
+            <div class="grid-2">
+              <article class="box">
+                <h2>Overview</h2>
+                <div class="ovr-row">
+                  <div class="ovr-big">
+                    <span>CA</span><strong id="home-ca">62</strong>
+                  </div>
+                  <div class="ovr-big muted">
+                    <span>PA</span><strong id="home-pa">140</strong>
+                  </div>
+                  <div class="role-pill" id="home-role">AP</div>
+                </div>
+                <dl class="kv" id="home-kv"></dl>
+              </article>
+              <article class="box">
+                <h2>Condition</h2>
+                <div class="meter"><label>Fitness</label><div class="bar"><i id="m-fit"></i></div><b id="m-fit-t">99%</b></div>
+                <div class="meter"><label>Sharpness</label><div class="bar"><i id="m-sharp" class="teal"></i></div><b id="m-sharp-t">70%</b></div>
+                <div class="meter"><label>Morale</label><div class="bar"><i id="m-morale" class="gold"></i></div><b id="m-morale-t">Good</b></div>
+                <div class="meter"><label>Happiness</label><div class="bar"><i id="m-happy" class="blue"></i></div><b id="m-happy-t">Content</b></div>
+              </article>
+            </div>
+            <article class="box">
+              <h2>Next matchday</h2>
+              <p class="fixture" id="home-fixture">vs Millbridge FC (H)</p>
+              <p class="sub" id="home-fixture-sub">League · Expected XI · Press expected</p>
+              <div class="row-actions">
+                <button type="button" class="btn primary" id="btn-continue">
+                  Continue
+                </button>
+                <button type="button" class="btn ghost" id="btn-jump-inbox">
+                  Open inbox
+                </button>
+              </div>
+              <p class="hint" id="home-hint">
+                Continue advances the calendar. Matchdays open the match centre.
+              </p>
+            </article>
+            <article class="box">
+              <h2>Season snapshot</h2>
+              <div class="stat-strip" id="home-season"></div>
+            </article>
           </div>
-          <div class="stat-grid" id="hub-stats"></div>
-          <div class="bars">
-            <div class="bar-row">
-              <span>Fitness</span>
-              <div class="track"><i id="bar-fitness"></i></div>
-              <b id="hub-fitness">100%</b>
-            </div>
-            <div class="bar-row">
-              <span>Morale</span>
-              <div class="track"><i id="bar-morale" class="morale"></i></div>
-              <b id="hub-morale">Good</b>
-            </div>
-            <div class="bar-row">
-              <span>Form</span>
-              <div class="form" id="hub-form">— — — — —</div>
-            </div>
+
+          <!-- INBOX -->
+          <div class="panel" id="tab-inbox" hidden>
+            <article class="box">
+              <h2>Inbox</h2>
+              <div class="split">
+                <ul class="mail-list" id="mail-list"></ul>
+                <div class="mail-body" id="mail-body">
+                  <p class="empty">Select a message.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- ATTRS -->
+          <div class="panel" id="tab-attrs" hidden>
+            <article class="box">
+              <h2>Attributes</h2>
+              <p class="sub" id="attrs-persona">Personality · Balanced</p>
+              <div class="attr-cols" id="attr-cols"></div>
+              <h3 class="subhead">Hidden / scout notes</h3>
+              <div class="hidden-grid" id="hidden-grid"></div>
+            </article>
+          </div>
+
+          <!-- TRAIN -->
+          <div class="panel" id="tab-train" hidden>
+            <article class="box">
+              <h2>Training plan</h2>
+              <p class="sub">
+                Set weekly focus. Higher intensity raises sharpness and injury
+                risk. One plan locks until the week rolls.
+              </p>
+              <div class="train-options" id="train-options"></div>
+              <div class="box inset" id="train-status"></div>
+            </article>
+          </div>
+
+          <!-- SCHEDULE -->
+          <div class="panel" id="tab-sched" hidden>
+            <article class="box">
+              <h2>Diary</h2>
+              <table class="data" id="diary-table">
+                <thead>
+                  <tr>
+                    <th>When</th>
+                    <th>Type</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </article>
+            <article class="box">
+              <h2>Recent ratings</h2>
+              <table class="data" id="ratings-table">
+                <thead>
+                  <tr>
+                    <th>Opp</th>
+                    <th>Res</th>
+                    <th>Min</th>
+                    <th>Rat</th>
+                    <th>G/A</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </article>
+          </div>
+
+          <!-- LEAGUE -->
+          <div class="panel" id="tab-league" hidden>
+            <article class="box">
+              <h2 id="league-title">County League</h2>
+              <table class="data" id="table-league">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Club</th>
+                    <th>P</th>
+                    <th>GD</th>
+                    <th>Pts</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </article>
+            <article class="box">
+              <h2>Fixtures</h2>
+              <ul class="fixture-list" id="fixture-list"></ul>
+            </article>
+          </div>
+
+          <!-- CONTRACT -->
+          <div class="panel" id="tab-contract" hidden>
+            <article class="box">
+              <h2>Contract &amp; agent</h2>
+              <dl class="kv" id="deal-kv"></dl>
+              <div class="row-actions">
+                <button type="button" class="btn ghost" id="btn-ask-raise">
+                  Ask agent about wages
+                </button>
+                <button type="button" class="btn ghost" id="btn-ask-move">
+                  Ask about a move
+                </button>
+              </div>
+              <p class="hint" id="deal-hint"></p>
+            </article>
+            <article class="box">
+              <h2>Finances</h2>
+              <dl class="kv" id="finance-kv"></dl>
+            </article>
           </div>
         </div>
 
-        <div class="card next-card">
-          <p class="eyebrow">Next match</p>
-          <h3 id="next-fixture">vs Millbridge FC</h3>
-          <p class="meta" id="next-detail">League · Home</p>
-          <div class="cta-row">
-            <button type="button" class="btn btn-primary" id="btn-play">Play match</button>
-            <button type="button" class="btn btn-ghost" id="btn-train">Train</button>
-          </div>
-        </div>
-
-        <div class="record" id="hub-record">0 apps · 0 goals · 0 assists</div>
-        <button type="button" class="linkish" id="btn-reset">Reset demo career</button>
+        <button type="button" class="link-reset" id="btn-reset">
+          Reset demo career
+        </button>
       </section>
 
-      <!-- TRAIN -->
-      <section id="screen-train" class="screen" aria-label="Training" hidden>
-        <div class="panel">
-          <p class="eyebrow">Training ground</p>
-          <h2>Pick a session</h2>
-          <p class="lede tight">One session per week in this demo. Costs fitness, pays attributes.</p>
-          <div class="train-grid" id="train-grid"></div>
-          <button type="button" class="btn btn-ghost" id="btn-train-back">Back to hub</button>
+      <!-- MATCH CENTRE (sim) -->
+      <section id="screen-match" class="screen" hidden>
+        <header class="match-top">
+          <div>
+            <p class="kicker" id="match-comp">League</p>
+            <h2 id="match-scoreline">Rovers 0–0 Millbridge</h2>
+          </div>
+          <div class="clock-block">
+            <strong id="match-clock">0'</strong>
+            <span id="match-phase">KO</span>
+          </div>
+        </header>
+        <div class="match-board box">
+          <div class="poss">
+            <span id="poss-home">50%</span>
+            <div class="poss-bar"><i id="poss-fill"></i></div>
+            <span id="poss-away">50%</span>
+          </div>
+          <canvas id="board" width="640" height="360" aria-label="Tactical board"></canvas>
+          <ul class="comms" id="comms"></ul>
         </div>
+        <div class="box match-instr">
+          <h3>Your instructions</h3>
+          <div class="instr-row" id="instr-row">
+            <button type="button" class="chip-btn is-on" data-instr="balanced">
+              Balanced
+            </button>
+            <button type="button" class="chip-btn" data-instr="forward">
+              Get forward
+            </button>
+            <button type="button" class="chip-btn" data-instr="track">
+              Track back
+            </button>
+            <button type="button" class="chip-btn" id="btn-demand" data-once="1">
+              Demand ball
+            </button>
+          </div>
+          <p class="hint">
+            You don’t control every touch — shape the game like FM. Instructions
+            nudge involvement and risk.
+          </p>
+        </div>
+        <button type="button" class="btn primary" id="btn-sim-fast" hidden>
+          Finish match
+        </button>
       </section>
 
-      <!-- MATCH -->
-      <section id="screen-match" class="screen match-screen" aria-label="Match" hidden>
-        <div class="match-hud">
-          <div class="scoreboard">
-            <span id="score-home">Rovers</span>
-            <strong id="score-line">0–0</strong>
-            <span id="score-away">Millbridge</span>
+      <!-- POST -->
+      <section id="screen-post" class="screen" hidden>
+        <div class="create-card">
+          <p class="kicker" id="post-kicker">Full time</p>
+          <h1 id="post-score">1–0</h1>
+          <p class="blurb" id="post-fixture">Riverside Rovers 1–0 Millbridge</p>
+          <div class="ovr-row">
+            <div class="ovr-big"><span>Rating</span><strong id="post-rating">7.2</strong></div>
+            <dl class="kv tight" id="post-kv"></dl>
           </div>
-          <div class="clock" id="match-clock">0'</div>
-          <div class="stamina-mini">
-            <span>STA</span>
-            <div class="track"><i id="bar-stamina"></i></div>
-          </div>
-        </div>
-        <canvas id="pitch" width="960" height="540" aria-label="Side-on pitch"></canvas>
-        <div class="power-wrap" id="power-wrap" hidden>
-          <span>Shot power</span>
-          <div class="power-track"><i id="power-bar"></i></div>
-        </div>
-        <p class="touch-hint" id="match-hint">Hold Shoot for power · Pass finds a teammate</p>
-        <div class="match-controls">
-          <button type="button" class="ctrl" id="btn-left" aria-label="Left">◀</button>
-          <button type="button" class="ctrl" id="btn-sprint">Sprint</button>
-          <button type="button" class="ctrl" id="btn-pass">Pass</button>
-          <button type="button" class="ctrl ctrl-shoot" id="btn-shoot">Shoot</button>
-          <button type="button" class="ctrl" id="btn-right" aria-label="Right">▶</button>
-        </div>
-      </section>
-
-      <!-- POST MATCH -->
-      <section id="screen-post" class="screen" aria-label="Match result" hidden>
-        <div class="panel">
-          <p class="eyebrow" id="post-result">Full time</p>
-          <h2 id="post-score">1–0</h2>
-          <p class="meta" id="post-fixture">Rising Boots 1–0 Millbridge</p>
-
-          <div class="rating-row">
-            <div>
-              <span class="ovr-label">Match rating</span>
-              <strong class="rating" id="post-rating">7.4</strong>
-            </div>
-            <ul class="post-stats" id="post-stats"></ul>
-          </div>
-
           <div class="gains" id="post-gains"></div>
-          <div class="cta-row">
-            <button type="button" class="btn btn-primary" id="btn-post-hub">Continue</button>
-          </div>
+          <button type="button" class="btn primary" id="btn-post-ok">
+            Return to desk
+          </button>
         </div>
       </section>
 
-      <!-- CONTRACT -->
-      <section id="screen-offer" class="screen" aria-label="Contract offer" hidden>
-        <div class="panel offer">
-          <p class="eyebrow">Contract offer</p>
-          <h2 id="offer-club">Harbor United</h2>
-          <p class="lede tight" id="offer-blurb">They watched your last game and want you now.</p>
-          <p class="wage-big" id="offer-wage">£180 / week</p>
-          <div class="cta-row">
-            <button type="button" class="btn btn-primary" id="btn-accept">Sign</button>
-            <button type="button" class="btn btn-ghost" id="btn-reject">Stay put</button>
+      <!-- OFFER MODAL-ISH -->
+      <section id="screen-offer" class="screen" hidden>
+        <div class="create-card">
+          <p class="kicker">Contract offer</p>
+          <h1 id="offer-club">Harbor United</h1>
+          <p class="blurb" id="offer-blurb">Terms on the table.</p>
+          <dl class="kv" id="offer-kv"></dl>
+          <div class="row-actions">
+            <button type="button" class="btn primary" id="btn-accept">Sign</button>
+            <button type="button" class="btn ghost" id="btn-negotiate">
+              Counter wages
+            </button>
+            <button type="button" class="btn ghost" id="btn-reject">Reject</button>
           </div>
         </div>
       </section>

@@ -1,125 +1,201 @@
 (() => {
   "use strict";
 
-  const SAVE_KEY = "rising-boots-demo-v1";
+  const SAVE_KEY = "rising-boots-fm-v2";
+
+  const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const MONTHS = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May"];
 
   const CLUBS = [
-    { id: "rovers", name: "Riverside Rovers", tier: 1, wage: 40, attack: 48, defense: 50, color: "#1e6b4a", accent: "#e8f7ee" },
-    { id: "mill", name: "Millbridge FC", tier: 2, wage: 90, attack: 56, defense: 55, color: "#1c3d7a", accent: "#dce8ff" },
-    { id: "county", name: "County Athletic", tier: 3, wage: 160, attack: 64, defense: 62, color: "#7a1c2e", accent: "#ffe0e6" },
-    { id: "harbor", name: "Harbor United", tier: 4, wage: 260, attack: 72, defense: 70, color: "#0f4f6b", accent: "#dff6ff" },
-    { id: "capital", name: "Capital City", tier: 5, wage: 420, attack: 80, defense: 78, color: "#4a1570", accent: "#f0e0ff" },
+    { id: "rovers", name: "Riverside Rovers", short: "Rovers", tier: 1, wage: 45, rep: 18, color: "#1e6b4a" },
+    { id: "mill", name: "Millbridge FC", short: "Millbridge", tier: 1, wage: 55, rep: 22, color: "#1c3d7a" },
+    { id: "ash", name: "Ashford Town", short: "Ashford", tier: 1, wage: 40, rep: 16, color: "#7a4a1c" },
+    { id: "port", name: "Portside Athletic", short: "Portside", tier: 1, wage: 50, rep: 20, color: "#0f4f6b" },
+    { id: "vale", name: "Greenvale", short: "Greenvale", tier: 1, wage: 42, rep: 17, color: "#2f6b1e" },
+    { id: "crown", name: "Crown Rovers", short: "Crown", tier: 1, wage: 48, rep: 19, color: "#6b1e3a" },
+    { id: "harbor", name: "Harbor United", short: "Harbor", tier: 2, wage: 140, rep: 42, color: "#0f4f6b" },
+    { id: "county", name: "County Athletic", short: "County", tier: 2, wage: 120, rep: 38, color: "#7a1c2e" },
   ];
 
-  const TRAININGS = [
-    { id: "shooting", name: "Finishing lane", blurb: "+SHO, small COM. −12 fitness", costFit: 12, gains: { sho: 2, com: 1 } },
-    { id: "passing", name: "Rondo circles", blurb: "+PAS, +DRI. −10 fitness", costFit: 10, gains: { pas: 2, dri: 1 } },
-    { id: "speed", name: "Sprint repeats", blurb: "+PAC, +STA. −14 fitness", costFit: 14, gains: { pac: 2, sta: 1 } },
-    { id: "gym", name: "Gym & recovery", blurb: "+STA, restore fitness", costFit: -18, gains: { sta: 2 }, morale: -4 },
+  const TECH = [
+    ["finishing", "Finishing"],
+    ["crossing", "Crossing"],
+    ["dribbling", "Dribbling"],
+    ["firstTouch", "First Touch"],
+    ["passing", "Passing"],
+    ["technique", "Technique"],
+    ["longShots", "Long Shots"],
+  ];
+  const MENTAL = [
+    ["composure", "Composure"],
+    ["decisions", "Decisions"],
+    ["offBall", "Off the Ball"],
+    ["vision", "Vision"],
+    ["workRate", "Work Rate"],
+    ["ambition", "Ambition"],
+    ["loyalty", "Loyalty"],
+    ["pressure", "Pressure"],
+  ];
+  const PHYS = [
+    ["acceleration", "Acceleration"],
+    ["pace", "Pace"],
+    ["stamina", "Stamina"],
+    ["strength", "Strength"],
+    ["agility", "Agility"],
+    ["naturalFitness", "Nat. Fitness"],
+    ["jumping", "Jumping"],
+  ];
+  const HIDDEN = [
+    ["consistency", "Consistency"],
+    ["importantMatches", "Big matches"],
+    ["injuryProneness", "Injury prone"],
+    ["versatility", "Versatility"],
   ];
 
-  const STAT_KEYS = [
-    { key: "pac", label: "PAC" },
-    { key: "sho", label: "SHO" },
-    { key: "pas", label: "PAS" },
-    { key: "dri", label: "DRI" },
-    { key: "sta", label: "STA" },
-    { key: "com", label: "COM" },
+  const TRAIN_PLANS = [
+    {
+      id: "attack",
+      name: "Attacking patterns",
+      blurb: "+Finishing, Off the Ball, Sharpness. Medium injury risk.",
+      intensity: 3,
+      gains: { finishing: 1, offBall: 1, sharpness: 8 },
+      fatigue: 7,
+    },
+    {
+      id: "tech",
+      name: "Technical circuit",
+      blurb: "+First Touch, Passing, Technique. Low–medium risk.",
+      intensity: 2,
+      gains: { firstTouch: 1, passing: 1, technique: 1, sharpness: 5 },
+      fatigue: 5,
+    },
+    {
+      id: "phys",
+      name: "Athletic development",
+      blurb: "+Pace/Acc/Stamina. Higher injury risk.",
+      intensity: 4,
+      gains: { pace: 1, acceleration: 1, stamina: 1, sharpness: 4 },
+      fatigue: 10,
+    },
+    {
+      id: "recovery",
+      name: "Recovery & sharpness hold",
+      blurb: "Restore condition. Slight sharpness drop if overused.",
+      intensity: 1,
+      gains: { fitness: 14, sharpness: -2 },
+      fatigue: -12,
+    },
+    {
+      id: "setpiece",
+      name: "Set-piece lab",
+      blurb: "+Crossing, Composure, Decisions.",
+      intensity: 2,
+      gains: { crossing: 1, composure: 1, decisions: 1, sharpness: 4 },
+      fatigue: 4,
+    },
   ];
 
-  const screens = {
+  const ROLE_LABEL = { ST: "AF", CAM: "AP", CM: "CM", W: "W" };
+
+  const els = {
     create: document.getElementById("screen-create"),
-    hub: document.getElementById("screen-hub"),
-    train: document.getElementById("screen-train"),
+    main: document.getElementById("screen-main"),
     match: document.getElementById("screen-match"),
     post: document.getElementById("screen-post"),
     offer: document.getElementById("screen-offer"),
-  };
-
-  const els = {
     name: document.getElementById("input-name"),
     pos: document.getElementById("input-pos"),
-    foot: document.getElementById("input-foot"),
-    create: document.getElementById("btn-create"),
-    hubClub: document.getElementById("hub-club"),
-    hubName: document.getElementById("hub-name"),
-    hubMeta: document.getElementById("hub-meta"),
-    hubMoney: document.getElementById("hub-money"),
-    hubWage: document.getElementById("hub-wage"),
-    hubOvr: document.getElementById("hub-ovr"),
-    hubPos: document.getElementById("hub-pos"),
-    hubStats: document.getElementById("hub-stats"),
-    barFitness: document.getElementById("bar-fitness"),
-    hubFitness: document.getElementById("hub-fitness"),
-    barMorale: document.getElementById("bar-morale"),
-    hubMorale: document.getElementById("hub-morale"),
-    hubForm: document.getElementById("hub-form"),
-    nextFixture: document.getElementById("next-fixture"),
-    nextDetail: document.getElementById("next-detail"),
-    hubRecord: document.getElementById("hub-record"),
-    play: document.getElementById("btn-play"),
-    train: document.getElementById("btn-train"),
-    reset: document.getElementById("btn-reset"),
-    trainGrid: document.getElementById("train-grid"),
-    trainBack: document.getElementById("btn-train-back"),
-    canvas: document.getElementById("pitch"),
-    scoreHome: document.getElementById("score-home"),
-    scoreAway: document.getElementById("score-away"),
-    scoreLine: document.getElementById("score-line"),
-    clock: document.getElementById("match-clock"),
-    barStamina: document.getElementById("bar-stamina"),
-    powerWrap: document.getElementById("power-wrap"),
-    powerBar: document.getElementById("power-bar"),
-    matchHint: document.getElementById("match-hint"),
-    btnLeft: document.getElementById("btn-left"),
-    btnRight: document.getElementById("btn-right"),
-    btnSprint: document.getElementById("btn-sprint"),
-    btnPass: document.getElementById("btn-pass"),
-    btnShoot: document.getElementById("btn-shoot"),
-    postResult: document.getElementById("post-result"),
+    persona: document.getElementById("input-persona"),
+    btnCreate: document.getElementById("btn-create"),
+    topName: document.getElementById("top-name"),
+    topClub: document.getElementById("top-club"),
+    topDate: document.getElementById("top-date"),
+    topMoney: document.getElementById("top-money"),
+    inboxBadge: document.getElementById("inbox-badge"),
+    homeCa: document.getElementById("home-ca"),
+    homePa: document.getElementById("home-pa"),
+    homeRole: document.getElementById("home-role"),
+    homeKv: document.getElementById("home-kv"),
+    mFit: document.getElementById("m-fit"),
+    mFitT: document.getElementById("m-fit-t"),
+    mSharp: document.getElementById("m-sharp"),
+    mSharpT: document.getElementById("m-sharp-t"),
+    mMorale: document.getElementById("m-morale"),
+    mMoraleT: document.getElementById("m-morale-t"),
+    mHappy: document.getElementById("m-happy"),
+    mHappyT: document.getElementById("m-happy-t"),
+    homeFixture: document.getElementById("home-fixture"),
+    homeFixtureSub: document.getElementById("home-fixture-sub"),
+    homeHint: document.getElementById("home-hint"),
+    homeSeason: document.getElementById("home-season"),
+    btnContinue: document.getElementById("btn-continue"),
+    btnJumpInbox: document.getElementById("btn-jump-inbox"),
+    mailList: document.getElementById("mail-list"),
+    mailBody: document.getElementById("mail-body"),
+    attrsPersona: document.getElementById("attrs-persona"),
+    attrCols: document.getElementById("attr-cols"),
+    hiddenGrid: document.getElementById("hidden-grid"),
+    trainOptions: document.getElementById("train-options"),
+    trainStatus: document.getElementById("train-status"),
+    diaryTable: document.getElementById("diary-table").querySelector("tbody"),
+    ratingsTable: document.getElementById("ratings-table").querySelector("tbody"),
+    leagueTitle: document.getElementById("league-title"),
+    tableLeague: document.getElementById("table-league").querySelector("tbody"),
+    fixtureList: document.getElementById("fixture-list"),
+    dealKv: document.getElementById("deal-kv"),
+    financeKv: document.getElementById("finance-kv"),
+    dealHint: document.getElementById("deal-hint"),
+    btnAskRaise: document.getElementById("btn-ask-raise"),
+    btnAskMove: document.getElementById("btn-ask-move"),
+    btnReset: document.getElementById("btn-reset"),
+    matchComp: document.getElementById("match-comp"),
+    matchScoreline: document.getElementById("match-scoreline"),
+    matchClock: document.getElementById("match-clock"),
+    matchPhase: document.getElementById("match-phase"),
+    possHome: document.getElementById("poss-home"),
+    possAway: document.getElementById("poss-away"),
+    possFill: document.getElementById("poss-fill"),
+    board: document.getElementById("board"),
+    comms: document.getElementById("comms"),
+    instrRow: document.getElementById("instr-row"),
+    btnDemand: document.getElementById("btn-demand"),
+    btnSimFast: document.getElementById("btn-sim-fast"),
+    postKicker: document.getElementById("post-kicker"),
     postScore: document.getElementById("post-score"),
     postFixture: document.getElementById("post-fixture"),
     postRating: document.getElementById("post-rating"),
-    postStats: document.getElementById("post-stats"),
+    postKv: document.getElementById("post-kv"),
     postGains: document.getElementById("post-gains"),
-    postHub: document.getElementById("btn-post-hub"),
+    btnPostOk: document.getElementById("btn-post-ok"),
     offerClub: document.getElementById("offer-club"),
     offerBlurb: document.getElementById("offer-blurb"),
-    offerWage: document.getElementById("offer-wage"),
-    accept: document.getElementById("btn-accept"),
-    reject: document.getElementById("btn-reject"),
+    offerKv: document.getElementById("offer-kv"),
+    btnAccept: document.getElementById("btn-accept"),
+    btnNegotiate: document.getElementById("btn-negotiate"),
+    btnReject: document.getElementById("btn-reject"),
     toast: document.getElementById("toast"),
   };
 
-  const ctx = els.canvas.getContext("2d");
-  const W = els.canvas.width;
-  const H = els.canvas.height;
+  const bctx = els.board.getContext("2d");
+  const BW = els.board.width;
+  const BH = els.board.height;
 
   let save = null;
+  let selectedMail = null;
   let toastTimer = 0;
+  let matchState = null;
+  let matchTimer = 0;
   let pendingOffer = null;
-  let match = null;
-  let raf = 0;
-  let lastTs = 0;
-
-  const input = {
-    left: false,
-    right: false,
-    up: false,
-    down: false,
-    sprint: false,
-    shootHeld: false,
-    shootPower: 0,
-  };
 
   function clamp(n, a, b) {
     return Math.max(a, Math.min(b, n));
   }
-
   function rand(a, b) {
     return a + Math.random() * (b - a);
   }
-
+  function irand(a, b) {
+    return Math.floor(rand(a, b + 1));
+  }
   function pick(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
   }
@@ -128,894 +204,1268 @@
     els.toast.textContent = msg;
     els.toast.classList.add("is-on");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toast.classList.remove("is-on"), 1600);
+    toastTimer = setTimeout(() => els.toast.classList.remove("is-on"), 1800);
   }
 
-  function showScreen(name) {
-    Object.entries(screens).forEach(([key, el]) => {
-      const on = key === name;
+  function showScreen(id) {
+    ["create", "main", "match", "post", "offer"].forEach((key) => {
+      const el = els[key];
+      const on = key === id;
       el.hidden = !on;
       el.classList.toggle("is-active", on);
     });
   }
 
-  function ovrFromStats(s) {
-    return Math.round((s.pac + s.sho + s.pas + s.dri + s.sta + s.com) / 6);
-  }
-
-  function baseStatsForPos(pos) {
-    const base = { pac: 60, sho: 58, pas: 60, dri: 61, sta: 62, com: 57 };
-    if (pos === "ST") Object.assign(base, { sho: 66, pac: 63, pas: 54, com: 60 });
-    if (pos === "CAM") Object.assign(base, { pas: 65, dri: 64, sho: 60, com: 62 });
-    if (pos === "CM") Object.assign(base, { pas: 66, sta: 66, dri: 58, sho: 55 });
-    if (pos === "W") Object.assign(base, { pac: 68, dri: 65, sho: 58, pas: 57 });
-    STAT_KEYS.forEach(({ key }) => {
-      base[key] = clamp(base[key] + Math.round(rand(-2, 3)), 45, 78);
-    });
-    return base;
-  }
-
-  function clubById(id) {
+  function club(id) {
     return CLUBS.find((c) => c.id === id) || CLUBS[0];
   }
 
-  function nextOpponent(saveData) {
-    const my = clubById(saveData.clubId);
-    const others = CLUBS.filter((c) => c.id !== my.id);
-    const near = others.filter((c) => Math.abs(c.tier - my.tier) <= 1);
-    return pick(near.length ? near : others);
+  function leagueClubs() {
+    const tier = club(save.clubId).tier;
+    return CLUBS.filter((c) => c.tier === tier);
   }
 
-  function moraleLabel(m) {
-    if (m >= 80) return "Buzzing";
-    if (m >= 65) return "Good";
-    if (m >= 45) return "Okay";
-    if (m >= 30) return "Low";
-    return "Fragile";
+  function caFromAttrs(a) {
+    const keys = [...TECH, ...MENTAL.slice(0, 5), ...PHYS.slice(0, 5)].map((x) => x[0]);
+    const sum = keys.reduce((s, k) => s + (a[k] || 10), 0);
+    return clamp(Math.round(sum / keys.length), 20, 180);
+  }
+
+  function moraleWord(v) {
+    if (v >= 85) return "Superb";
+    if (v >= 70) return "Good";
+    if (v >= 55) return "Okay";
+    if (v >= 40) return "Poor";
+    return "Very poor";
+  }
+  function happyWord(v) {
+    if (v >= 80) return "Delighted";
+    if (v >= 65) return "Content";
+    if (v >= 50) return "Settled";
+    if (v >= 35) return "Unsettled";
+    return "Wants away";
+  }
+
+  function dateLabel(s) {
+    const day = DAYS[s.dayIndex % 7];
+    const month = MONTHS[Math.min(MONTHS.length - 1, Math.floor((s.week - 1) / 2))];
+    const dateNum = 1 + ((s.week * 3 + s.dayIndex) % 27);
+    return `${day} ${dateNum} ${month} · Wk ${s.week}`;
+  }
+
+  function kv(container, rows) {
+    container.innerHTML = rows
+      .map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`)
+      .join("");
+  }
+
+  function baseAttrs(pos, persona) {
+    const a = {};
+    const fill = (list, lo, hi) => list.forEach(([k]) => (a[k] = irand(lo, hi)));
+    fill(TECH, 8, 13);
+    fill(MENTAL, 8, 13);
+    fill(PHYS, 8, 13);
+    fill(HIDDEN, 8, 15);
+    if (pos === "ST") {
+      a.finishing += 4;
+      a.offBall += 3;
+      a.composure += 2;
+      a.pace += 2;
+    }
+    if (pos === "CAM") {
+      a.passing += 4;
+      a.vision += 4;
+      a.technique += 3;
+      a.dribbling += 2;
+    }
+    if (pos === "CM") {
+      a.passing += 3;
+      a.workRate += 4;
+      a.stamina += 3;
+      a.decisions += 2;
+      a.strength += 2;
+    }
+    if (pos === "W") {
+      a.pace += 4;
+      a.acceleration += 3;
+      a.dribbling += 3;
+      a.crossing += 3;
+      a.agility += 2;
+    }
+    if (persona === "ambitious") {
+      a.ambition += 5;
+      a.loyalty -= 2;
+      a.pressure += 2;
+    }
+    if (persona === "professional") {
+      a.workRate += 3;
+      a.consistency += 3;
+      a.naturalFitness += 2;
+    }
+    if (persona === "temperamental") {
+      a.pressure -= 2;
+      a.composure -= 1;
+      a.ambition += 2;
+    }
+    if (persona === "loyal") {
+      a.loyalty += 5;
+      a.ambition -= 1;
+      a.workRate += 2;
+    }
+    [...TECH, ...MENTAL, ...PHYS, ...HIDDEN].forEach(([k]) => {
+      a[k] = clamp(a[k], 1, 20);
+    });
+    return a;
+  }
+
+  function paRoll(persona) {
+    let pa = irand(115, 155);
+    if (persona === "ambitious" || persona === "professional") pa += irand(5, 15);
+    return clamp(pa, 100, 180);
+  }
+
+  function makeLeagueState(tier) {
+    return CLUBS.filter((c) => c.tier === tier).map((c) => ({
+      id: c.id,
+      p: 0,
+      w: 0,
+      d: 0,
+      l: 0,
+      gf: 0,
+      ga: 0,
+      pts: 0,
+    }));
+  }
+
+  function buildFixtures(clubId) {
+    const peers = leagueClubs().filter((c) => c.id !== clubId);
+    const fixtures = [];
+    // 6 matchdays demo
+    for (let i = 0; i < 6; i++) {
+      const opp = peers[i % peers.length];
+      fixtures.push({
+        week: i + 1,
+        oppId: opp.id,
+        home: i % 2 === 0,
+        played: false,
+        score: null,
+      });
+    }
+    return fixtures;
   }
 
   function defaultSave(profile) {
+    const attrs = baseAttrs(profile.pos, profile.persona);
     return {
-      name: profile.name.slice(0, 16) || "Jamie Cole",
+      name: profile.name || "Jamie Cole",
       pos: profile.pos,
-      foot: profile.foot,
-      stats: baseStatsForPos(profile.pos),
-      fitness: 100,
-      morale: 72,
-      money: 250,
+      persona: profile.persona,
+      attrs,
+      ca: caFromAttrs(attrs),
+      pa: paRoll(profile.persona),
+      fitness: 96,
+      sharpness: 62,
+      morale: 70,
+      happiness: 68,
+      reputation: 22,
+      money: 320,
+      wage: club("rovers").wage,
       clubId: "rovers",
       week: 1,
+      dayIndex: 0,
       season: 1,
       apps: 0,
       goals: 0,
       assists: 0,
-      form: [],
-      trainedThisWeek: false,
-      matchesPlayed: 0,
-      pendingOffer: null,
-      nextOppId: "mill",
-      homeNext: true,
+      avgRating: 0,
+      ratingSum: 0,
+      ratingCount: 0,
+      trainPlan: null,
+      trainLockedWeek: 0,
+      inbox: [],
+      diary: [],
+      matchLog: [],
+      fixtures: buildFixtures("rovers"),
+      league: makeLeagueState(1),
+      injuredDays: 0,
+      mediaHeat: 20,
+      agentPush: 0,
+      mailSeq: 1,
     };
   }
 
-  function loadSave() {
+  function load() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      return JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
     } catch {
       return null;
     }
   }
-
-  function writeSave() {
+  function write() {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
   }
 
-  function renderHub() {
-    const club = clubById(save.clubId);
-    const opp = clubById(save.nextOppId);
-    els.hubClub.textContent = club.name;
-    els.hubName.textContent = save.name;
-    els.hubMeta.textContent = `Week ${save.week} · Season ${save.season}`;
-    els.hubMoney.textContent = `£${save.money}`;
-    els.hubWage.textContent = `Wage £${club.wage}`;
-    els.hubOvr.textContent = String(ovrFromStats(save.stats));
-    els.hubPos.textContent = save.pos;
-    els.hubStats.innerHTML = STAT_KEYS.map(
-      ({ key, label }) =>
-        `<div class="stat"><b>${save.stats[key]}</b><span>${label}</span></div>`
-    ).join("");
-    els.barFitness.style.width = `${clamp(save.fitness, 0, 100)}%`;
-    els.hubFitness.textContent = `${Math.round(save.fitness)}%`;
-    els.barMorale.style.width = `${clamp(save.morale, 0, 100)}%`;
-    els.hubMorale.textContent = moraleLabel(save.morale);
-    const form = (save.form || []).slice(-5);
-    while (form.length < 5) form.unshift("·");
-    els.hubForm.textContent = form.join(" ");
-    els.nextFixture.textContent = `${save.homeNext ? "vs" : "@"} ${opp.name}`;
-    els.nextDetail.textContent = `League · ${save.homeNext ? "Home" : "Away"} · Tier ${opp.tier}`;
-    els.hubRecord.textContent = `${save.apps} apps · ${save.goals} goals · ${save.assists} assists`;
-    els.play.disabled = save.fitness < 25;
-    els.play.textContent = save.fitness < 25 ? "Too fatigued" : "Play match";
+  function addMail(from, subject, body, opts = {}) {
+    const mail = {
+      id: save.mailSeq++,
+      from,
+      subject,
+      body,
+      unread: true,
+      week: save.week,
+      dayIndex: save.dayIndex,
+      actions: opts.actions || null,
+      tag: opts.tag || null,
+    };
+    save.inbox.unshift(mail);
+    return mail;
+  }
+
+  function addDiary(type, detail) {
+    save.diary.unshift({
+      when: dateLabel(save),
+      type,
+      detail,
+    });
+    save.diary = save.diary.slice(0, 40);
+  }
+
+  function unreadCount() {
+    return save.inbox.filter((m) => m.unread).length;
+  }
+
+  function seedOpeningInbox() {
+    addMail(
+      "Academy Manager",
+      "Welcome to the first-team picture",
+      `Jamie — you're with ${club(save.clubId).name} now. Impress in training, stay available, and the shirt will come. We'll review your role weekly.`,
+      { tag: "welcome" }
+    );
+    addMail(
+      "Agent",
+      "Early thoughts on your deal",
+      `Wage is £${save.wage}/wk. It's a foothold, not a destination. Play well and I'll lean on clubs higher up. Ambition setting noted: ${save.persona}.`,
+      { tag: "agent" }
+    );
+    addMail(
+      "Sports Desk",
+      "Local press want a word",
+      "A quiet start or a statement? Your first media answer will nudge reputation and dressing-room noise.",
+      {
+        tag: "press",
+        actions: [
+          { id: "humble", label: "Stay humble" },
+          { id: "confident", label: "Talk yourself up" },
+        ],
+      }
+    );
+  }
+
+  // ---------- RENDER ----------
+  function setTab(name) {
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.classList.toggle("is-on", t.dataset.tab === name);
+    });
+    document.querySelectorAll(".tab-panels .panel").forEach((p) => {
+      const on = p.id === `tab-${name}`;
+      p.classList.toggle("is-on", on);
+      p.hidden = !on;
+    });
+    if (name === "inbox") renderInbox();
+    if (name === "attrs") renderAttrs();
+    if (name === "train") renderTrain();
+    if (name === "sched") renderSched();
+    if (name === "league") renderLeague();
+    if (name === "contract") renderContract();
+    if (name === "home") renderHome();
+  }
+
+  function renderChrome() {
+    const c = club(save.clubId);
+    els.topName.textContent = save.name;
+    els.topClub.textContent = `${c.name} · ${ROLE_LABEL[save.pos] || save.pos}`;
+    els.topDate.textContent = dateLabel(save);
+    els.topMoney.textContent = `£${save.money}`;
+    const u = unreadCount();
+    els.inboxBadge.hidden = u === 0;
+    els.inboxBadge.textContent = String(u);
+  }
+
+  function renderHome() {
+    renderChrome();
+    save.ca = caFromAttrs(save.attrs);
+    els.homeCa.textContent = String(save.ca);
+    els.homePa.textContent = String(save.pa);
+    els.homeRole.textContent = ROLE_LABEL[save.pos] || save.pos;
+    kv(els.homeKv, [
+      ["Age (demo)", "18"],
+      ["Reputation", `${save.reputation}`],
+      ["Value (est.)", `£${Math.round(save.ca * save.reputation * 0.8)}k`],
+      ["Media heat", `${save.mediaHeat}`],
+      ["Injury", save.injuredDays > 0 ? `${save.injuredDays}d` : "Fit"],
+    ]);
+    els.mFit.style.width = `${save.fitness}%`;
+    els.mFitT.textContent = `${Math.round(save.fitness)}%`;
+    els.mSharp.style.width = `${save.sharpness}%`;
+    els.mSharpT.textContent = `${Math.round(save.sharpness)}%`;
+    els.mMorale.style.width = `${save.morale}%`;
+    els.mMoraleT.textContent = moraleWord(save.morale);
+    els.mHappy.style.width = `${save.happiness}%`;
+    els.mHappyT.textContent = happyWord(save.happiness);
+
+    const next = save.fixtures.find((f) => !f.played);
+    if (next) {
+      const opp = club(next.oppId);
+      els.homeFixture.textContent = `${next.home ? "vs" : "@"} ${opp.name}`;
+      els.homeFixtureSub.textContent = `League · Week ${next.week} · ${
+        save.injuredDays > 0 ? "Doubtful (injury)" : "Expected in squad"
+      }`;
+      els.homeHint.textContent =
+        next.week === save.week
+          ? "Matchday is due — Continue opens the match centre."
+          : "Continue advances days (training, inbox, recovery) until the next matchday.";
+    } else {
+      els.homeFixture.textContent = "Demo fixtures complete";
+      els.homeFixtureSub.textContent = "Reset career or keep browsing the desk";
+      els.homeHint.textContent = "You've played the short demo season.";
+    }
+
+    const avg = save.ratingCount ? (save.ratingSum / save.ratingCount).toFixed(2) : "—";
+    els.homeSeason.innerHTML = [
+      ["Apps", save.apps],
+      ["Goals", save.goals],
+      ["Ast", save.assists],
+      ["Avg", avg],
+    ]
+      .map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`)
+      .join("");
+  }
+
+  function renderInbox() {
+    renderChrome();
+    els.mailList.innerHTML = "";
+    if (!save.inbox.length) {
+      els.mailList.innerHTML = `<li><button type="button"><span class="from">Empty</span><span class="subj">No messages</span></button></li>`;
+      els.mailBody.innerHTML = `<p class="empty">Nothing in the inbox.</p>`;
+      return;
+    }
+    save.inbox.forEach((m) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      if (m.unread) btn.classList.add("unread");
+      if (selectedMail === m.id) btn.classList.add("is-on");
+      btn.innerHTML = `<span class="from">${m.from}</span><span class="subj">${m.subject}</span>`;
+      btn.onclick = () => openMail(m.id);
+      li.appendChild(btn);
+      els.mailList.appendChild(li);
+    });
+    if (selectedMail) openMail(selectedMail);
+  }
+
+  function openMail(id) {
+    const m = save.inbox.find((x) => x.id === id);
+    if (!m) return;
+    selectedMail = id;
+    m.unread = false;
+    write();
+    renderChrome();
+    document.querySelectorAll(".mail-list button").forEach((b) => b.classList.remove("is-on", "unread"));
+    renderInbox();
+    let actions = "";
+    if (m.actions) {
+      actions = `<div class="row-actions" style="margin-top:0.8rem">${m.actions
+        .map(
+          (a) =>
+            `<button type="button" class="btn ghost mail-act" data-mail="${m.id}" data-act="${a.id}">${a.label}</button>`
+        )
+        .join("")}</div>`;
+    }
+    els.mailBody.innerHTML = `<h3>${m.subject}</h3><div class="meta">${m.from} · ${DAYS[m.dayIndex % 7]} Wk ${m.week}</div><p>${m.body}</p>${actions}`;
+    els.mailBody.querySelectorAll(".mail-act").forEach((btn) => {
+      btn.onclick = () => handleMailAction(+btn.dataset.mail, btn.dataset.act);
+    });
+  }
+
+  function handleMailAction(mailId, act) {
+    const m = save.inbox.find((x) => x.id === mailId);
+    if (!m) return;
+    m.actions = null;
+    if (m.tag === "press") {
+      if (act === "humble") {
+        save.morale = clamp(save.morale + 2, 0, 100);
+        save.mediaHeat = clamp(save.mediaHeat - 5, 0, 100);
+        save.happiness = clamp(save.happiness + 3, 0, 100);
+        toast("Press like the humility");
+        addDiary("Media", "Humble interview");
+      } else {
+        save.reputation = clamp(save.reputation + 3, 1, 200);
+        save.mediaHeat = clamp(save.mediaHeat + 12, 0, 100);
+        save.happiness = clamp(save.happiness - 2, 0, 100);
+        if (save.persona === "loyal") save.morale = clamp(save.morale - 3, 0, 100);
+        toast("Bold quotes — heat rises");
+        addDiary("Media", "Confident interview");
+      }
+    }
+    write();
+    openMail(mailId);
+    renderHome();
+  }
+
+  function renderAttrs() {
+    renderChrome();
+    els.attrsPersona.textContent = `Personality · ${save.persona} · CA ${save.ca} / PA ${save.pa}`;
+    const groups = [
+      ["Technical", TECH],
+      ["Mental", MENTAL],
+      ["Physical", PHYS],
+    ];
+    els.attrCols.innerHTML = groups
+      .map(([title, list]) => {
+        const rows = list
+          .map(([k, label]) => {
+            const v = save.attrs[k];
+            const cls = v >= 15 ? "hi" : v <= 7 ? "lo" : "";
+            return `<div class="attr"><span>${label}</span><b class="${cls}">${v}</b></div>`;
+          })
+          .join("");
+        return `<div class="attr-col"><h4>${title}</h4>${rows}</div>`;
+      })
+      .join("");
+    els.hiddenGrid.innerHTML = HIDDEN.map(([k, label]) => {
+      const v = save.attrs[k];
+      const note =
+        k === "injuryProneness"
+          ? v >= 14
+            ? "Careful with intensity"
+            : "Generally robust"
+          : k === "consistency"
+            ? v >= 14
+              ? "Reliable week to week"
+              : "Needs rhythm"
+            : k === "importantMatches"
+              ? v >= 14
+                ? "Shows up in big games"
+                : "Can go quiet"
+              : v >= 14
+                ? "Can cover roles"
+                : "Best in preferred role";
+      return `<div><strong>${label}: ${v}</strong><span>${note}</span></div>`;
+    }).join("");
   }
 
   function renderTrain() {
-    els.trainGrid.innerHTML = "";
-    TRAININGS.forEach((t) => {
+    renderChrome();
+    els.trainOptions.innerHTML = "";
+    const locked = save.trainLockedWeek === save.week && save.trainPlan;
+    TRAIN_PLANS.forEach((p) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "train-card";
-      btn.disabled = save.trainedThisWeek;
-      const gainTxt = Object.entries(t.gains)
-        .map(([k, v]) => `+${v} ${k.toUpperCase()}`)
-        .join(", ");
-      btn.innerHTML = `<strong>${t.name}</strong><span>${t.blurb}<br>${gainTxt}</span>`;
-      btn.onclick = () => doTrain(t);
-      els.trainGrid.appendChild(btn);
+      btn.className = `train-card${save.trainPlan === p.id ? " is-on" : ""}`;
+      btn.disabled = locked && save.trainPlan !== p.id;
+      btn.innerHTML = `<strong>${p.name}</strong><span>${p.blurb}<br>Intensity ${p.intensity}/5</span>`;
+      btn.onclick = () => {
+        if (locked) return toast("Plan locked for this week");
+        save.trainPlan = p.id;
+        write();
+        renderTrain();
+        toast(`Training focus: ${p.name}`);
+      };
+      els.trainOptions.appendChild(btn);
     });
+    const plan = TRAIN_PLANS.find((p) => p.id === save.trainPlan);
+    els.trainStatus.innerHTML = plan
+      ? `<strong>Current plan:</strong> ${plan.name}<br><span class="sub">${
+          locked ? "Locked until week rolls." : "Will apply when the week advances."
+        }</span>`
+      : `<span class="sub">No plan selected — coach will use a maintenance default.</span>`;
   }
 
-  function doTrain(t) {
-    if (save.trainedThisWeek) return toast("Already trained this week");
-    save.fitness = clamp(save.fitness - t.costFit, 5, 100);
-    Object.entries(t.gains).forEach(([k, v]) => {
-      save.stats[k] = clamp(save.stats[k] + v, 1, 99);
-    });
-    if (t.morale) save.morale = clamp(save.morale + t.morale, 0, 100);
-    else save.morale = clamp(save.morale + 3, 0, 100);
-    save.trainedThisWeek = true;
-    writeSave();
-    renderTrain();
-    toast(`${t.name} complete`);
+  function renderSched() {
+    renderChrome();
+    els.diaryTable.innerHTML = save.diary
+      .slice(0, 16)
+      .map((d) => `<tr><td>${d.when}</td><td>${d.type}</td><td>${d.detail}</td></tr>`)
+      .join("") || `<tr><td colspan="3">Diary empty</td></tr>`;
+    els.ratingsTable.innerHTML = save.matchLog
+      .slice(0, 12)
+      .map(
+        (m) =>
+          `<tr><td>${m.opp}</td><td>${m.res}</td><td>${m.mins}</td><td>${m.rating.toFixed(
+            1
+          )}</td><td>${m.goals}/${m.assists}</td></tr>`
+      )
+      .join("") || `<tr><td colspan="5">No matches yet</td></tr>`;
   }
 
-  function advanceWeek() {
-    save.week += 1;
-    save.trainedThisWeek = false;
-    save.fitness = clamp(save.fitness + 18, 0, 100);
-    save.money += clubById(save.clubId).wage;
-    save.morale = clamp(save.morale + (save.morale < 60 ? 2 : -1), 0, 100);
-    if (save.week > 12) {
-      save.week = 1;
-      save.season += 1;
+  function renderLeague() {
+    renderChrome();
+    const tier = club(save.clubId).tier;
+    els.leagueTitle.textContent = tier === 1 ? "County League" : "Regional League";
+    const rows = [...save.league].sort((a, b) => b.pts - a.pts || b.gf - b.ga - (a.gf - a.ga));
+    els.tableLeague.innerHTML = rows
+      .map((r, i) => {
+        const c = club(r.id);
+        const gd = r.gf - r.ga;
+        const me = r.id === save.clubId ? "me" : "";
+        return `<tr class="${me}"><td>${i + 1}</td><td>${c.short}</td><td>${r.p}</td><td>${
+          gd > 0 ? "+" : ""
+        }${gd}</td><td>${r.pts}</td></tr>`;
+      })
+      .join("");
+    els.fixtureList.innerHTML = save.fixtures
+      .map((f) => {
+        const opp = club(f.oppId);
+        const label = `${f.home ? "vs" : "@"} ${opp.name}`;
+        const right = f.played
+          ? `${f.score.home}-${f.score.away}`
+          : `Wk ${f.week}`;
+        return `<li class="${f.played ? "done" : ""}"><span>${label}</span><span>${right}</span></li>`;
+      })
+      .join("");
+  }
+
+  function renderContract() {
+    renderChrome();
+    const c = club(save.clubId);
+    kv(els.dealKv, [
+      ["Club", c.name],
+      ["Wage", `£${save.wage} / week`],
+      ["Contract", "Demo rolling deal"],
+      ["Squad status", save.apps < 2 ? "Prospect" : "Rotation / important"],
+      ["Agent pressure", `${save.agentPush}/10`],
+    ]);
+    kv(els.financeKv, [
+      ["Bank balance", `£${save.money}`],
+      ["Weekly wage in", `£${save.wage}`],
+      ["Est. market value", `£${Math.round(save.ca * save.reputation * 0.8)}k`],
+      ["Happiness", happyWord(save.happiness)],
+    ]);
+    els.dealHint.textContent =
+      save.happiness < 45
+        ? "You're unsettled — a move request will carry weight."
+        : save.persona === "ambitious" && c.tier === 1
+          ? "Ambition is tugging toward a bigger club."
+          : "Desk is calm. Perform and the offers come.";
+  }
+
+  // ---------- TIME / TRAINING ----------
+  function applyWeeklyTraining() {
+    const plan = TRAIN_PLANS.find((p) => p.id === save.trainPlan) || TRAIN_PLANS[3];
+    const prone = save.attrs.injuryProneness / 20;
+    Object.entries(plan.gains).forEach(([k, v]) => {
+      if (k === "fitness") save.fitness = clamp(save.fitness + v, 1, 100);
+      else if (k === "sharpness") save.sharpness = clamp(save.sharpness + v, 1, 100);
+      else if (save.attrs[k] != null) save.attrs[k] = clamp(save.attrs[k] + v, 1, 20);
+    });
+    save.fitness = clamp(save.fitness - plan.fatigue, 1, 100);
+    // injury roll
+    if (plan.intensity >= 3 && Math.random() < 0.06 + prone * 0.08 * (plan.intensity / 5)) {
+      save.injuredDays = irand(3, 10);
+      addMail(
+        "Physio",
+        "Training knock",
+        `Scans look manageable — roughly ${save.injuredDays} days. Don't force intensity.`,
+        { tag: "physio" }
+      );
+      addDiary("Injury", `Knock · ${save.injuredDays} days`);
+      toast("Picked up a training knock");
+    } else {
+      addDiary("Training", plan.name);
     }
-    const opp = nextOpponent(save);
-    save.nextOppId = opp.id;
-    save.homeNext = Math.random() > 0.45;
-    writeSave();
+    save.trainLockedWeek = save.week;
+    save.ca = caFromAttrs(save.attrs);
   }
 
-  function createMatch() {
-    const homeClub = save.homeNext ? clubById(save.clubId) : clubById(save.nextOppId);
-    const awayClub = save.homeNext ? clubById(save.nextOppId) : clubById(save.clubId);
-    const heroTeam = save.homeNext ? "home" : "away";
-    const players = [];
-
-    function addTeam(team, club, count, isHeroTeam) {
-      for (let i = 0; i < count; i++) {
-        const isHero = isHeroTeam && i === 0;
-        const xBase = team === "home" ? 180 + i * 70 : W - 180 - i * 70;
-        const y = 120 + (i % 5) * 70 + rand(-10, 10);
-        players.push({
-          id: `${team}-${i}`,
-          team,
-          hero: isHero,
-          x: isHero ? (team === "home" ? 320 : W - 320) : xBase + rand(-20, 20),
-          y: isHero ? H / 2 : clamp(y, 80, H - 80),
-          vx: 0,
-          vy: 0,
-          facing: team === "home" ? 1 : -1,
-          radius: isHero ? 14 : 12,
-          pace: isHero ? save.stats.pac : club.attack * 0.85 + rand(5, 18),
-          stamina: 100,
-          color: club.color,
-          accent: club.accent,
-          number: isHero ? 10 : i + 2,
-        });
-      }
+  function tickDay() {
+    if (save.injuredDays > 0) {
+      save.injuredDays -= 1;
+      save.fitness = clamp(save.fitness + 3, 1, 100);
+    } else {
+      save.fitness = clamp(save.fitness + 1.5, 1, 100);
+      save.sharpness = clamp(save.sharpness - 0.4, 20, 100);
     }
-
-    addTeam("home", homeClub, 5, heroTeam === "home");
-    addTeam("away", awayClub, 5, heroTeam === "away");
-
-    return {
-      homeClub,
-      awayClub,
-      heroTeam,
-      players,
-      ball: { x: W / 2, y: H / 2, vx: 0, vy: 0, owner: null },
-      score: { home: 0, away: 0 },
-      minute: 0,
-      timeAcc: 0,
-      durationSec: 60,
-      phase: "live",
-      phaseTimer: 0,
-      kickoffTimer: 1.2,
-      heroStats: { goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, touches: 0 },
-      lastPasser: null,
-      lastTouchHero: false,
-      message: "",
-      messageTimer: 0,
-    };
-  }
-
-  function hero() {
-    return match.players.find((p) => p.hero);
-  }
-
-  function teamGoalX(team) {
-    return team === "home" ? 36 : W - 36;
-  }
-
-  function resetKickoff(toward) {
-    match.ball.x = W / 2;
-    match.ball.y = H / 2;
-    match.ball.vx = toward * 1.2;
-    match.ball.vy = rand(-0.4, 0.4);
-    match.ball.owner = null;
-    match.players.forEach((p, i) => {
-      const homeSide = p.team === "home";
-      p.vx = 0;
-      p.vy = 0;
-      if (p.hero) {
-        p.x = homeSide ? 340 : W - 340;
-        p.y = H / 2;
-      } else {
-        p.x = homeSide ? 150 + (i % 5) * 55 : W - 150 - (i % 5) * 55;
-        p.y = 100 + ((i * 97) % 340);
+    save.dayIndex += 1;
+    if (save.dayIndex % 7 === 0) {
+      // week roll
+      applyWeeklyTraining();
+      save.week += 1;
+      save.money += save.wage;
+      save.trainPlan = save.trainPlan; // keep
+      save.trainLockedWeek = 0; // unlock new week plan choice
+      // soft morale drift
+      const clubRepGap = club(save.clubId).rep - save.reputation;
+      if (save.persona === "ambitious" && club(save.clubId).tier === 1) {
+        save.happiness = clamp(save.happiness - 1.5, 0, 100);
       }
-    });
-    match.kickoffTimer = 1.0;
-  }
-
-  function nearestTeammate(p) {
-    let best = null;
-    let bestD = 1e9;
-    match.players.forEach((o) => {
-      if (o.team !== p.team || o === p) return;
-      const dir = p.team === "home" ? 1 : -1;
-      const ahead = (o.x - p.x) * dir;
-      const d = Math.hypot(o.x - p.x, o.y - p.y) - ahead * 0.35;
-      if (d < bestD) {
-        bestD = d;
-        best = o;
-      }
-    });
-    return best;
-  }
-
-  function tryPossess(p) {
-    const b = match.ball;
-    if (b.owner) return;
-    const d = Math.hypot(b.x - p.x, b.y - p.y);
-    const reach = p.hero ? p.radius + 9 : p.radius + 11;
-    const catchSpeed = p.hero ? 4.8 : 6.2;
-    if (d < reach && Math.hypot(b.vx, b.vy) < catchSpeed) {
-      b.owner = p;
-      b.vx = 0;
-      b.vy = 0;
-      if (p.hero) {
-        match.heroStats.touches += 1;
-        match.lastTouchHero = true;
-      } else {
-        match.lastTouchHero = false;
-      }
+      if (save.morale < 60) save.morale += 1;
+      // random inbox
+      if (Math.random() < 0.45) randomInbox();
+      addDiary("Calendar", `Week ${save.week} begins`);
     }
   }
 
-  function releaseBall(owner, vx, vy) {
-    const b = match.ball;
-    b.owner = null;
-    b.x = owner.x + owner.facing * (owner.radius + 8);
-    b.y = owner.y;
-    b.vx = vx;
-    b.vy = vy;
+  function randomInbox() {
+    const roll = Math.random();
+    if (roll < 0.25) {
+      addMail(
+        "Coach",
+        "Midweek note",
+        `Sharpness ${Math.round(save.sharpness)}%, condition ${Math.round(
+          save.fitness
+        )}%. ${
+          save.sharpness < 55
+            ? "We need more intensity in the plan."
+            : "Keep the standards high."
+        }`
+      );
+    } else if (roll < 0.45) {
+      addMail(
+        "Teammate",
+        "Dressing room chat",
+        save.happiness >= 65
+          ? "Group's happy with your attitude. Keep linking play."
+          : "A few lads reckon your head's elsewhere. Sort it on the grass."
+      );
+    } else if (roll < 0.65) {
+      addMail(
+        "Agent",
+        "Quiet interest",
+        club(save.clubId).tier === 1
+          ? "A Regional League side has you watched. Ratings of 7.3+ will flush something real."
+          : "You're on lists. Stay visible."
+      );
+      save.agentPush = clamp(save.agentPush + 1, 0, 10);
+    } else {
+      addMail(
+        "Fans Forum",
+        "Noise online",
+        save.mediaHeat > 50
+          ? "You're a talking point. Deliver or the narrative turns."
+          : "Still under the radar — useful for a quiet rise."
+      );
+    }
   }
 
-  function doPass() {
-    const p = hero();
-    if (!p || match.ball.owner !== p || match.phase !== "live") return;
-    const mate = nearestTeammate(p);
-    if (!mate) return;
-    const pas = save.stats.pas / 99;
-    const dx = mate.x - p.x;
-    const dy = mate.y - p.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    const speed = 6.2 + pas * 4.5;
-    const spread = (1 - pas) * 0.35;
-    releaseBall(p, (dx / dist) * speed + rand(-spread, spread), (dy / dist) * speed + rand(-spread, spread));
-    match.lastPasser = p;
-    match.heroStats.passes += 1;
-    match.message = "Pass";
-    match.messageTimer = 0.6;
-  }
-
-  function doShoot(power01) {
-    const p = hero();
-    if (!p || match.ball.owner !== p || match.phase !== "live") return;
-    const goalX = teamGoalX(p.team === "home" ? "away" : "home");
-    const dx = goalX - p.x;
-    const dy = H / 2 - p.y + rand(-40, 40) * (1 - save.stats.com / 120);
-    const dist = Math.hypot(dx, dy) || 1;
-    const sho = save.stats.sho / 99;
-    const com = save.stats.com / 99;
-    const fit = save.fitness / 100;
-    const power = 5.5 + power01 * (6.5 + sho * 5.5);
-    const accuracy = clamp(0.42 + sho * 0.22 + com * 0.18 - (1 - fit) * 0.2, 0.28, 0.88);
-    const err = (1 - accuracy) * rand(-80, 80);
-    releaseBall(p, (dx / dist) * power, (dy / dist) * power + err * 0.04);
-    match.heroStats.shots += 1;
-    match.lastPasser = null;
-    match.message = power01 > 0.75 ? "Hit it!" : "Shot";
-    match.messageTimer = 0.7;
-  }
-
-  function aiThink(p, dt) {
-    if (p.hero) return;
-    const b = match.ball;
-    const attackDir = p.team === "home" ? 1 : -1;
-    const goalX = teamGoalX(p.team === "home" ? "away" : "home");
-    let tx = p.x;
-    let ty = p.y;
-
-    if (b.owner === p) {
-      const distGoal = Math.abs(goalX - p.x);
-      if (distGoal < 150 && Math.random() < 0.018) {
-        const dx = goalX - p.x;
-        const dy = H / 2 - p.y + rand(-30, 30);
-        const dist = Math.hypot(dx, dy) || 1;
-        releaseBall(p, (dx / dist) * (8 + Math.random() * 5), (dy / dist) * (8 + Math.random() * 5));
+  function continueTime() {
+    if (save.injuredDays > 5) {
+      toast("Still recovering — advancing carefully");
+    }
+    const next = save.fixtures.find((f) => !f.played);
+    // advance until match week day or max 3 days
+    let guard = 0;
+    while (guard++ < 4) {
+      if (next && next.week === save.week && save.dayIndex % 7 >= 5 && save.injuredDays <= 0) {
+        startMatchCentre(next);
         return;
       }
-      if (Math.random() < 0.012) {
-        const mate = nearestTeammate(p);
-        if (mate) {
-          const dx = mate.x - p.x;
-          const dy = mate.y - p.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          releaseBall(p, (dx / dist) * 8, (dy / dist) * 8);
+      if (next && next.week < save.week) {
+        // safety
+        startMatchCentre(next);
+        return;
+      }
+      // if match week and Saturday-ish
+      if (next && next.week === save.week && save.dayIndex % 7 === 5) {
+        if (save.injuredDays > 0) {
+          // miss match
+          missMatch(next);
           return;
         }
+        startMatchCentre(next);
+        return;
       }
-      tx = p.x + attackDir * 80;
-      ty = H / 2 + Math.sin(performance.now() / 700 + p.number) * 40;
-    } else if (!b.owner) {
-      const d = Math.hypot(b.x - p.x, b.y - p.y);
-      if (d < 220) {
-        tx = b.x;
-        ty = b.y;
-      } else {
-        tx = clamp(b.x * 0.35 + (p.team === "home" ? 220 : W - 220), 60, W - 60);
-        ty = clamp(b.y * 0.5 + p.y * 0.5, 70, H - 70);
-      }
-    } else if (b.owner.team === p.team) {
-      tx = b.owner.x + attackDir * (60 + p.number * 18);
-      ty = clamp(b.owner.y + (p.number % 2 ? 50 : -50), 70, H - 70);
-    } else {
-      tx = b.owner.x - attackDir * 40;
-      ty = b.owner.y + (p.y < b.owner.y ? -20 : 20);
-    }
-
-    const maxSpd = 1.3 + p.pace / 55;
-    const dx = tx - p.x;
-    const dy = ty - p.y;
-    p.vx += clamp(dx * 0.08, -maxSpd, maxSpd) * dt * 60 * 0.08;
-    p.vy += clamp(dy * 0.08, -maxSpd, maxSpd) * dt * 60 * 0.08;
-  }
-
-  function updateHero(dt) {
-    const p = hero();
-    if (!p) return;
-    const tired = clamp(p.stamina / 100, 0.45, 1);
-    const fit = clamp(save.fitness / 100, 0.55, 1);
-    const base = 1.55 + (save.stats.pac / 99) * 1.5;
-    const spd = base * tired * fit * (input.sprint && p.stamina > 8 ? 1.45 : 1);
-    let ax = 0;
-    let ay = 0;
-    if (input.left) ax -= 1;
-    if (input.right) ax += 1;
-    if (input.up) ay -= 1;
-    if (input.down) ay += 1;
-    if (ax || ay) {
-      const len = Math.hypot(ax, ay) || 1;
-      p.vx += (ax / len) * spd * 0.55;
-      p.vy += (ay / len) * spd * 0.55;
-      p.facing = ax !== 0 ? Math.sign(ax) : p.facing;
-    }
-    if (input.sprint && (ax || ay)) p.stamina = Math.max(0, p.stamina - 22 * dt);
-    else p.stamina = Math.min(100, p.stamina + 10 * dt * (save.stats.sta / 90));
-
-    if (input.shootHeld && match.ball.owner === p) {
-      input.shootPower = Math.min(1, input.shootPower + dt * 1.15);
-      els.powerWrap.hidden = false;
-      els.powerBar.style.width = `${Math.round(input.shootPower * 100)}%`;
-    }
-  }
-
-  function registerGoal(team) {
-    if (match.phase !== "live") return;
-    match.score[team] += 1;
-    match.phase = "goal";
-    match.phaseTimer = 1.8;
-    const heroTeamScored = team === match.heroTeam;
-    const last = match.ball.owner;
-    if (heroTeamScored) {
-      if (match.lastTouchHero || (last && last.hero)) {
-        match.heroStats.goals += 1;
-        match.message = "GOAL!";
-      } else if (match.lastPasser && match.lastPasser.hero) {
-        match.heroStats.assists += 1;
-        match.message = "Assist!";
-      } else match.message = "Team goal";
-    } else match.message = "Conceded";
-    match.messageTimer = 1.8;
-    match.ball.owner = null;
-    match.ball.vx = 0;
-    match.ball.vy = 0;
-  }
-
-  function physics(dt) {
-    const b = match.ball;
-    match.players.forEach((p) => {
-      if (!p.hero) aiThink(p, dt);
-      p.vx *= 0.84;
-      p.vy *= 0.84;
-      p.x = clamp(p.x + p.vx, 40, W - 40);
-      p.y = clamp(p.y + p.vy, 60, H - 60);
-      match.players.forEach((o) => {
-        if (o === p) return;
-        const dx = o.x - p.x;
-        const dy = o.y - p.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const min = p.radius + o.radius;
-        if (d < min) {
-          const push = (min - d) * 0.5;
-          p.x -= (dx / d) * push;
-          p.y -= (dy / d) * push;
-          o.x += (dx / d) * push;
-          o.y += (dy / d) * push;
-          if (b.owner === p && o.team !== p.team && Math.random() < 0.02) {
-            b.owner = null;
-            b.vx = rand(-2, 2);
-            b.vy = rand(-2, 2);
-            if (o.hero) match.heroStats.tackles += 1;
-          }
+      tickDay();
+      // if we rolled into match week Saturday
+      if (next && !next.played && next.week === save.week && save.dayIndex % 7 === 5) {
+        write();
+        renderHome();
+        if (save.injuredDays > 0) {
+          missMatch(next);
+          return;
         }
-      });
-      tryPossess(p);
+        startMatchCentre(next);
+        return;
+      }
+    }
+    write();
+    renderAll();
+    toast("Calendar advanced");
+  }
+
+  function missMatch(fixture) {
+    fixture.played = true;
+    fixture.score = { home: irand(0, 2), away: irand(0, 2) };
+    // simulate club result lightly without player
+    applyLeagueResult(fixture);
+    addMail(
+      "Manager",
+      "You weren't risked",
+      "Physio won the argument. Team went without you — focus on returning sharp.",
+      { tag: "selection" }
+    );
+    addDiary("Match", `Missed vs ${club(fixture.oppId).short} (injury)`);
+    save.morale = clamp(save.morale - 4, 0, 100);
+    write();
+    renderAll();
+    showScreen("main");
+    setTab("home");
+    toast("Sat out through injury");
+  }
+
+  // ---------- MATCH SIM ----------
+  function startMatchCentre(fixture) {
+    const homeClub = fixture.home ? club(save.clubId) : club(fixture.oppId);
+    const awayClub = fixture.home ? club(fixture.oppId) : club(save.clubId);
+    matchState = {
+      fixture,
+      homeClub,
+      awayClub,
+      home: 0,
+      away: 0,
+      minute: 0,
+      possHome: 50,
+      instr: "balanced",
+      demandUsed: false,
+      events: [],
+      hero: {
+        goals: 0,
+        assists: 0,
+        shots: 0,
+        keyPasses: 0,
+        involvements: 0,
+        mins: 0,
+        onPitch: true,
+      },
+      done: false,
+    };
+    els.matchComp.textContent = "League · Match centre";
+    els.comms.innerHTML = "";
+    els.btnDemand.disabled = false;
+    els.btnDemand.classList.remove("is-on");
+    document.querySelectorAll(".chip-btn[data-instr]").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.instr === "balanced");
     });
-
-    if (b.owner) {
-      b.x = b.owner.x + b.owner.facing * (b.owner.radius + 6);
-      b.y = b.owner.y + 2;
-      b.vx = b.owner.vx;
-      b.vy = b.owner.vy;
-    } else {
-      b.vx *= 0.991;
-      b.vy *= 0.991;
-      b.x += b.vx;
-      b.y += b.vy;
-      if (b.y < 55 || b.y > H - 55) {
-        b.vy *= -0.75;
-        b.y = clamp(b.y, 55, H - 55);
-      }
-      const inGoalMouth = b.y > H * 0.38 && b.y < H * 0.62;
-      if (b.x < 28) {
-        if (inGoalMouth) registerGoal("away");
-        else {
-          b.x = 28;
-          b.vx *= -0.7;
-        }
-      }
-      if (b.x > W - 28) {
-        if (inGoalMouth) registerGoal("home");
-        else {
-          b.x = W - 28;
-          b.vx *= -0.7;
-        }
-      }
-    }
-  }
-
-  function drawPitch() {
-    for (let i = 0; i < 12; i++) {
-      ctx.fillStyle = i % 2 ? "#128554" : "#0f6b45";
-      ctx.fillRect((W / 12) * i, 0, W / 12 + 1, H);
-    }
-    ctx.strokeStyle = "rgba(255,255,255,0.85)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(40, 40, W - 80, H - 80);
-    ctx.beginPath();
-    ctx.moveTo(W / 2, 40);
-    ctx.lineTo(W / 2, H - 40);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(W / 2, H / 2, 50, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeRect(40, H * 0.22, 90, H * 0.56);
-    ctx.strokeRect(W - 130, H * 0.22, 90, H * 0.56);
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.fillRect(18, H * 0.35, 22, H * 0.3);
-    ctx.fillRect(W - 40, H * 0.35, 22, H * 0.3);
-  }
-
-  function drawPlayer(p) {
-    ctx.fillStyle = "rgba(0,0,0,0.2)";
-    ctx.beginPath();
-    ctx.ellipse(p.x, p.y + p.radius + 2, p.radius * 0.9, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f0c2a0";
-    ctx.beginPath();
-    ctx.arc(p.x, p.y - p.radius * 0.85, p.radius * 0.55, 0, Math.PI * 2);
-    ctx.fill();
-    if (p.hero) {
-      ctx.strokeStyle = "#e6b35a";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius + 3, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.fillStyle = p.accent;
-    ctx.font = `700 ${p.hero ? 11 : 10}px Manrope, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(String(p.number), p.x, p.y + 1);
-  }
-
-  function drawBall() {
-    const b = match.ball;
-    ctx.fillStyle = "rgba(0,0,0,0.22)";
-    ctx.beginPath();
-    ctx.ellipse(b.x, b.y + 8, 7, 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f5f5f5";
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#1a1a1a";
-    ctx.beginPath();
-    ctx.arc(b.x - 2, b.y - 1, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  function drawHudOverlay() {
-    if (match.messageTimer > 0) {
-      ctx.fillStyle = "rgba(8,30,22,0.55)";
-      ctx.fillRect(W / 2 - 120, 56, 240, 40);
-      ctx.fillStyle = "#f3fff8";
-      ctx.font = "700 22px Bebas Neue, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(match.message, W / 2, 84);
-    }
-    if (match.kickoffTimer > 0) {
-      ctx.fillStyle = "rgba(8,30,22,0.35)";
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#fff";
-      ctx.font = "700 40px Bebas Neue, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("KICK OFF", W / 2, H / 2);
-    }
-  }
-
-  function renderMatch() {
-    drawPitch();
-    [...match.players].sort((a, b) => a.y - b.y).forEach(drawPlayer);
-    drawBall();
-    drawHudOverlay();
-  }
-
-  function updateMatch(dt) {
-    if (!match || match.phase === "over") return;
-
-    if (match.messageTimer > 0) match.messageTimer -= dt;
-    if (match.kickoffTimer > 0) {
-      match.kickoffTimer -= dt;
-      renderMatch();
-      return;
-    }
-
-    if (match.phase === "goal") {
-      match.phaseTimer -= dt;
-      renderMatch();
-      if (match.phaseTimer <= 0) {
-        match.phase = "live";
-        resetKickoff((match.score.home + match.score.away) % 2 === 0 ? 1 : -1);
-      }
-      return;
-    }
-
-    match.timeAcc += dt;
-    match.minute = Math.min(90, (match.timeAcc / match.durationSec) * 90);
-    els.clock.textContent = `${Math.floor(match.minute)}'`;
-    els.scoreLine.textContent = `${match.score.home}–${match.score.away}`;
-    const h = hero();
-    if (h) els.barStamina.style.width = `${Math.round(h.stamina)}%`;
-
-    updateHero(dt);
-    physics(dt);
-    renderMatch();
-
-    if (match.timeAcc >= match.durationSec) endMatch();
-  }
-
-  function matchFrame(ts) {
-    if (!match || match.phase === "over") return;
-    if (!lastTs) lastTs = ts;
-    const dt = Math.min(0.033, (ts - lastTs) / 1000);
-    lastTs = ts;
-    updateMatch(dt);
-    raf = requestAnimationFrame(matchFrame);
-  }
-
-  function startMatch() {
-    if (save.fitness < 25) return toast("You need rest — train recovery");
-    match = createMatch();
-    els.scoreHome.textContent = match.homeClub.name.split(" ")[0];
-    els.scoreAway.textContent = match.awayClub.name.split(" ")[0];
-    els.scoreLine.textContent = "0–0";
-    els.clock.textContent = "0'";
-    els.powerWrap.hidden = true;
-    els.matchHint.hidden = false;
-    setTimeout(() => {
-      els.matchHint.hidden = true;
-    }, 3500);
+    pushComm(0, "Teams are out. Quiet focus in the tunnel.", false);
     showScreen("match");
-    lastTs = 0;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(matchFrame);
+    updateMatchHeader();
+    drawBoard();
+    clearTimeout(matchTimer);
+    matchTimer = setTimeout(matchTick, 700);
   }
 
-  function endMatch() {
-    match.phase = "over";
-    cancelAnimationFrame(raf);
-    const home = match.score.home;
-    const away = match.score.away;
-    const heroIsHome = match.heroTeam === "home";
-    const gf = heroIsHome ? home : away;
-    const ga = heroIsHome ? away : home;
-    let result = "D";
-    if (gf > ga) result = "W";
-    if (gf < ga) result = "L";
+  function updateMatchHeader() {
+    const ms = matchState;
+    els.matchScoreline.textContent = `${ms.homeClub.short} ${ms.home}–${ms.away} ${ms.awayClub.short}`;
+    els.matchClock.textContent = `${ms.minute}'`;
+    els.matchPhase.textContent =
+      ms.minute < 1 ? "KO" : ms.minute < 45 ? "1st" : ms.minute < 46 ? "HT" : ms.minute < 90 ? "2nd" : "FT";
+    els.possHome.textContent = `${Math.round(ms.possHome)}%`;
+    els.possAway.textContent = `${Math.round(100 - ms.possHome)}%`;
+    els.possFill.style.width = `${ms.possHome}%`;
+  }
+
+  function pushComm(minute, text, em) {
+    const li = document.createElement("li");
+    if (em) li.classList.add("em");
+    li.innerHTML = `<span class="min">${minute}'</span>${text}`;
+    els.comms.prepend(li);
+    matchState.events.push({ minute, text, em });
+  }
+
+  function drawBoard() {
+    const ms = matchState;
+    bctx.clearRect(0, 0, BW, BH);
+    // pitch
+    bctx.fillStyle = "#1b5c40";
+    bctx.fillRect(0, 0, BW, BH);
+    bctx.strokeStyle = "rgba(255,255,255,0.7)";
+    bctx.lineWidth = 2;
+    bctx.strokeRect(20, 20, BW - 40, BH - 40);
+    bctx.beginPath();
+    bctx.moveTo(BW / 2, 20);
+    bctx.lineTo(BW / 2, BH - 20);
+    bctx.stroke();
+    bctx.beginPath();
+    bctx.arc(BW / 2, BH / 2, 36, 0, Math.PI * 2);
+    bctx.stroke();
+    // abstract dots
+    const jitter = (seed) => Math.sin(ms.minute * 0.7 + seed) * 18;
+    for (let i = 0; i < 10; i++) {
+      const home = i < 5;
+      bctx.fillStyle = home ? ms.homeClub.color : "#c44";
+      const x = home ? 120 + (i % 5) * 40 + jitter(i) : BW - 120 - (i % 5) * 40 - jitter(i);
+      const y = 70 + (i % 5) * 45 + jitter(i + 3) * 0.4;
+      bctx.beginPath();
+      bctx.arc(x, y, i === 0 && ((home && ms.fixture.home) || (!home && !ms.fixture.home)) ? 8 : 6, 0, Math.PI * 2);
+      bctx.fill();
+      if (i === 0 && ((home && ms.fixture.home) || (!home && !ms.fixture.home))) {
+        bctx.strokeStyle = "#d7b15c";
+        bctx.stroke();
+      }
+    }
+    // ball
+    const bx = BW * (0.25 + (ms.possHome / 100) * 0.5) + jitter(9);
+    const by = BH / 2 + jitter(2);
+    bctx.fillStyle = "#fff";
+    bctx.beginPath();
+    bctx.arc(bx, by, 5, 0, Math.PI * 2);
+    bctx.fill();
+  }
+
+  function involvementChance() {
+    let base = 0.18;
+    if (matchState.instr === "forward") base += 0.1;
+    if (matchState.instr === "track") base -= 0.05;
+    if (matchState.demandUsed) base += 0.04;
+    base += (save.sharpness - 50) / 400;
+    base += (save.attrs.offBall + save.attrs.workRate) / 220;
+    return clamp(base, 0.08, 0.45);
+  }
+
+  function matchTick() {
+    if (!matchState || matchState.done) return;
+    const step = matchState.minute >= 44 && matchState.minute < 45 ? 1 : irand(2, 5);
+    matchState.minute = Math.min(90, matchState.minute + step);
+    if (matchState.hero.onPitch) matchState.hero.mins = matchState.minute;
+
+    // possession drift
+    const drift =
+      (matchState.instr === "forward" ? -1.2 : matchState.instr === "track" ? 1.0 : 0) +
+      rand(-2.5, 2.5);
+    matchState.possHome = clamp(matchState.possHome + drift, 32, 68);
+
+    const minute = matchState.minute;
+    if (minute === 45) pushComm(45, "Half-time. Instructions still apply for the restart.", true);
+
+    // chance events
+    const attackHome = Math.random() < matchState.possHome / 220;
+    const attackAway = Math.random() < (100 - matchState.possHome) / 220;
+    if (attackHome) resolveAttack(true);
+    else if (attackAway) resolveAttack(false);
+    else if (Math.random() < involvementChance()) {
+      heroMoment();
+    } else if (Math.random() < 0.25) {
+      pushComm(minute, pick([
+        "Patient build-up in midfield.",
+        "Referee lets a firm challenge go.",
+        "Both sides probing for space.",
+        "Crowd lifts after a crunching tackle.",
+      ]), false);
+    }
+
+    updateMatchHeader();
+    drawBoard();
+
+    if (matchState.minute >= 90) {
+      finishMatch();
+      return;
+    }
+    matchTimer = setTimeout(matchTick, matchState.minute === 45 ? 900 : 520);
+  }
+
+  function resolveAttack(homeAttacking) {
+    const ms = matchState;
+    const heroIsHome = ms.fixture.home;
+    const heroAttacking = homeAttacking === heroIsHome;
+    const fin = save.attrs.finishing + save.attrs.composure * 0.4 + save.sharpness * 0.04;
+    const chance = heroAttacking ? 0.22 + fin / 120 : 0.2;
+    const quality = Math.random();
+    if (heroAttacking && Math.random() < involvementChance() + 0.1) {
+      ms.hero.involvements += 1;
+      if (quality < chance) {
+        // goal by hero or assist chain
+        if (Math.random() < 0.55) {
+          ms.hero.goals += 1;
+          ms.hero.shots += 1;
+          if (homeAttacking) ms.home += 1;
+          else ms.away += 1;
+          pushComm(ms.minute, `${save.name} finishes — clinical movement!`, true);
+        } else {
+          ms.hero.assists += 1;
+          ms.hero.keyPasses += 1;
+          if (homeAttacking) ms.home += 1;
+          else ms.away += 1;
+          pushComm(ms.minute, `Keyed by ${save.name} — teammate taps in.`, true);
+        }
+      } else if (quality < chance + 0.25) {
+        ms.hero.shots += 1;
+        pushComm(ms.minute, `${save.name} forces a save.`, true);
+      } else {
+        pushComm(ms.minute, `${save.name} involved; move breaks down.`, false);
+      }
+      return;
+    }
+    // generic team chance
+    if (quality < 0.2) {
+      if (homeAttacking) ms.home += 1;
+      else ms.away += 1;
+      pushComm(
+        ms.minute,
+        `Goal for ${homeAttacking ? ms.homeClub.short : ms.awayClub.short}!`,
+        true
+      );
+    } else {
+      pushComm(
+        ms.minute,
+        pick([
+          "Shot skewed wide.",
+          "Cross claimed by the keeper.",
+          "Dense block in the box.",
+        ]),
+        false
+      );
+    }
+  }
+
+  function heroMoment() {
+    const ms = matchState;
+    ms.hero.involvements += 1;
+    const line = pick([
+      `${save.name} drops into a pocket and switches play.`,
+      `${save.name} presses high — turnover won.`,
+      `${save.name} asks for it between the lines.`,
+      `Smart angle from ${save.name}; recycled.`,
+    ]);
+    pushComm(ms.minute, line, true);
+  }
+
+  function finishMatch() {
+    matchState.done = true;
+    clearTimeout(matchTimer);
+    const ms = matchState;
+    const fixture = ms.fixture;
+    fixture.played = true;
+    fixture.score = { home: ms.home, away: ms.away };
+
+    const gf = fixture.home ? ms.home : ms.away;
+    const ga = fixture.home ? ms.away : ms.home;
+    let res = "D";
+    if (gf > ga) res = "W";
+    if (gf < ga) res = "L";
 
     let rating =
-      6.0 +
-      match.heroStats.goals * 0.9 +
-      match.heroStats.assists * 0.55 +
-      match.heroStats.shots * 0.08 +
-      match.heroStats.passes * 0.03 +
-      match.heroStats.tackles * 0.12;
-    if (result === "W") rating += 0.4;
-    if (result === "L") rating -= 0.35;
-    rating -= (1 - save.fitness / 100) * 0.4;
-    rating = clamp(rating + rand(-0.15, 0.2), 4.5, 9.8);
+      6.2 +
+      ms.hero.goals * 0.85 +
+      ms.hero.assists * 0.55 +
+      ms.hero.keyPasses * 0.12 +
+      ms.hero.shots * 0.08 +
+      ms.hero.involvements * 0.04;
+    rating += (save.attrs.consistency - 10) * 0.03;
+    rating += (save.attrs.importantMatches - 10) * 0.02;
+    if (ms.instr === "forward") rating += ms.hero.goals > 0 ? 0.15 : -0.1;
+    if (res === "W") rating += 0.25;
+    if (res === "L") rating -= 0.2;
+    rating = clamp(rating + rand(-0.15, 0.15), 4.8, 9.6);
 
     save.apps += 1;
-    save.goals += match.heroStats.goals;
-    save.assists += match.heroStats.assists;
-    save.form = [...(save.form || []), result].slice(-5);
-    save.fitness = clamp(save.fitness - (18 + (100 - hero().stamina) * 0.12), 8, 100);
-    save.matchesPlayed += 1;
+    save.goals += ms.hero.goals;
+    save.assists += ms.hero.assists;
+    save.ratingSum += rating;
+    save.ratingCount += 1;
+    save.avgRating = save.ratingSum / save.ratingCount;
+    save.fitness = clamp(save.fitness - rand(8, 16), 20, 100);
+    save.sharpness = clamp(save.sharpness + rand(3, 8), 1, 100);
+    if (res === "W") {
+      save.morale = clamp(save.morale + 6, 0, 100);
+      save.happiness = clamp(save.happiness + 3, 0, 100);
+      save.reputation = clamp(save.reputation + 1, 1, 200);
+    } else if (res === "L") {
+      save.morale = clamp(save.morale - 5, 0, 100);
+    }
 
-    const bonus = Math.round(30 + rating * 8 + match.heroStats.goals * 25 + match.heroStats.assists * 15);
+    const bonus = Math.round(25 + rating * 7 + ms.hero.goals * 20);
     save.money += bonus;
-    if (result === "W") save.morale = clamp(save.morale + 8, 0, 100);
-    if (result === "D") save.morale = clamp(save.morale + 2, 0, 100);
-    if (result === "L") save.morale = clamp(save.morale - 7, 0, 100);
 
     const gains = [];
-    if (match.heroStats.goals > 0) {
-      save.stats.sho = clamp(save.stats.sho + 1, 1, 99);
-      save.stats.com = clamp(save.stats.com + 1, 1, 99);
-      gains.push("+1 SHO  +1 COM (goals)");
+    if (ms.hero.goals > 0) {
+      save.attrs.finishing = clamp(save.attrs.finishing + 1, 1, 20);
+      save.attrs.composure = clamp(save.attrs.composure + 1, 1, 20);
+      gains.push("+1 Finishing, +1 Composure");
     }
-    if (match.heroStats.assists > 0) {
-      save.stats.pas = clamp(save.stats.pas + 1, 1, 99);
-      gains.push("+1 PAS (assist)");
+    if (ms.hero.assists > 0 || ms.hero.keyPasses >= 2) {
+      save.attrs.passing = clamp(save.attrs.passing + 1, 1, 20);
+      save.attrs.vision = clamp(save.attrs.vision + 1, 1, 20);
+      gains.push("+1 Passing, +1 Vision");
     }
-    if (match.heroStats.passes >= 6) {
-      save.stats.pas = clamp(save.stats.pas + 1, 1, 99);
-      gains.push("+1 PAS (passing)");
+    if (ms.instr === "track") {
+      save.attrs.workRate = clamp(save.attrs.workRate + 1, 1, 20);
+      gains.push("+1 Work Rate");
     }
-    if (match.heroStats.touches >= 10) {
-      save.stats.dri = clamp(save.stats.dri + 1, 1, 99);
-      gains.push("+1 DRI (on ball)");
-    }
-    gains.push(`£${bonus} match bonus`);
-    gains.push(`Fitness now ${Math.round(save.fitness)}%`);
+    gains.push(`£${bonus} appearance / bonuses`);
+    save.ca = caFromAttrs(save.attrs);
 
+    save.matchLog.unshift({
+      opp: club(fixture.oppId).short,
+      res,
+      mins: ms.hero.mins,
+      rating,
+      goals: ms.hero.goals,
+      assists: ms.hero.assists,
+    });
+
+    applyLeagueResult(fixture);
+    addDiary("Match", `${res} vs ${club(fixture.oppId).short} · ${rating.toFixed(1)}`);
+    addMail(
+      "Analyst",
+      `Match report · ${rating.toFixed(1)}`,
+      `Minutes ${ms.hero.mins}. Involvements ${ms.hero.involvements}. Shots ${ms.hero.shots}. Instructions: ${ms.instr}.`,
+      { tag: "report" }
+    );
+
+    // offer?
     pendingOffer = null;
-    const my = clubById(save.clubId);
-    const better = CLUBS.filter((c) => c.tier === my.tier + 1);
-    if (better.length && rating >= 7.2 && (result === "W" || match.heroStats.goals > 0)) {
-      pendingOffer = better[0];
-      save.pendingOffer = pendingOffer.id;
-    } else save.pendingOffer = null;
+    if (rating >= 7.4 && (res === "W" || ms.hero.goals > 0) && club(save.clubId).tier === 1) {
+      pendingOffer = {
+        clubId: "harbor",
+        wage: 150,
+        countered: false,
+      };
+      if (Math.random() < 0.5) pendingOffer.clubId = "county";
+      pendingOffer.wage = club(pendingOffer.clubId).wage + irand(0, 40);
+    }
 
-    writeSave();
+    write();
 
-    els.postResult.textContent = result === "W" ? "Win" : result === "L" ? "Defeat" : "Draw";
-    els.postScore.textContent = `${home}–${away}`;
-    els.postFixture.textContent = `${match.homeClub.name} ${home}–${away} ${match.awayClub.name}`;
+    els.postKicker.textContent = res === "W" ? "Win" : res === "L" ? "Defeat" : "Draw";
+    els.postScore.textContent = `${ms.home}–${ms.away}`;
+    els.postFixture.textContent = `${ms.homeClub.name} ${ms.home}–${ms.away} ${ms.awayClub.name}`;
     els.postRating.textContent = rating.toFixed(1);
-    els.postStats.innerHTML = `
-      <li><span>Goals</span><b>${match.heroStats.goals}</b></li>
-      <li><span>Assists</span><b>${match.heroStats.assists}</b></li>
-      <li><span>Shots</span><b>${match.heroStats.shots}</b></li>
-      <li><span>Passes</span><b>${match.heroStats.passes}</b></li>
-      <li><span>Result</span><b>${result}</b></li>`;
+    kv(els.postKv, [
+      ["Minutes", String(ms.hero.mins)],
+      ["Goals", String(ms.hero.goals)],
+      ["Assists", String(ms.hero.assists)],
+      ["Result", res],
+    ]);
     els.postGains.innerHTML = gains.map((g) => `<div>${g}</div>`).join("");
     showScreen("post");
   }
 
-  function afterPost() {
-    advanceWeek();
-    if (pendingOffer) {
-      els.offerClub.textContent = pendingOffer.name;
-      els.offerWage.textContent = `£${pendingOffer.wage} / week`;
-      els.offerBlurb.textContent = `${pendingOffer.name} tracked your rating and want you on a bigger stage.`;
-      showScreen("offer");
-    } else {
-      renderHub();
-      showScreen("hub");
+  function applyLeagueResult(fixture) {
+    // update both clubs in league table with this score; also sim other matches lightly
+    const homeId = fixture.home ? save.clubId : fixture.oppId;
+    const awayId = fixture.home ? fixture.oppId : save.clubId;
+    const hs = fixture.score.home;
+    const as = fixture.score.away;
+    const bump = (id, gf, ga) => {
+      const row = save.league.find((r) => r.id === id);
+      if (!row) return;
+      row.p += 1;
+      row.gf += gf;
+      row.ga += ga;
+      if (gf > ga) {
+        row.w += 1;
+        row.pts += 3;
+      } else if (gf === ga) {
+        row.d += 1;
+        row.pts += 1;
+      } else row.l += 1;
+    };
+    bump(homeId, hs, as);
+    bump(awayId, as, hs);
+
+    // ghost results for other pairs so table moves
+    const ids = save.league.map((r) => r.id).filter((id) => id !== homeId && id !== awayId);
+    for (let i = 0; i + 1 < ids.length; i += 2) {
+      const a = irand(0, 3);
+      const b = irand(0, 3);
+      bump(ids[i], a, b);
+      bump(ids[i + 1], b, a);
     }
+  }
+
+  // ---------- OFFERS / AGENT ----------
+  function showOffer() {
+    const c = club(pendingOffer.clubId);
+    els.offerClub.textContent = c.name;
+    els.offerBlurb.textContent = `${c.name} want you as a ${ROLE_LABEL[save.pos]}. Tier step-up.`;
+    kv(els.offerKv, [
+      ["Wage offer", `£${pendingOffer.wage} / week`],
+      ["Current wage", `£${save.wage} / week`],
+      ["Club rep", String(c.rep)],
+      ["Your happiness", happyWord(save.happiness)],
+    ]);
+    showScreen("offer");
   }
 
   function acceptOffer() {
     if (!pendingOffer) return;
-    save.clubId = pendingOffer.id;
-    save.morale = clamp(save.morale + 12, 0, 100);
-    save.money += 150;
-    toast(`Signed for ${pendingOffer.name}`);
+    const c = club(pendingOffer.clubId);
+    save.clubId = c.id;
+    save.wage = pendingOffer.wage;
+    save.happiness = clamp(save.happiness + 15, 0, 100);
+    save.morale = clamp(save.morale + 10, 0, 100);
+    save.reputation = clamp(save.reputation + 5, 1, 200);
+    save.fixtures = buildFixtures(save.clubId);
+    save.league = makeLeagueState(c.tier);
+    save.week = 1;
+    save.dayIndex = 0;
+    addMail("Agent", "Deal done", `Welcome to ${c.name}. Don't waste the platform.`);
+    addDiary("Transfer", `Signed for ${c.name}`);
     pendingOffer = null;
-    save.pendingOffer = null;
-    writeSave();
-    renderHub();
-    showScreen("hub");
+    write();
+    showScreen("main");
+    renderAll();
+    setTab("home");
+    toast(`Signed for ${c.name}`);
+  }
+
+  function negotiateOffer() {
+    if (!pendingOffer || pendingOffer.countered) {
+      toast("They won't budge further");
+      return;
+    }
+    pendingOffer.countered = true;
+    if (Math.random() < 0.55) {
+      pendingOffer.wage += irand(10, 35);
+      toast("Counter accepted");
+      showOffer();
+    } else {
+      toast("Club walked away from talks");
+      pendingOffer = null;
+      save.happiness = clamp(save.happiness - 4, 0, 100);
+      write();
+      showScreen("main");
+      setTab("home");
+      renderAll();
+    }
   }
 
   function rejectOffer() {
     pendingOffer = null;
-    save.pendingOffer = null;
-    save.morale = clamp(save.morale - 3, 0, 100);
-    writeSave();
-    toast("You stayed loyal — for now");
-    renderHub();
-    showScreen("hub");
+    if (save.persona === "ambitious") save.happiness = clamp(save.happiness - 6, 0, 100);
+    else save.loyaltyFeel = true;
+    save.attrs.loyalty = clamp(save.attrs.loyalty + 1, 1, 20);
+    addDiary("Contract", "Turned down a move");
+    write();
+    showScreen("main");
+    setTab("home");
+    renderAll();
+    toast("Stayed put");
   }
 
-  function bindHold(btn, key) {
-    const down = (e) => {
-      e.preventDefault();
-      input[key] = true;
-      btn.classList.add("is-on");
-    };
-    const up = (e) => {
-      e.preventDefault();
-      input[key] = false;
-      btn.classList.remove("is-on");
-    };
-    btn.addEventListener("pointerdown", down);
-    btn.addEventListener("pointerup", up);
-    btn.addEventListener("pointerleave", up);
-    btn.addEventListener("pointercancel", up);
+  function askRaise() {
+    save.agentPush = clamp(save.agentPush + 1, 0, 10);
+    if (save.avgRating >= 7.0 && save.apps >= 2) {
+      const bump = irand(5, 15);
+      save.wage += bump;
+      save.happiness = clamp(save.happiness + 5, 0, 100);
+      addMail("Agent", "Wage bump secured", `Club agreed +£${bump}/wk. Don't get comfortable.`);
+      toast(`Wage now £${save.wage}`);
+    } else {
+      addMail(
+        "Agent",
+        "Not yet",
+        "Club laughed it off. Put up match ratings and I'll try again."
+      );
+      save.morale = clamp(save.morale - 2, 0, 100);
+      toast("Raise knocked back");
+    }
+    write();
+    renderContract();
   }
 
-  bindHold(els.btnLeft, "left");
-  bindHold(els.btnRight, "right");
-  bindHold(els.btnSprint, "sprint");
-
-  els.btnPass.addEventListener("click", (e) => {
-    e.preventDefault();
-    doPass();
-  });
-
-  const shootDown = (e) => {
-    e.preventDefault();
-    if (match?.ball.owner === hero()) {
-      input.shootHeld = true;
-      input.shootPower = 0.05;
-      els.btnShoot.classList.add("is-on");
+  function askMove() {
+    save.agentPush = clamp(save.agentPush + 2, 0, 10);
+    save.happiness = clamp(save.happiness - 3, 0, 100);
+    addMail(
+      "Agent",
+      "Transfer feelers",
+      save.reputation >= 28
+        ? "I've made noise. A strong matchday will force a concrete offer."
+        : "You're not loud enough yet. Reputation and ratings first."
+    );
+    if (save.reputation >= 28 && Math.random() < 0.4) {
+      pendingOffer = {
+        clubId: club(save.clubId).tier === 1 ? "harbor" : "county",
+        wage: 160,
+        countered: false,
+      };
+      write();
+      showOffer();
+      return;
     }
-  };
-  const shootUp = (e) => {
-    e.preventDefault();
-    if (input.shootHeld) doShoot(input.shootPower);
-    input.shootHeld = false;
-    input.shootPower = 0;
-    els.powerWrap.hidden = true;
-    els.powerBar.style.width = "0%";
-    els.btnShoot.classList.remove("is-on");
-  };
-  els.btnShoot.addEventListener("pointerdown", shootDown);
-  els.btnShoot.addEventListener("pointerup", shootUp);
-  els.btnShoot.addEventListener("pointerleave", shootUp);
-  els.btnShoot.addEventListener("pointercancel", shootUp);
+    write();
+    renderContract();
+    toast("Agent working the phones");
+  }
 
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft" || e.key === "a") input.left = true;
-    if (e.key === "ArrowRight" || e.key === "d") input.right = true;
-    if (e.key === "ArrowUp" || e.key === "w") input.up = true;
-    if (e.key === "ArrowDown" || e.key === "s") input.down = true;
-    if (e.key === "Shift") input.sprint = true;
-    if (e.key === " " && !input.shootHeld) {
-      e.preventDefault();
-      input.shootHeld = true;
-      input.shootPower = 0.05;
-    }
-    if (e.key === "q" || e.key === "e" || e.key === "Enter") doPass();
-  });
-  window.addEventListener("keyup", (e) => {
-    if (e.key === "ArrowLeft" || e.key === "a") input.left = false;
-    if (e.key === "ArrowRight" || e.key === "d") input.right = false;
-    if (e.key === "ArrowUp" || e.key === "w") input.up = false;
-    if (e.key === "ArrowDown" || e.key === "s") input.down = false;
-    if (e.key === "Shift") input.sprint = false;
-    if (e.key === " ") {
-      if (input.shootHeld) doShoot(input.shootPower);
-      input.shootHeld = false;
-      input.shootPower = 0;
-      els.powerWrap.hidden = true;
-    }
+  function renderAll() {
+    renderHome();
+    renderChrome();
+  }
+
+  // ---------- WIRE ----------
+  document.getElementById("nav-tabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab");
+    if (!btn) return;
+    setTab(btn.dataset.tab);
   });
 
-  let pointerOnPitch = null;
-  els.canvas.addEventListener("pointerdown", (e) => {
-    pointerOnPitch = { x: e.clientX, y: e.clientY };
-    els.canvas.setPointerCapture(e.pointerId);
-  });
-  els.canvas.addEventListener("pointermove", (e) => {
-    if (!pointerOnPitch) return;
-    const dx = e.clientX - pointerOnPitch.x;
-    const dy = e.clientY - pointerOnPitch.y;
-    input.left = dx < -12;
-    input.right = dx > 12;
-    input.up = dy < -12;
-    input.down = dy > 12;
-  });
-  els.canvas.addEventListener("pointerup", () => {
-    pointerOnPitch = null;
-    input.left = input.right = input.up = input.down = false;
-  });
-
-  els.create.onclick = () => {
+  els.btnCreate.onclick = () => {
     save = defaultSave({
       name: els.name.value.trim() || "Jamie Cole",
       pos: els.pos.value,
-      foot: els.foot.value,
+      persona: els.persona.value,
     });
-    writeSave();
-    renderHub();
-    showScreen("hub");
-    toast(`Welcome to ${clubById(save.clubId).name}`);
+    seedOpeningInbox();
+    addDiary("Career", "Joined Riverside Rovers");
+    write();
+    showScreen("main");
+    setTab("home");
+    toast("Career started — check inbox");
   };
 
-  els.play.onclick = startMatch;
-  els.train.onclick = () => {
-    renderTrain();
-    showScreen("train");
-  };
-  els.trainBack.onclick = () => {
-    renderHub();
-    showScreen("hub");
-  };
-  els.postHub.onclick = afterPost;
-  els.accept.onclick = acceptOffer;
-  els.reject.onclick = rejectOffer;
-  els.reset.onclick = () => {
+  els.btnContinue.onclick = continueTime;
+  els.btnJumpInbox.onclick = () => setTab("inbox");
+  els.btnReset.onclick = () => {
     localStorage.removeItem(SAVE_KEY);
     save = null;
     showScreen("create");
-    toast("Career cleared");
+    toast("Demo reset");
   };
 
-  save = loadSave();
-  if (save && save.name) {
-    renderHub();
-    showScreen("hub");
+  els.instrRow.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-instr]");
+    if (!btn || !matchState) return;
+    matchState.instr = btn.dataset.instr;
+    document.querySelectorAll(".chip-btn[data-instr]").forEach((b) => {
+      b.classList.toggle("is-on", b === btn);
+    });
+    pushComm(matchState.minute, `Instruction: ${btn.textContent.trim()}`, true);
+  });
+
+  els.btnDemand.onclick = () => {
+    if (!matchState || matchState.demandUsed) return;
+    matchState.demandUsed = true;
+    els.btnDemand.disabled = true;
+    els.btnDemand.classList.add("is-on");
+    pushComm(matchState.minute, `${save.name} demands the ball more.`, true);
+  };
+
+  els.btnPostOk.onclick = () => {
+    if (pendingOffer) showOffer();
+    else {
+      // nudge calendar past matchday
+      save.dayIndex += 1;
+      write();
+      showScreen("main");
+      setTab("home");
+      renderAll();
+    }
+  };
+
+  els.btnAccept.onclick = acceptOffer;
+  els.btnNegotiate.onclick = negotiateOffer;
+  els.btnReject.onclick = rejectOffer;
+  els.btnAskRaise.onclick = askRaise;
+  els.btnAskMove.onclick = askMove;
+
+  // boot
+  save = load();
+  if (save && save.name && save.attrs) {
+    showScreen("main");
+    setTab("home");
+    renderAll();
   } else {
     showScreen("create");
   }

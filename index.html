@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Floor Rush — staff the glass atrium, match guests to the right device, ride the combo."
+    />
+    <meta name="theme-color" content="#0b1220" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Floor Rush</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="atmosphere" aria-hidden="true">
+      <div class="sky"></div>
+      <div class="glass-sheen"></div>
+      <div class="oak-glow"></div>
+    </div>
+
+    <main id="app">
+      <section id="screen-title" class="screen screen-title is-active" aria-label="Title">
+        <div class="hero">
+          <p class="brand">Floor Rush</p>
+          <h1 class="headline">Open the doors.</h1>
+          <p class="sub">
+            Match every guest to the right device before patience runs out.
+          </p>
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary" id="btn-start">
+              Start shift
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-how">
+              How to play
+            </button>
+          </div>
+          <p class="best-line" id="title-best" hidden></p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="storefront">
+            <div class="table-plane">
+              <span class="device d-phone"></span>
+              <span class="device d-tablet"></span>
+              <span class="device d-laptop"></span>
+              <span class="device d-watch"></span>
+              <span class="device d-buds"></span>
+            </div>
+            <div class="footfall"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-how" class="screen screen-how" aria-label="How to play" hidden>
+        <div class="panel">
+          <p class="brand brand-sm">Floor Rush</p>
+          <h2>How to play</h2>
+          <ol class="howto">
+            <li>Guests arrive wanting a specific device.</li>
+            <li>Tap the matching product on the wall.</li>
+            <li>Streaks multiply your score. Misses cost hearts.</li>
+            <li>Survive the lunch rush — speed climbs every wave.</li>
+          </ol>
+          <button type="button" class="btn btn-primary" id="btn-how-back">
+            Got it
+          </button>
+        </div>
+      </section>
+
+      <section id="screen-game" class="screen screen-game" aria-label="Gameplay" hidden>
+        <header class="hud">
+          <div class="hud-brand">Floor Rush</div>
+          <div class="hud-stats">
+            <div class="stat">
+              <span class="stat-label">Score</span>
+              <span class="stat-value" id="hud-score">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Combo</span>
+              <span class="stat-value" id="hud-combo">×1</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Wave</span>
+              <span class="stat-value" id="hud-wave">1</span>
+            </div>
+          </div>
+          <div class="hearts" id="hud-hearts" aria-label="Lives">
+            <span class="heart is-full"></span>
+            <span class="heart is-full"></span>
+            <span class="heart is-full"></span>
+          </div>
+        </header>
+
+        <div class="floor" id="floor" aria-live="polite">
+          <div class="floor-hint" id="floor-hint">Doors open…</div>
+        </div>
+
+        <div class="wall" role="group" aria-label="Product wall">
+          <button type="button" class="product" data-id="phone" aria-label="Phone">
+            <span class="product-glyph-wrap"><span class="product-glyph phone"></span></span>
+            <span class="product-name">Phone</span>
+          </button>
+          <button type="button" class="product" data-id="tablet" aria-label="Tablet">
+            <span class="product-glyph-wrap"><span class="product-glyph tablet"></span></span>
+            <span class="product-name">Tablet</span>
+          </button>
+          <button type="button" class="product" data-id="laptop" aria-label="Laptop">
+            <span class="product-glyph-wrap"><span class="product-glyph laptop"></span></span>
+            <span class="product-name">Laptop</span>
+          </button>
+          <button type="button" class="product" data-id="watch" aria-label="Watch">
+            <span class="product-glyph-wrap"><span class="product-glyph watch"></span></span>
+            <span class="product-name">Watch</span>
+          </button>
+          <button type="button" class="product" data-id="buds" aria-label="Buds">
+            <span class="product-glyph-wrap"><span class="product-glyph buds"></span></span>
+            <span class="product-name">Buds</span>
+          </button>
+          <button type="button" class="product" data-id="display" aria-label="Display">
+            <span class="product-glyph-wrap"><span class="product-glyph display"></span></span>
+            <span class="product-name">Display</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="screen-over" class="screen screen-over" aria-label="Shift over" hidden>
+        <div class="panel over-panel">
+          <p class="brand brand-sm">Floor Rush</p>
+          <h2 id="over-title">Doors closed.</h2>
+          <p class="over-score">
+            <span class="over-score-label">Shift total</span>
+            <span class="over-score-value" id="over-score">0</span>
+          </p>
+          <p class="over-meta" id="over-meta"></p>
+          <div class="cta-row">
+            <button type="button" class="btn btn-primary" id="btn-again">
+              Another shift
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-home">
+              Front doors
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./game.js"></script>
+  </body>
+</html>

@@ -848,48 +848,35 @@
   }
 
   function continueTime() {
-    if (save.injuredDays > 5) {
-      toast("Still recovering — advancing carefully");
-    }
     const next = save.fixtures.find((f) => !f.played);
-    // advance until match week day or max 3 days
+    if (!next) {
+      toast("Demo fixtures complete — browse the desk or reset");
+      return;
+    }
+
+    // Already on this fixture's week → match centre (or sit out if injured)
+    if (save.week >= next.week) {
+      if (save.injuredDays > 0) {
+        missMatch(next);
+        return;
+      }
+      startMatchCentre(next);
+      return;
+    }
+
+    // Jump the calendar forward one week at a time toward the fixture
     let guard = 0;
-    while (guard++ < 4) {
-      if (next && next.week === save.week && save.dayIndex % 7 >= 5 && save.injuredDays <= 0) {
-        startMatchCentre(next);
-        return;
-      }
-      if (next && next.week < save.week) {
-        // safety
-        startMatchCentre(next);
-        return;
-      }
-      // if match week and Saturday-ish
-      if (next && next.week === save.week && save.dayIndex % 7 === 5) {
-        if (save.injuredDays > 0) {
-          // miss match
-          missMatch(next);
-          return;
-        }
-        startMatchCentre(next);
-        return;
-      }
+    while (save.week < next.week && guard++ < 14) {
       tickDay();
-      // if we rolled into match week Saturday
-      if (next && !next.played && next.week === save.week && save.dayIndex % 7 === 5) {
-        write();
-        renderHome();
-        if (save.injuredDays > 0) {
-          missMatch(next);
-          return;
-        }
-        startMatchCentre(next);
-        return;
-      }
     }
     write();
     renderAll();
-    toast("Calendar advanced");
+    setTab("home");
+    if (save.week >= next.week) {
+      toast("Matchweek — Continue again to play");
+    } else {
+      toast(`Advanced to week ${save.week}`);
+    }
   }
 
   function missMatch(fixture) {

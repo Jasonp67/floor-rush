@@ -671,13 +671,14 @@
     if (!titleWorld || !screens.title.classList.contains("is-active")) return;
     const t = performance.now() / 1000;
     titleWorld.player.position.x = Math.sin(t * 1.5) * 0.8;
-    titleWorld.player.position.y = 0.12 + Math.abs(Math.sin(t * 2.2)) * 0.35;
-    titleWorld.player.rotation.y = Math.sin(t) * 0.15;
+    titleWorld.player.position.y = 0.2 + Math.abs(Math.sin(t * 2.2)) * 0.28;
+    titleWorld.player.rotation.y = Math.sin(t) * 0.12;
     const flames = titleWorld.player.getObjectByName("flames");
     if (flames) {
       flames.visible = true;
-      const pulse = 1.1 + Math.sin(t * 12) * 0.18;
-      flames.scale.set(pulse * 1.15, 1.55 + Math.sin(t * 16) * 0.3, pulse * 1.15);
+      const pulse = 1.05 + Math.sin(t * 12) * 0.14;
+      // Keep thrusters hot but don't swallow the rider
+      flames.scale.set(pulse, 1.25 + Math.sin(t * 16) * 0.2, pulse);
     }
     titleWorld.laneGroup.children.forEach((m) => {
       m.position.z += 0.08;
@@ -970,8 +971,8 @@
       flames.visible = true;
       const hot = state.boost > 0.05 || state.flipping || !state.grounded;
       const pulse = 1 + Math.sin(now / 55) * 0.12;
-      const power = hot ? 1.15 + state.boost * 0.9 : 0.75 + Math.sin(now / 180) * 0.08;
-      flames.scale.set(pulse * power, power * 1.15, pulse * power);
+      const power = hot ? 1.2 + state.boost * 0.85 : 1.05 + Math.sin(now / 160) * 0.1;
+      flames.scale.set(pulse * power, power * 1.2, pulse * power);
     }
 
     if (state.sliding) {

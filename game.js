@@ -1,8 +1,15 @@
 (() => {
   "use strict";
 
-  const SAVE_KEY = "vice-rush-surfer-v1";
+  if (!window.THREE) {
+    console.error("Three.js failed to load");
+    return;
+  }
+
+  const THREE = window.THREE;
+  const SAVE_KEY = "vice-rush-3d-v1";
   const LANES = [-1, 0, 1];
+  const LANE_X = 2.2;
 
   const SKINS = [
     { id: "cyan", name: "Neon Runner", price: 0, accent: "#2de2e6", torso: "#149aa0" },
@@ -79,12 +86,9 @@
     iapPrice: document.getElementById("iap-price"),
     iapConfirm: document.getElementById("iap-confirm"),
     iapCancel: document.getElementById("iap-cancel"),
-    canvas: document.getElementById("game"),
-    titleCanvas: document.getElementById("title-canvas"),
+    gameStage: document.getElementById("game-stage"),
+    titleStage: document.getElementById("title-stage"),
   };
-
-  const ctx = els.canvas.getContext("2d");
-  const tctx = els.titleCanvas.getContext("2d");
 
   const defaultSave = () => ({
     coins: 100,
@@ -111,10 +115,10 @@
     coinsRun: 0,
     flips: 0,
     hits: 0,
-    speed: 280,
+    speed: 18,
     boost: 0,
     lane: 0,
-    laneX: 0,
+    x: 0,
     y: 0,
     vy: 0,
     grounded: true,
@@ -125,15 +129,293 @@
     invulnUntil: 0,
     entities: [],
     spawnAt: 0,
-    scroll: 0,
     raf: 0,
     lastTs: 0,
     pendingIap: null,
     toastTimer: 0,
-    titleRaf: 0,
+    clock: new THREE.Clock(),
   };
 
   let audioCtx = null;
+  let world = null;
+  let titleWorld = null;
+
+  function skin() {
+    return SKINS.find((s) => s.id === save.equippedSkin) || SKINS[0];
+  }
+
+  function hex(c) {
+    return new THREE.Color(c);
+  }
+
+  function makeHuman(accent, torso, opts = {}) {
+    const g = new THREE.Group();
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 0.12, 0.45),
+      new THREE.MeshStandardMaterial({
+        color: hex(accent),
+        emissive: hex(accent),
+        emissiveIntensity: 0.55,
+        metalness: 0.4,
+        roughness: 0.35,
+      })
+    );
+    board.position.y = 0.08;
+    g.add(board);
+
+    const legMat = new THREE.MeshStandardMaterial({ color: hex(torso), roughness: 0.6 });
+    const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.28), legMat);
+    torsoMesh.position.y = 0.55;
+    g.add(torsoMesh);
+
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf0c2a0, roughness: 0.7 })
+    );
+    head.position.y = 0.95;
+    g.add(head);
+
+    const hair = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, 0.1, 0.3),
+      new THREE.MeshStandardMaterial({
+        color: hex(accent),
+        emissive: hex(accent),
+        emissiveIntensity: 0.4,
+      })
+    );
+    hair.position.y = 1.08;
+    g.add(hair);
+
+    [-0.14, 0.14].forEach((x, i) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.35, 0.14), legMat);
+      leg.position.set(x, 0.28, 0);
+      leg.name = i === 0 ? "legL" : "legR";
+      g.add(leg);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.1), legMat);
+      arm.position.set(x * 1.5, 0.62, 0);
+      arm.name = i === 0 ? "armL" : "armR";
+      g.add(arm);
+    });
+
+    if (opts.hat) {
+      const hat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.4, 0.1, 0.34),
+        new THREE.MeshStandardMaterial({ color: 0x1a1224 })
+      );
+      hat.position.y = 1.14;
+      g.add(hat);
+    }
+
+    g.scale.setScalar(opts.scale || 1);
+    return g;
+  }
+
+  function makeBuilding(x, z, w, h, d, color, emissive) {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshStandardMaterial({
+        color: hex(color),
+        emissive: hex(emissive),
+        emissiveIntensity: 0.25,
+        roughness: 0.85,
+        metalness: 0.1,
+      })
+    );
+    mesh.position.set(x, h / 2, z);
+    return mesh;
+  }
+
+  function makePalm(x, z) {
+    const g = new THREE.Group();
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.08, 0.14, 2.4, 6),
+      new THREE.MeshStandardMaterial({ color: 0x3a2a1a })
+    );
+    trunk.position.y = 1.2;
+    g.add(trunk);
+    const leaves = new THREE.Mesh(
+      new THREE.SphereGeometry(0.7, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0x1a4028, flatShading: true })
+    );
+    leaves.position.y = 2.5;
+    leaves.scale.set(1.3, 0.55, 1.3);
+    g.add(leaves);
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  function makeCoin() {
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.28, 0.08, 16),
+      new THREE.MeshStandardMaterial({
+        color: 0xffd36a,
+        emissive: 0xffb347,
+        emissiveIntensity: 0.6,
+        metalness: 0.8,
+        roughness: 0.25,
+      })
+    );
+    mesh.rotation.x = Math.PI / 2;
+    return mesh;
+  }
+
+  function makeBarrier() {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(1.4, 0.55, 0.45),
+      new THREE.MeshStandardMaterial({ color: 0xff7a45, emissive: 0xff3b00, emissiveIntensity: 0.2 })
+    );
+    body.position.y = 0.3;
+    g.add(body);
+    return g;
+  }
+
+  function makeSign() {
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 2.2, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0x222033 })
+    );
+    pole.position.y = 1.1;
+    const board = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 0.45, 0.12),
+      new THREE.MeshStandardMaterial({
+        color: 0x2de2e6,
+        emissive: 0x2de2e6,
+        emissiveIntensity: 0.55,
+      })
+    );
+    board.position.y = 2.1;
+    g.add(pole, board);
+    return g;
+  }
+
+  function createWorld(container, preview) {
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x1a0a28, preview ? 12 : 18, preview ? 40 : 70);
+    scene.background = new THREE.Color(0x1a0a28);
+
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 120);
+    camera.position.set(0, preview ? 3.2 : 4.2, preview ? 8 : 10);
+    camera.lookAt(0, 1.2, preview ? -4 : -6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+
+    const hemi = new THREE.HemisphereLight(0xff9ad5, 0x1a1224, 0.85);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xff7a45, 1.1);
+    sun.position.set(-6, 10, 4);
+    scene.add(sun);
+    const neonA = new THREE.PointLight(0xff2d95, 2.2, 40);
+    neonA.position.set(-6, 3, -8);
+    scene.add(neonA);
+    const neonB = new THREE.PointLight(0x2de2e6, 2.0, 40);
+    neonB.position.set(6, 3, -12);
+    scene.add(neonB);
+
+    // ground / road
+    const roadMat = new THREE.MeshStandardMaterial({
+      color: 0x161022,
+      roughness: 0.92,
+      metalness: 0.05,
+    });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(8, 200), roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.z = -70;
+    scene.add(road);
+
+    const shoulderL = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 200),
+      new THREE.MeshStandardMaterial({ color: 0x2a1838, roughness: 1 })
+    );
+    shoulderL.rotation.x = -Math.PI / 2;
+    shoulderL.position.set(-10, -0.02, -70);
+    scene.add(shoulderL);
+    const shoulderR = shoulderL.clone();
+    shoulderR.position.x = 10;
+    scene.add(shoulderR);
+
+    // lane markers as thin boxes recycled
+    const laneGroup = new THREE.Group();
+    scene.add(laneGroup);
+    for (let i = 0; i < 40; i++) {
+      [-1.1, 1.1].forEach((x) => {
+        const mark = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, 0.02, 1.2),
+          new THREE.MeshStandardMaterial({
+            color: 0xffe678,
+            emissive: 0xaa8800,
+            emissiveIntensity: 0.35,
+          })
+        );
+        mark.position.set(x, 0.02, -i * 4);
+        laneGroup.add(mark);
+      });
+    }
+
+    // city + palms
+    const props = new THREE.Group();
+    scene.add(props);
+    for (let i = 0; i < 24; i++) {
+      const z = -i * 8 - 4;
+      const h = 4 + (i % 5) * 2.2;
+      props.add(makeBuilding(-7.5 - (i % 3), z, 2.5 + (i % 2), h, 3, i % 2 ? "#3a1548" : "#241033", i % 2 ? "#ff2d95" : "#2de2e6"));
+      props.add(makeBuilding(7.5 + (i % 3), z - 2, 2.8, h + 1, 3.2, i % 2 ? "#241033" : "#3a1548", i % 2 ? "#2de2e6" : "#ff2d95"));
+      if (i % 2 === 0) {
+        props.add(makePalm(-4.6, z - 1));
+        props.add(makePalm(4.6, z - 3));
+      }
+    }
+
+    // sunset backdrop plane
+    const sky = new THREE.Mesh(
+      new THREE.PlaneGeometry(80, 28),
+      new THREE.MeshBasicMaterial({ color: 0x5a1748 })
+    );
+    sky.position.set(0, 10, -95);
+    scene.add(sky);
+
+    const player = makeHuman(skin().accent, skin().torso);
+    player.position.set(0, 0, 0);
+    scene.add(player);
+
+    const entityRoot = new THREE.Group();
+    scene.add(entityRoot);
+
+    function resize() {
+      const w = container.clientWidth || 360;
+      const h = container.clientHeight || (preview ? 220 : 640);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    resize();
+
+    return {
+      scene,
+      camera,
+      renderer,
+      player,
+      laneGroup,
+      props,
+      entityRoot,
+      neonA,
+      neonB,
+      resize,
+      preview,
+      render() {
+        renderer.render(scene, camera);
+      },
+      dispose() {
+        renderer.dispose();
+        container.innerHTML = "";
+      },
+    };
+  }
 
   function showScreen(name) {
     Object.entries(screens).forEach(([key, el]) => {
@@ -142,8 +424,42 @@
       el.classList.toggle("is-active", on);
     });
     refreshAds();
-    if (name === "title") startTitleLoop();
-    else stopTitleLoop();
+    if (name === "title") ensureTitleWorld();
+    if (name === "game") {
+      // game world created on start
+    }
+  }
+
+  function ensureTitleWorld() {
+    if (!titleWorld) {
+      titleWorld = createWorld(els.titleStage, true);
+      // heat figures behind
+      const cop1 = makeHuman("#ff3b6b", "#8a1f38", { scale: 0.85, hat: true });
+      cop1.position.set(-2.2, 0, -3);
+      titleWorld.scene.add(cop1);
+      const cop2 = makeHuman("#ff3b6b", "#8a1f38", { scale: 0.75, hat: true });
+      cop2.position.set(-3.2, 0, -4.5);
+      titleWorld.scene.add(cop2);
+      titleLoop();
+    } else {
+      titleWorld.resize();
+      applyPlayerSkin(titleWorld.player);
+    }
+  }
+
+  let titleRaf = 0;
+  function titleLoop() {
+    if (!titleWorld || !screens.title.classList.contains("is-active")) return;
+    const t = performance.now() / 1000;
+    titleWorld.player.position.x = Math.sin(t * 1.5) * 0.8;
+    titleWorld.player.rotation.y = Math.sin(t) * 0.15;
+    titleWorld.laneGroup.children.forEach((m, i) => {
+      m.position.z += 0.08;
+      if (m.position.z > 6) m.position.z -= 160;
+    });
+    titleWorld.neonA.intensity = 1.8 + Math.sin(t * 3) * 0.4;
+    titleWorld.render();
+    titleRaf = requestAnimationFrame(titleLoop);
   }
 
   function clamp(n, a, b) {
@@ -180,10 +496,6 @@
     state.toastTimer = setTimeout(() => els.toast.classList.remove("is-on"), 900);
   }
 
-  function skin() {
-    return SKINS.find((s) => s.id === save.equippedSkin) || SKINS[0];
-  }
-
   function refreshCoins() {
     els.titleCoins.textContent = String(save.coins);
     els.shopCoins.textContent = String(save.coins);
@@ -198,16 +510,41 @@
   }
 
   function refreshAds() {
-    const onMenu = screens.title.classList.contains("is-active") || screens.over.classList.contains("is-active");
+    const onMenu =
+      screens.title.classList.contains("is-active") ||
+      screens.over.classList.contains("is-active");
     const show = !save.adsRemoved && onMenu;
     els.adBanner.hidden = !show;
     if (show) els.adCopy.textContent = AD_LINES[Math.floor(Math.random() * AD_LINES.length)];
   }
 
-  function applySkinVars() {
+  function applyPlayerSkin(player) {
     const s = skin();
-    document.documentElement.style.setProperty("--skin-accent", s.accent);
-    document.documentElement.style.setProperty("--skin-torso", s.torso);
+    player.traverse((obj) => {
+      if (!obj.isMesh || !obj.material) return;
+      // board / hair emissive accents roughly by geometry size
+      if (obj.geometry?.type === "BoxGeometry") {
+        const p = obj.geometry.parameters;
+        if (p && p.width > 0.9) {
+          obj.material.color = hex(s.accent);
+          if ("emissive" in obj.material) {
+            obj.material.emissive = hex(s.accent);
+            obj.material.emissiveIntensity = 0.55;
+          }
+        } else if (p && p.height > 0.4 && p.width < 0.5) {
+          obj.material.color = hex(s.torso);
+        } else if (p && p.height < 0.15 && p.width > 0.25) {
+          obj.material.color = hex(s.accent);
+          if ("emissive" in obj.material) {
+            obj.material.emissive = hex(s.accent);
+            obj.material.emissiveIntensity = 0.4;
+          }
+        } else if (obj.material.color && obj.material.color.getHex() !== 0xf0c2a0) {
+          // limbs
+          if (p && p.width < 0.2) obj.material.color = hex(s.torso);
+        }
+      }
+    });
   }
 
   function renderShop() {
@@ -225,7 +562,8 @@
         if (owned) {
           save.equippedSkin = s.id;
           writeSave();
-          applySkinVars();
+          if (world) applyPlayerSkin(world.player);
+          if (titleWorld) applyPlayerSkin(titleWorld.player);
           renderShop();
           toast("Skin equipped", "good");
           return;
@@ -235,8 +573,9 @@
         save.ownedSkins.push(s.id);
         save.equippedSkin = s.id;
         writeSave();
-        applySkinVars();
         refreshCoins();
+        if (world) applyPlayerSkin(world.player);
+        if (titleWorld) applyPlayerSkin(titleWorld.player);
         renderShop();
         toast("Skin unlocked", "good");
         beep(680, 0.1);
@@ -274,12 +613,10 @@
     els.iapPrice.textContent = item.price;
     els.iapModal.hidden = false;
   }
-
   function closeIap() {
     state.pendingIap = null;
     els.iapModal.hidden = true;
   }
-
   function confirmIap() {
     const item = state.pendingIap;
     if (!item) return;
@@ -298,47 +635,38 @@
     closeIap();
   }
 
-  function resizeCanvas() {
-    const parent = els.canvas.parentElement;
-    const w = parent.clientWidth || 360;
-    const h = parent.clientHeight || 640;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    els.canvas.width = Math.floor(w * dpr);
-    els.canvas.height = Math.floor(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    state.viewW = w;
-    state.viewH = h;
-  }
-
-  function laneToX(lane) {
-    const mid = state.viewW / 2;
-    return mid + lane * state.viewW * 0.22;
-  }
-
-  function project(z, x) {
-    const horizon = state.viewH * 0.34;
-    const ground = state.viewH * 0.9;
-    const cam = 220;
-    const scale = cam / (cam + Math.max(0, z));
-    // Near (z≈0) sits on the ground; far shrinks toward the horizon.
-    const y = horizon + (ground - horizon) * scale;
-    const px = state.viewW / 2 + (x - state.viewW / 2) * scale;
-    return { x: px, y, scale };
+  function clearEntities() {
+    if (!world) return;
+    state.entities.forEach((e) => {
+      world.entityRoot.remove(e.mesh);
+    });
+    state.entities = [];
   }
 
   function spawnEntity() {
     const roll = Math.random();
     const lane = LANES[Math.floor(Math.random() * 3)];
-    const z = 1200 + Math.random() * 200;
-    if (roll < 0.45) {
-      state.entities.push({ type: "coin", lane, z, taken: false });
-    } else if (roll < 0.7) {
-      state.entities.push({ type: "barrier", lane, z, tall: false });
-    } else if (roll < 0.88) {
-      state.entities.push({ type: "sign", lane, z, tall: true });
+    const z = -55 - Math.random() * 10;
+    let type = "coin";
+    let mesh;
+    if (roll < 0.42) {
+      type = "coin";
+      mesh = makeCoin();
+      mesh.position.y = 1.1;
+    } else if (roll < 0.68) {
+      type = "barrier";
+      mesh = makeBarrier();
+    } else if (roll < 0.86) {
+      type = "sign";
+      mesh = makeSign();
     } else {
-      state.entities.push({ type: "cop", lane, z, tall: true });
+      type = "cop";
+      mesh = makeHuman("#ff3b6b", "#8a1f38", { scale: 0.95, hat: true });
     }
+    mesh.position.x = lane * LANE_X;
+    mesh.position.z = z;
+    world.entityRoot.add(mesh);
+    state.entities.push({ type, lane, mesh, tall: type === "sign" || type === "cop" });
   }
 
   function moveLane(dir) {
@@ -351,7 +679,7 @@
   function doJump() {
     if (!state.running || !state.grounded || state.sliding) return;
     state.grounded = false;
-    state.vy = -520;
+    state.vy = 9;
     state.flipping = true;
     state.flipRot = 0;
     els.touchHint.classList.add("is-gone");
@@ -366,195 +694,40 @@
     beep(240, 0.05, "triangle");
   }
 
-  function drawBackground(w, h, scroll) {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#2a0a3d");
-    g.addColorStop(0.35, "#7a2458");
-    g.addColorStop(0.55, "#ff7a45");
-    g.addColorStop(0.551, "#1a1224");
-    g.addColorStop(1, "#0a0412");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-
-    // neon buildings left/right
-    for (let i = 0; i < 8; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const z = ((i * 180 + scroll * 0.4) % 1400);
-      const p = project(z, w / 2 + side * w * 0.55);
-      const bw = 70 * p.scale;
-      const bh = 180 * p.scale;
-      ctx.fillStyle = side < 0 ? "rgba(255,45,149,0.28)" : "rgba(45,226,230,0.22)";
-      ctx.fillRect(p.x - bw / 2, p.y - bh, bw, bh);
-      ctx.fillStyle = "rgba(255,255,255,0.15)";
-      for (let wy = 0; wy < 5; wy++) {
-        ctx.fillRect(p.x - bw * 0.3, p.y - bh + 12 + wy * (bh / 6), bw * 0.15, bh * 0.06);
-      }
-    }
-
-    // palm silhouettes
-    for (let i = 0; i < 5; i++) {
-      const z = ((i * 260 + scroll * 0.55) % 1300);
-      const side = i % 2 ? 1 : -1;
-      const p = project(z, w / 2 + side * w * 0.38);
-      ctx.fillStyle = "rgba(8,2,16,0.7)";
-      ctx.fillRect(p.x - 2 * p.scale, p.y - 90 * p.scale, 4 * p.scale, 90 * p.scale);
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - 90 * p.scale, 22 * p.scale, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // road
-    const nearL = project(0, w / 2 - w * 0.42);
-    const nearR = project(0, w / 2 + w * 0.42);
-    const farL = project(1400, w / 2 - w * 0.08);
-    const farR = project(1400, w / 2 + w * 0.08);
-    ctx.beginPath();
-    ctx.moveTo(nearL.x, nearL.y);
-    ctx.lineTo(nearR.x, nearR.y);
-    ctx.lineTo(farR.x, farR.y);
-    ctx.lineTo(farL.x, farL.y);
-    ctx.closePath();
-    const road = ctx.createLinearGradient(0, farL.y, 0, nearL.y);
-    road.addColorStop(0, "#241433");
-    road.addColorStop(1, "#12081c");
-    ctx.fillStyle = road;
-    ctx.fill();
-
-    // lane lines
-    ctx.strokeStyle = "rgba(255,230,120,0.55)";
-    ctx.lineWidth = 3;
-    for (const lane of [-0.5, 0.5]) {
-      ctx.beginPath();
-      for (let z = (scroll % 80); z < 1400; z += 80) {
-        const a = project(z, w / 2 + lane * w * 0.22);
-        const b = project(z + 35, w / 2 + lane * w * 0.22);
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-      }
-      ctx.stroke();
-    }
-  }
-
-  function drawHuman(x, y, scale, opts) {
-    const s = scale;
-    const accent = opts.accent;
-    const torso = opts.torso;
-    const slide = opts.slide;
-    const rot = opts.rot || 0;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    if (slide) ctx.scale(1, 0.55);
-    // board
-    ctx.fillStyle = accent;
-    ctx.shadowColor = accent;
-    ctx.shadowBlur = 12 * s;
-    ctx.beginPath();
-    ctx.ellipse(0, 10 * s, 28 * s, 8 * s, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    // legs
-    ctx.strokeStyle = torso;
-    ctx.lineWidth = 5 * s;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-6 * s, 4 * s);
-    ctx.lineTo(-10 * s, 18 * s);
-    ctx.moveTo(6 * s, 4 * s);
-    ctx.lineTo(10 * s, 18 * s);
-    ctx.stroke();
-    // torso
-    ctx.fillStyle = torso;
-    ctx.fillRect(-9 * s, -18 * s, 18 * s, 22 * s);
-    // arms
-    ctx.beginPath();
-    ctx.moveTo(-9 * s, -12 * s);
-    ctx.lineTo(-18 * s, 2 * s);
-    ctx.moveTo(9 * s, -12 * s);
-    ctx.lineTo(18 * s, 2 * s);
-    ctx.stroke();
-    // head
-    ctx.fillStyle = "#f0c2a0";
-    ctx.beginPath();
-    ctx.arc(0, -26 * s, 9 * s, 0, Math.PI * 2);
-    ctx.fill();
-    // hair / accent
-    ctx.fillStyle = accent;
-    ctx.fillRect(-8 * s, -34 * s, 16 * s, 5 * s);
-    ctx.restore();
-  }
-
-  function drawEntity(ent) {
-    const x = laneToX(ent.lane);
-    const p = project(ent.z, x);
-    if (p.scale < 0.05) return;
-    if (ent.type === "coin" && !ent.taken) {
-      ctx.save();
-      ctx.translate(p.x, p.y - 30 * p.scale);
-      ctx.fillStyle = "#ffd36a";
-      ctx.shadowColor = "#ffd36a";
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(0, 0, 12 * p.scale, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      return;
-    }
-    if (ent.type === "barrier") {
-      ctx.fillStyle = "#ff7a45";
-      ctx.fillRect(p.x - 28 * p.scale, p.y - 22 * p.scale, 56 * p.scale, 22 * p.scale);
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(p.x - 20 * p.scale, p.y - 16 * p.scale, 12 * p.scale, 10 * p.scale);
-      return;
-    }
-    if (ent.type === "sign") {
-      ctx.fillStyle = "rgba(45,226,230,0.85)";
-      ctx.fillRect(p.x - 36 * p.scale, p.y - 70 * p.scale, 72 * p.scale, 18 * p.scale);
-      ctx.fillStyle = "#1a1224";
-      ctx.fillRect(p.x - 3 * p.scale, p.y - 55 * p.scale, 6 * p.scale, 55 * p.scale);
-      return;
-    }
-    if (ent.type === "cop") {
-      drawHuman(p.x, p.y, p.scale * 0.9, {
-        accent: "#ff3b6b",
-        torso: "#8a1f38",
-        slide: false,
-        rot: 0,
-      });
-    }
-  }
-
-  function drawPlayer() {
-    const targetX = laneToX(state.lane);
-    state.laneX += (targetX - state.laneX) * 0.22;
-    const base = project(40, state.laneX);
-    const y = base.y + state.y;
-    const s = skin();
-    drawHuman(state.laneX, y, base.scale * 1.15, {
-      accent: s.accent,
-      torso: s.torso,
-      slide: state.sliding,
-      rot: state.flipping ? state.flipRot : 0,
-    });
-  }
-
   function update(dt, now) {
-    const boostMul = 1 + state.boost * 0.9;
-    state.speed = 260 + Math.min(220, state.distance * 0.12);
+    const boostMul = 1 + state.boost * 0.85;
+    state.speed = 16 + Math.min(18, state.distance * 0.01);
     const vel = state.speed * boostMul;
-    state.distance += (vel * dt) / 8;
-    state.scroll += vel * dt;
-    state.boost = Math.max(0, state.boost - dt * 0.22);
+    state.distance += vel * dt * 2.2;
+    state.boost = Math.max(0, state.boost - dt * 0.2);
+
+    // scroll world toward camera by moving entities & lane marks
+    world.laneGroup.children.forEach((m) => {
+      m.position.z += vel * dt;
+      if (m.position.z > 8) m.position.z -= 160;
+    });
+    world.props.children.forEach((m) => {
+      m.position.z += vel * dt * 0.95;
+      if (m.position.z > 12) m.position.z -= 200;
+    });
+
+    const targetX = state.lane * LANE_X;
+    state.x += (targetX - state.x) * Math.min(1, dt * 12);
+    world.player.position.x = state.x;
 
     if (!state.grounded) {
-      state.vy += 1400 * dt;
+      state.vy -= 22 * dt;
       state.y += state.vy * dt;
-      if (state.flipping) state.flipRot += 10 * dt;
-      if (state.y >= 0) {
+      if (state.flipping) {
+        state.flipRot += 10 * dt;
+        world.player.rotation.x = -state.flipRot;
+      }
+      if (state.y <= 0) {
         state.y = 0;
         state.vy = 0;
         state.grounded = true;
-        if (state.flipping && Math.abs(state.flipRot) > 4.5) {
+        world.player.rotation.x = 0;
+        if (state.flipping && Math.abs(state.flipRot) > 4.2) {
           state.flips += 1;
           state.boost = clamp(state.boost + 0.45, 0, 1);
           state.coinsRun += 6;
@@ -565,46 +738,80 @@
         state.flipRot = 0;
       }
     }
+    world.player.position.y = state.y;
 
-    if (state.sliding && now > state.slideUntil) state.sliding = false;
-
-    // move entities toward camera
-    for (const ent of state.entities) {
-      ent.z -= vel * dt;
+    if (state.sliding) {
+      world.player.scale.y = 0.55;
+      world.player.position.y = state.y - 0.15;
+      if (now > state.slideUntil) {
+        state.sliding = false;
+        world.player.scale.y = 1;
+      }
+    } else if (state.grounded) {
+      world.player.scale.y = 1;
     }
-    state.entities = state.entities.filter((e) => e.z > -40 && !e.taken);
+
+    // animate limbs lightly
+    const swing = Math.sin(now / 90) * 0.35;
+    const legL = world.player.getObjectByName("legL");
+    const legR = world.player.getObjectByName("legR");
+    if (legL && legR && state.grounded && !state.sliding) {
+      legL.rotation.x = swing;
+      legR.rotation.x = -swing;
+    }
+
+    state.entities.forEach((e) => {
+      e.mesh.position.z += vel * dt;
+      if (e.type === "coin") e.mesh.rotation.z += dt * 4;
+    });
+    state.entities = state.entities.filter((e) => {
+      if (e.mesh.position.z > 6) {
+        world.entityRoot.remove(e.mesh);
+        return false;
+      }
+      return true;
+    });
 
     if (now > state.spawnAt) {
       spawnEntity();
-      // sometimes a second coin lane
-      if (Math.random() < 0.35) spawnEntity();
-      state.spawnAt = now + Math.max(280, 700 - state.distance * 0.15);
+      if (Math.random() < 0.4) spawnEntity();
+      state.spawnAt = now + Math.max(320, 820 - state.distance * 0.4);
     }
 
-    // collisions near player depth
-    for (const ent of state.entities) {
-      if (ent.z < 20 || ent.z > 95) continue;
-      if (ent.lane !== state.lane) continue;
-      if (ent.type === "coin" && !ent.taken) {
-        ent.taken = true;
+    // collisions
+    for (const e of state.entities) {
+      const z = e.mesh.position.z;
+      if (z < -1.2 || z > 1.6) continue;
+      if (e.lane !== state.lane) continue;
+      if (e.type === "coin") {
         state.coinsRun += 1;
+        world.entityRoot.remove(e.mesh);
+        e.mesh.position.z = 99;
         beep(880, 0.04, "sine", 0.03);
         continue;
       }
       if (now < state.invulnUntil) continue;
-      const hitLow = ent.type === "barrier" && !state.grounded;
-      const hitHigh = ent.type === "sign" && state.sliding;
-      if (hitLow || hitHigh) continue;
-      if (ent.type === "barrier" || ent.type === "sign" || ent.type === "cop") {
-        state.hits += 1;
-        state.boost = 0;
-        state.invulnUntil = now + 900;
-        state.speed *= 0.85;
-        toast(ent.type === "cop" ? "Heat hit" : "Crash", "bad");
-        beep(140, 0.12, "sawtooth");
-        if (state.hits >= 3) endRun();
+      if (e.type === "barrier" && !state.grounded) continue;
+      if (e.type === "sign" && state.sliding) continue;
+      state.hits += 1;
+      state.boost = 0;
+      state.invulnUntil = now + 900;
+      toast(e.type === "cop" ? "Heat hit" : "Crash", "bad");
+      beep(140, 0.12, "sawtooth");
+      world.entityRoot.remove(e.mesh);
+      e.mesh.position.z = 99;
+      if (state.hits >= 3) {
+        endRun();
+        return;
       }
     }
+
+    // camera follow
+    world.camera.position.x += (state.x * 0.35 - world.camera.position.x) * 0.08;
+    world.camera.lookAt(state.x * 0.4, 1.3 + state.y * 0.3, -6);
+
+    world.neonA.intensity = 2 + Math.sin(now / 200) * 0.35;
+    world.neonB.intensity = 1.8 + Math.cos(now / 180) * 0.35;
 
     els.hudScore.textContent = String(Math.floor(state.distance));
     els.hudBoost.style.width = `${Math.floor(state.boost * 100)}%`;
@@ -618,27 +825,29 @@
     state.lastTs = ts;
     update(dt, ts);
     if (!state.running) return;
-    const w = state.viewW;
-    const h = state.viewH;
-    drawBackground(w, h, state.scroll);
-    const sorted = [...state.entities].sort((a, b) => b.z - a.z);
-    for (const ent of sorted) drawEntity(ent);
-    drawPlayer();
+    world.render();
     state.raf = requestAnimationFrame(frame);
   }
 
   function startRun() {
     ensureAudio();
-    resizeCanvas();
+    cancelAnimationFrame(titleRaf);
+    if (world) {
+      clearEntities();
+      world.dispose();
+    }
+    world = createWorld(els.gameStage, false);
+    applyPlayerSkin(world.player);
+
     state.running = true;
     state.distance = 0;
     state.coinsRun = 0;
     state.flips = 0;
     state.hits = 0;
-    state.speed = 280;
+    state.speed = 16;
     state.boost = 0;
     state.lane = 0;
-    state.laneX = laneToX(0);
+    state.x = 0;
     state.y = 0;
     state.vy = 0;
     state.grounded = true;
@@ -647,13 +856,16 @@
     state.flipRot = 0;
     state.invulnUntil = 0;
     state.entities = [];
-    state.spawnAt = performance.now() + 500;
-    state.scroll = 0;
+    state.spawnAt = performance.now() + 600;
     state.lastTs = 0;
     els.touchHint.classList.remove("is-gone");
     showScreen("game");
-    cancelAnimationFrame(state.raf);
-    state.raf = requestAnimationFrame(frame);
+    // layout after visible
+    requestAnimationFrame(() => {
+      world.resize();
+      cancelAnimationFrame(state.raf);
+      state.raf = requestAnimationFrame(frame);
+    });
     beep(440, 0.08);
   }
 
@@ -677,80 +889,19 @@
     beep(record ? 720 : 180, 0.18, "triangle");
   }
 
-  // Title preview loop
-  let titleScroll = 0;
-  function drawTitlePreview() {
-    const w = els.titleCanvas.width;
-    const h = els.titleCanvas.height;
-    tctx.clearRect(0, 0, w, h);
-    const g = tctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#3b1250");
-    g.addColorStop(0.5, "#ff7a45");
-    g.addColorStop(0.51, "#1a1224");
-    g.addColorStop(1, "#0a0412");
-    tctx.fillStyle = g;
-    tctx.fillRect(0, 0, w, h);
-    titleScroll += 2;
-    tctx.fillStyle = "#1a1224";
-    tctx.beginPath();
-    tctx.moveTo(40, h);
-    tctx.lineTo(w - 40, h);
-    tctx.lineTo(w * 0.62, h * 0.48);
-    tctx.lineTo(w * 0.38, h * 0.48);
-    tctx.fill();
-    const s = skin();
-    // fake draw on title using same proportions
-    const x = w * 0.5 + Math.sin(titleScroll / 20) * 18;
-    const y = h * 0.72;
-    tctx.save();
-    tctx.translate(x, y);
-    tctx.fillStyle = s.accent;
-    tctx.beginPath();
-    tctx.ellipse(0, 8, 34, 10, 0, 0, Math.PI * 2);
-    tctx.fill();
-    tctx.fillStyle = s.torso;
-    tctx.fillRect(-10, -22, 20, 26);
-    tctx.fillStyle = "#f0c2a0";
-    tctx.beginPath();
-    tctx.arc(0, -30, 10, 0, Math.PI * 2);
-    tctx.fill();
-    tctx.restore();
-    // heat behind
-    tctx.globalAlpha = 0.7;
-    tctx.fillStyle = "#ff3b6b";
-    tctx.fillRect(w * 0.28, h * 0.62, 14, 28);
-    tctx.fillRect(w * 0.22, h * 0.64, 12, 24);
-    tctx.globalAlpha = 1;
-  }
-
-  function titleLoop() {
-    drawTitlePreview();
-    state.titleRaf = requestAnimationFrame(titleLoop);
-  }
-  function startTitleLoop() {
-    cancelAnimationFrame(state.titleRaf);
-    state.titleRaf = requestAnimationFrame(titleLoop);
-  }
-  function stopTitleLoop() {
-    cancelAnimationFrame(state.titleRaf);
-  }
-
   // Input
   let touchStart = null;
-  els.canvas.addEventListener("pointerdown", (e) => {
-    touchStart = { x: e.clientX, y: e.clientY, t: performance.now() };
-    els.canvas.setPointerCapture(e.pointerId);
+  els.gameStage.addEventListener("pointerdown", (e) => {
+    touchStart = { x: e.clientX, y: e.clientY };
   });
-  els.canvas.addEventListener("pointerup", (e) => {
+  els.gameStage.addEventListener("pointerup", (e) => {
     if (!touchStart || !state.running) return;
     const dx = e.clientX - touchStart.x;
     const dy = e.clientY - touchStart.y;
     const adx = Math.abs(dx);
     const ady = Math.abs(dy);
-    if (Math.max(adx, ady) < 24) {
-      // tap = jump
-      doJump();
-    } else if (adx > ady) moveLane(dx > 0 ? 1 : -1);
+    if (Math.max(adx, ady) < 24) doJump();
+    else if (adx > ady) moveLane(dx > 0 ? 1 : -1);
     else if (dy < 0) doJump();
     else doSlide();
     touchStart = null;
@@ -769,23 +920,32 @@
   });
 
   window.addEventListener("resize", () => {
-    if (state.running) resizeCanvas();
+    if (world && state.running) world.resize();
+    if (titleWorld) titleWorld.resize();
   });
 
   els.start.onclick = startRun;
   els.again.onclick = startRun;
   els.how.onclick = () => showScreen("how");
   els.howBack.onclick = () => showScreen("title");
-  els.shop.onclick = () => { renderShop(); showScreen("shop"); };
-  els.wallet.onclick = () => { renderShop(); showScreen("shop"); };
+  els.shop.onclick = () => {
+    renderShop();
+    showScreen("shop");
+  };
+  els.wallet.onclick = () => {
+    renderShop();
+    showScreen("shop");
+  };
   els.shopBack.onclick = () => showScreen("title");
-  els.overShop.onclick = () => { renderShop(); showScreen("shop"); };
+  els.overShop.onclick = () => {
+    renderShop();
+    showScreen("shop");
+  };
   els.home.onclick = () => showScreen("title");
   els.btnRemoveAds.onclick = () => openIap(REMOVE_ADS);
   els.iapConfirm.onclick = confirmIap;
   els.iapCancel.onclick = closeIap;
 
-  applySkinVars();
   refreshCoins();
   refreshBest();
   showScreen("title");

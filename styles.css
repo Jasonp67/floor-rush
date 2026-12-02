@@ -211,11 +211,28 @@ button {
   box-shadow: var(--shadow), inset 0 0 0 1px rgba(45, 226, 230, 0.2);
 }
 
-.hero-preview canvas {
+.title-stage,
+.game-stage {
   display: block;
   width: 100%;
-  height: auto;
   background: #1a0a28;
+}
+
+.title-stage {
+  height: 220px;
+}
+
+.title-stage canvas,
+.game-stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.game-stage {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 
 .panel {

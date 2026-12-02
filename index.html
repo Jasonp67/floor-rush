@@ -8,7 +8,7 @@
     />
     <meta
       name="description"
-      content="Floor Rush — staff the glass atrium, match guests to the right device, ride the combo."
+      content="Floor Rush — sprint the atrium, nail QTEs, stay ahead of the chase."
     />
     <meta name="theme-color" content="#0b1220" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
@@ -32,13 +32,14 @@
       <section id="screen-title" class="screen screen-title is-active" aria-label="Title">
         <div class="hero">
           <p class="brand">Floor Rush</p>
-          <h1 class="headline">Open the doors.</h1>
+          <h1 class="headline">Outrun the rush.</h1>
           <p class="sub">
-            Match every guest to the right device before patience runs out.
+            Sprint the glass atrium. Hit every quick-time cue to pull ahead —
+            miss, and the chase closes in.
           </p>
           <div class="cta-row">
             <button type="button" class="btn btn-primary" id="btn-start">
-              Start shift
+              Start run
             </button>
             <button type="button" class="btn btn-ghost" id="btn-how">
               How to play
@@ -47,15 +48,15 @@
           <p class="best-line" id="title-best" hidden></p>
         </div>
         <div class="hero-visual" aria-hidden="true">
-          <div class="storefront">
-            <div class="table-plane">
-              <span class="device d-phone"></span>
-              <span class="device d-tablet"></span>
-              <span class="device d-laptop"></span>
-              <span class="device d-watch"></span>
-              <span class="device d-buds"></span>
+          <div class="title-chase">
+            <div class="title-track">
+              <span class="sil chase-sil"></span>
+              <span class="sil runner-sil is-boost"></span>
             </div>
-            <div class="footfall"></div>
+            <div class="title-qte">
+              <span class="pulse-ring"></span>
+              TAP
+            </div>
           </div>
         </div>
       </section>
@@ -65,10 +66,10 @@
           <p class="brand brand-sm">Floor Rush</p>
           <h2>How to play</h2>
           <ol class="howto">
-            <li>Guests arrive wanting a specific device.</li>
-            <li>Tap the matching product on the wall.</li>
-            <li>Streaks multiply your score. Misses cost hearts.</li>
-            <li>Survive the lunch rush — speed climbs every wave.</li>
+            <li>You sprint through the store. A chase packs in behind you.</li>
+            <li>Quick-time prompts flash — tap the matching device fast.</li>
+            <li>Nailing a QTE boosts your speed and opens the gap.</li>
+            <li>Missing or timing out slows you. If they catch you, the run ends.</li>
           </ol>
           <button type="button" class="btn btn-primary" id="btn-how-back">
             Got it
@@ -81,30 +82,67 @@
           <div class="hud-brand">Floor Rush</div>
           <div class="hud-stats">
             <div class="stat">
-              <span class="stat-label">Score</span>
+              <span class="stat-label">Distance</span>
               <span class="stat-value" id="hud-score">0</span>
             </div>
             <div class="stat">
-              <span class="stat-label">Combo</span>
-              <span class="stat-value" id="hud-combo">×1</span>
+              <span class="stat-label">Streak</span>
+              <span class="stat-value" id="hud-combo">×0</span>
             </div>
             <div class="stat">
-              <span class="stat-label">Wave</span>
-              <span class="stat-value" id="hud-wave">1</span>
+              <span class="stat-label">Speed</span>
+              <span class="stat-value" id="hud-speed">1.0×</span>
             </div>
-          </div>
-          <div class="hearts" id="hud-hearts" aria-label="Lives">
-            <span class="heart is-full"></span>
-            <span class="heart is-full"></span>
-            <span class="heart is-full"></span>
           </div>
         </header>
 
-        <div class="floor" id="floor" aria-live="polite">
-          <div class="floor-hint" id="floor-hint">Doors open…</div>
+        <div class="gap-meter" aria-label="Chase gap">
+          <span class="gap-label">Chase</span>
+          <div class="gap-track">
+            <div class="gap-fill" id="gap-fill"></div>
+            <span class="gap-you" id="gap-you"></span>
+            <span class="gap-them" id="gap-them"></span>
+          </div>
+          <span class="gap-label">You</span>
         </div>
 
-        <div class="wall" role="group" aria-label="Product wall">
+        <div class="runway" id="runway" aria-live="polite">
+          <div class="parallax skyline" id="skyline"></div>
+          <div class="parallax pillars" id="pillars"></div>
+          <div class="parallax tables" id="tables"></div>
+          <div class="floor-scroll" id="floor-scroll"></div>
+
+          <div class="actor chase" id="chase" aria-hidden="true">
+            <div class="crowd">
+              <span class="body"></span>
+              <span class="body"></span>
+              <span class="body"></span>
+            </div>
+          </div>
+
+          <div class="actor runner" id="runner" aria-hidden="true">
+            <div class="person">
+              <span class="head"></span>
+              <span class="torso"></span>
+              <span class="leg leg-a"></span>
+              <span class="leg leg-b"></span>
+              <span class="arm arm-a"></span>
+              <span class="arm arm-b"></span>
+            </div>
+            <div class="boost-trail" id="boost-trail"></div>
+          </div>
+
+          <div class="qte" id="qte" hidden>
+            <div class="qte-timer"><span id="qte-timer-fill"></span></div>
+            <p class="qte-prompt" id="qte-prompt">Guest needs</p>
+            <p class="qte-target" id="qte-target">Phone</p>
+            <div class="qte-ring" id="qte-ring"></div>
+          </div>
+
+          <div class="flash" id="flash" aria-hidden="true"></div>
+        </div>
+
+        <div class="wall" role="group" aria-label="Quick-time answers">
           <button type="button" class="product" data-id="phone" aria-label="Phone">
             <span class="product-glyph-wrap"><span class="product-glyph phone"></span></span>
             <span class="product-name">Phone</span>
@@ -132,18 +170,18 @@
         </div>
       </section>
 
-      <section id="screen-over" class="screen screen-over" aria-label="Shift over" hidden>
+      <section id="screen-over" class="screen screen-over" aria-label="Run over" hidden>
         <div class="panel over-panel">
           <p class="brand brand-sm">Floor Rush</p>
-          <h2 id="over-title">Doors closed.</h2>
+          <h2 id="over-title">Caught.</h2>
           <p class="over-score">
-            <span class="over-score-label">Shift total</span>
+            <span class="over-score-label">Distance</span>
             <span class="over-score-value" id="over-score">0</span>
           </p>
           <p class="over-meta" id="over-meta"></p>
           <div class="cta-row">
             <button type="button" class="btn btn-primary" id="btn-again">
-              Another shift
+              Run again
             </button>
             <button type="button" class="btn btn-ghost" id="btn-home">
               Front doors

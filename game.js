@@ -10,9 +10,9 @@
     { id: "display", label: "Display" },
   ];
 
-  const STORAGE_KEY = "floor-rush-best";
-  const MAX_LIVES = 3;
-  const MAX_GUESTS = 3;
+  const STORAGE_KEY = "floor-rush-best-v2";
+  const GAP_CATCH = 0.08;
+  const GAP_SAFE = 0.92;
 
   const screens = {
     title: document.getElementById("screen-title"),
@@ -27,12 +27,21 @@
     howBack: document.getElementById("btn-how-back"),
     again: document.getElementById("btn-again"),
     home: document.getElementById("btn-home"),
-    floor: document.getElementById("floor"),
-    hint: document.getElementById("floor-hint"),
     score: document.getElementById("hud-score"),
     combo: document.getElementById("hud-combo"),
-    wave: document.getElementById("hud-wave"),
-    hearts: document.getElementById("hud-hearts"),
+    speed: document.getElementById("hud-speed"),
+    gapFill: document.getElementById("gap-fill"),
+    gapYou: document.getElementById("gap-you"),
+    gapThem: document.getElementById("gap-them"),
+    runway: document.getElementById("runway"),
+    runner: document.getElementById("runner"),
+    chase: document.getElementById("chase"),
+    qte: document.getElementById("qte"),
+    qtePrompt: document.getElementById("qte-prompt"),
+    qteTarget: document.getElementById("qte-target"),
+    qteTimer: document.getElementById("qte-timer-fill"),
+    flash: document.getElementById("flash"),
+    wall: document.querySelector(".wall"),
     overTitle: document.getElementById("over-title"),
     overScore: document.getElementById("over-score"),
     overMeta: document.getElementById("over-meta"),
@@ -43,17 +52,20 @@
 
   const state = {
     running: false,
-    score: 0,
-    combo: 0,
-    bestCombo: 0,
-    wave: 1,
-    lives: MAX_LIVES,
-    guests: [],
-    nextGuestAt: 0,
-    served: 0,
+    distance: 0,
+    streak: 0,
+    bestStreak: 0,
+    solved: 0,
+    gap: 0.62,
+    playerSpeed: 1,
+    chaseSpeed: 0.92,
+    scroll: 0,
+    nextQteAt: 0,
+    qte: null,
     raf: 0,
     lastTs: 0,
     toastTimer: 0,
+    boostUntil: 0,
   };
 
   let audioCtx = null;
@@ -84,7 +96,7 @@
     const best = loadBest();
     if (best > 0) {
       els.titleBest.hidden = false;
-      els.titleBest.textContent = `Best shift · ${best.toLocaleString()}`;
+      els.titleBest.textContent = `Best distance · ${best}`;
     } else {
       els.titleBest.hidden = true;
     }
@@ -95,9 +107,7 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx) audioCtx = new Ctx();
     }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   }
 
   function beep(freq, dur = 0.08, type = "sine", gain = 0.04) {
@@ -125,226 +135,256 @@
     els.toast.textContent = message;
     els.toast.className = `toast is-on${kind ? ` is-${kind}` : ""}`;
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => {
-      els.toast.classList.remove("is-on");
-    }, 900);
+    state.toastTimer = setTimeout(() => els.toast.classList.remove("is-on"), 850);
   }
 
-  function waveSettings(wave) {
-    const patience = Math.max(2800, 6200 - wave * 280);
-    const spawnGap = Math.max(700, 2100 - wave * 120);
-    const unlock = Math.min(PRODUCTS.length, 3 + Math.floor((wave - 1) / 2));
-    return { patience, spawnGap, unlock };
+  function clamp(n, a, b) {
+    return Math.max(a, Math.min(b, n));
   }
 
-  function pickProduct(unlock) {
-    const pool = PRODUCTS.slice(0, unlock);
-    return pool[Math.floor(Math.random() * pool.length)];
+  function difficulty() {
+    const t = state.distance / 100;
+    return {
+      unlock: Math.min(PRODUCTS.length, 3 + Math.floor(t / 4)),
+      qteWindow: Math.max(900, 2100 - t * 55),
+      qteGap: Math.max(1100, 2600 - t * 70),
+      chaseCreep: 0.085 + Math.min(0.12, t * 0.004),
+    };
   }
 
   function updateHud() {
-    els.score.textContent = state.score.toLocaleString();
-    els.combo.textContent = `×${Math.max(1, state.combo)}`;
-    els.wave.textContent = String(state.wave);
-    const hearts = els.hearts.querySelectorAll(".heart");
-    hearts.forEach((h, i) => {
-      h.classList.toggle("is-full", i < state.lives);
-      h.classList.toggle("is-lost", i >= state.lives);
-    });
+    els.score.textContent = String(Math.floor(state.distance));
+    els.combo.textContent = `×${state.streak}`;
+    els.speed.textContent = `${state.playerSpeed.toFixed(1)}×`;
+    const gapPct = clamp(state.gap, 0, 1) * 100;
+    els.gapFill.style.width = `${gapPct}%`;
+    els.gapThem.style.left = "8%";
+    els.gapYou.style.left = `${8 + gapPct * 0.84}%`;
   }
 
-  function clearGuests() {
-    state.guests.forEach((g) => g.el.remove());
-    state.guests = [];
+  function layoutActors() {
+    const gap = clamp(state.gap, 0, 1);
+    const chaseLeft = 8 + (1 - gap) * 18;
+    const runnerLeft = 42 + gap * 28;
+    els.chase.style.left = `${chaseLeft}%`;
+    els.runner.style.left = `${runnerLeft}%`;
   }
 
-  function layoutGuests() {
-    const count = state.guests.length;
-    state.guests.forEach((g, i) => {
-      const left = count === 1 ? 29 : count === 2 ? 12 + i * 44 : 4 + i * 32;
-      g.el.style.left = `${left}%`;
-      g.el.style.top = `${18 + (i % 2) * 8}%`;
-      g.el.style.zIndex = String(10 + i);
-    });
+  function setBoost(on) {
+    els.runner.classList.toggle("is-boosting", on);
+    els.runner.classList.toggle("is-sprinting", true);
+    els.runway.classList.toggle("is-boost", on);
+    document.documentElement.style.setProperty("--run-speed", String(state.playerSpeed));
   }
 
-  function spawnGuest(now) {
-    if (state.guests.length >= MAX_GUESTS) return;
-    const { patience, unlock } = waveSettings(state.wave);
-    const want = pickProduct(unlock);
-    const el = document.createElement("article");
-    el.className = "guest";
-    el.innerHTML = `
-      <div class="guest-top">
-        <span class="guest-face" aria-hidden="true"></span>
-        <span class="guest-want">
-          <span class="mini-glyph ${want.id}" aria-hidden="true"></span>
-          ${want.label}
-        </span>
-      </div>
-      <div class="patience"><span></span></div>
-    `;
-    els.floor.appendChild(el);
-    const guest = {
-      id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
-      want: want.id,
+  function flash(kind = "good") {
+    els.flash.className = `flash is-on${kind === "bad" ? " is-bad" : ""}`;
+    setTimeout(() => {
+      els.flash.className = "flash";
+    }, 340);
+  }
+
+  function hideQte() {
+    state.qte = null;
+    els.qte.classList.remove("is-on", "is-success", "is-fail");
+    els.qte.hidden = true;
+    els.wall.classList.remove("is-armed");
+  }
+
+  function spawnQte(now) {
+    if (state.qte) return;
+    const { unlock, qteWindow } = difficulty();
+    const want = PRODUCTS[Math.floor(Math.random() * unlock)];
+    state.qte = {
+      id: want.id,
       label: want.label,
       born: now,
-      patience,
-      el,
-      bar: el.querySelector(".patience"),
-      fill: el.querySelector(".patience > span"),
-      resolved: false,
+      window: qteWindow,
     };
-    state.guests.push(guest);
-    layoutGuests();
-    els.hint.classList.add("is-gone");
-    beep(420, 0.05, "triangle", 0.03);
+    els.qtePrompt.textContent = "Guest shouts";
+    els.qteTarget.textContent = want.label;
+    els.qteTimer.style.transform = "scaleX(1)";
+    els.qte.hidden = false;
+    requestAnimationFrame(() => els.qte.classList.add("is-on"));
+    els.wall.classList.add("is-armed");
+    beep(540, 0.06, "triangle", 0.035);
   }
 
-  function loseLife(reason) {
-    state.lives -= 1;
-    state.combo = 0;
+  function resolveQte(ok, reason) {
+    if (!state.qte) return;
+    const q = state.qte;
+    els.qte.classList.add(ok ? "is-success" : "is-fail");
+
+    if (ok) {
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      state.solved += 1;
+      const boost = 0.22 + Math.min(0.35, state.streak * 0.04);
+      state.playerSpeed = clamp(state.playerSpeed + boost, 1, 3.2);
+      state.gap = clamp(state.gap + 0.14 + state.streak * 0.01, 0.12, GAP_SAFE);
+      state.boostUntil = performance.now() + 700;
+      state.distance += 18 + state.streak * 4;
+      setBoost(true);
+      flash("good");
+      toast(state.streak > 2 ? `Surge ×${state.streak}` : "Speed burst", "good");
+      beep(620 + Math.min(state.streak, 8) * 35, 0.09, "sine", 0.05);
+    } else {
+      state.streak = 0;
+      state.playerSpeed = clamp(state.playerSpeed - 0.28, 0.75, 3.2);
+      state.gap = clamp(state.gap - 0.18, GAP_CATCH, GAP_SAFE);
+      els.runway.classList.add("is-shake");
+      setTimeout(() => els.runway.classList.remove("is-shake"), 280);
+      flash("bad");
+      toast(reason || "Missed cue", "bad");
+      beep(170, 0.14, "sawtooth", 0.035);
+      setBoost(false);
+    }
+
     updateHud();
-    toast(reason, "bad");
-    beep(160, 0.16, "sawtooth", 0.035);
-    if (state.lives <= 0) endShift();
-  }
+    layoutActors();
 
-  function resolveGuest(guest, ok) {
-    if (guest.resolved) return;
-    guest.resolved = true;
-    guest.el.classList.add(ok ? "is-served" : "is-left");
-    setTimeout(() => guest.el.remove(), 240);
-    state.guests = state.guests.filter((g) => g !== guest);
-    layoutGuests();
-  }
-
-  function serve(productId) {
-    if (!state.running) return;
-    const match = state.guests.find((g) => !g.resolved && g.want === productId);
-    const btn = els.products.find((b) => b.dataset.id === productId);
-
-    if (match) {
-      state.combo += 1;
-      state.bestCombo = Math.max(state.bestCombo, state.combo);
-      const mult = Math.min(8, state.combo);
-      const gained = 100 * mult + state.wave * 10;
-      state.score += gained;
-      state.served += 1;
-      if (state.served > 0 && state.served % 8 === 0) {
-        state.wave += 1;
-        toast(`Wave ${state.wave}`, "good");
-        beep(660, 0.1, "square", 0.03);
-      } else {
-        toast(`+${gained}`, "good");
-        beep(520 + Math.min(state.combo, 8) * 40, 0.07, "sine", 0.045);
+    setTimeout(() => {
+      hideQte();
+      if (state.running) {
+        const { qteGap } = difficulty();
+        state.nextQteAt = performance.now() + qteGap * (0.75 + Math.random() * 0.4);
       }
+    }, 220);
+  }
+
+  function answer(productId) {
+    if (!state.running || !state.qte) return;
+    const btn = els.products.find((b) => b.dataset.id === productId);
+    if (productId === state.qte.id) {
       if (btn) {
         btn.classList.add("is-correct", "is-pressed");
         setTimeout(() => btn.classList.remove("is-correct", "is-pressed"), 180);
       }
-      resolveGuest(match, true);
-      updateHud();
+      resolveQte(true);
       return;
     }
-
     if (btn) {
       btn.classList.add("is-wrong", "is-pressed");
       setTimeout(() => btn.classList.remove("is-wrong", "is-pressed"), 220);
     }
-    state.combo = 0;
-    updateHud();
-    beep(200, 0.1, "triangle", 0.04);
-    const oldest = state.guests.find((g) => !g.resolved);
-    if (oldest) {
-      oldest.patience *= 0.7;
-      toast("Wrong device", "bad");
-    }
+    resolveQte(false, "Wrong device");
   }
 
   function tick(ts) {
     if (!state.running) return;
     if (!state.lastTs) state.lastTs = ts;
-    const now = ts;
+    const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+    state.lastTs = ts;
 
-    const { spawnGap } = waveSettings(state.wave);
-    if (now >= state.nextGuestAt) {
-      spawnGuest(now);
-      state.nextGuestAt = now + spawnGap * (0.75 + Math.random() * 0.5);
+    const { chaseCreep, qteGap } = difficulty();
+
+    // Passive drift: chase constantly pressures the gap
+    const net = state.playerSpeed - (state.chaseSpeed + chaseCreep * (1.15 - state.gap));
+    state.gap = clamp(state.gap + net * dt * 0.22, 0, 1);
+    state.distance += state.playerSpeed * dt * 28;
+    state.scroll -= 120 * state.playerSpeed * dt;
+    document.documentElement.style.setProperty("--scroll-x", `${state.scroll}px`);
+    document.documentElement.style.setProperty("--run-speed", String(state.playerSpeed));
+
+    if (ts > state.boostUntil) {
+      state.playerSpeed = clamp(state.playerSpeed - dt * 0.35, 1, 3.2);
+      setBoost(false);
+    } else {
+      setBoost(true);
     }
 
-    for (const guest of [...state.guests]) {
-      if (guest.resolved) continue;
-      const age = now - guest.born;
-      const left = Math.max(0, 1 - age / guest.patience);
-      guest.fill.style.transform = `scaleX(${left})`;
-      guest.bar.classList.toggle("is-low", left < 0.35);
-      if (left <= 0) {
-        resolveGuest(guest, false);
-        loseLife(`${guest.label} walkout`);
-        if (!state.running) return;
-      }
+    // Mild chase acceleration over distance
+    state.chaseSpeed = 0.9 + Math.min(0.55, state.distance / 900);
+
+    if (!state.qte && ts >= state.nextQteAt) {
+      spawnQte(ts);
+    }
+
+    if (state.qte) {
+      const age = ts - state.qte.born;
+      const left = clamp(1 - age / state.qte.window, 0, 1);
+      els.qteTimer.style.transform = `scaleX(${left})`;
+      if (left <= 0) resolveQte(false, "Too slow");
+    }
+
+    updateHud();
+    layoutActors();
+
+    if (state.gap <= GAP_CATCH) {
+      endRun(false);
+      return;
     }
 
     state.raf = requestAnimationFrame(tick);
   }
 
-  function startShift() {
+  function startRun() {
     ensureAudio();
-    clearGuests();
+    hideQte();
+    clearToast();
     state.running = true;
-    state.score = 0;
-    state.combo = 0;
-    state.bestCombo = 0;
-    state.wave = 1;
-    state.lives = MAX_LIVES;
-    state.served = 0;
+    state.distance = 0;
+    state.streak = 0;
+    state.bestStreak = 0;
+    state.solved = 0;
+    state.gap = 0.62;
+    state.playerSpeed = 1.05;
+    state.chaseSpeed = 0.92;
+    state.scroll = 0;
     state.lastTs = 0;
-    state.nextGuestAt = performance.now() + 650;
-    els.hint.textContent = "Doors open…";
-    els.hint.classList.remove("is-gone");
+    state.boostUntil = 0;
+    state.nextQteAt = performance.now() + 900;
+    els.runner.classList.add("is-sprinting");
+    setBoost(false);
     updateHud();
+    layoutActors();
     showScreen("game");
     cancelAnimationFrame(state.raf);
     state.raf = requestAnimationFrame(tick);
     beep(480, 0.08, "sine", 0.04);
   }
 
-  function endShift() {
+  function endRun(escaped) {
     state.running = false;
     cancelAnimationFrame(state.raf);
+    hideQte();
     clearToast();
-    const best = saveBest(state.score);
-    const isRecord = state.score > 0 && state.score >= best;
-    els.overTitle.textContent = isRecord ? "New floor record." : "Doors closed.";
-    els.overScore.textContent = String(state.score);
-    els.overMeta.textContent = `Wave ${state.wave} · best combo ×${Math.max(1, state.bestCombo)} · personal best ${best}`;
+    els.runner.classList.remove("is-sprinting", "is-boosting");
+    const dist = Math.floor(state.distance);
+    const best = saveBest(dist);
+    const record = dist > 0 && dist >= best;
+    els.overTitle.textContent = escaped
+      ? "Clear."
+      : record
+        ? "New distance record."
+        : "Caught.";
+    els.overScore.textContent = String(dist);
+    els.overMeta.textContent = `Streak ×${state.bestStreak} · ${state.solved} cues hit · best ${best}`;
     showScreen("over");
     refreshTitleBest();
-    beep(isRecord ? 740 : 280, 0.18, "triangle", 0.04);
+    beep(record ? 740 : 240, 0.18, "triangle", 0.04);
   }
 
-  els.start.addEventListener("click", startShift);
-  els.again.addEventListener("click", startShift);
+  els.start.addEventListener("click", startRun);
+  els.again.addEventListener("click", startRun);
   els.how.addEventListener("click", () => showScreen("how"));
   els.howBack.addEventListener("click", () => showScreen("title"));
   els.home.addEventListener("click", () => {
-    clearGuests();
+    hideQte();
     showScreen("title");
   });
 
   els.products.forEach((btn) => {
     btn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      serve(btn.dataset.id);
+      answer(btn.dataset.id);
     });
   });
 
   window.addEventListener("keydown", (e) => {
     if (!state.running) {
-      if (e.key === "Enter" || e.key === " ") {
-        if (!screens.game.classList.contains("is-active")) startShift();
+      if ((e.key === "Enter" || e.key === " ") && !screens.game.classList.contains("is-active")) {
+        startRun();
       }
       return;
     }
@@ -356,7 +396,7 @@
       "5": "buds",
       "6": "display",
     };
-    if (map[e.key]) serve(map[e.key]);
+    if (map[e.key]) answer(map[e.key]);
   });
 
   refreshTitleBest();

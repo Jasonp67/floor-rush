@@ -1,20 +1,36 @@
 (() => {
   "use strict";
 
-  const SAVE_KEY = "rising-boots-fm-v2";
+  const SAVE_KEY = "rising-boots-fm-v3";
 
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const MONTHS = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May"];
 
+  // Parody English pyramid names — readable nods, not real trademarks
   const CLUBS = [
-    { id: "rovers", name: "Riverside Rovers", short: "Rovers", tier: 1, wage: 45, rep: 18, color: "#1e6b4a" },
-    { id: "mill", name: "Millbridge FC", short: "Millbridge", tier: 1, wage: 55, rep: 22, color: "#1c3d7a" },
-    { id: "ash", name: "Ashford Town", short: "Ashford", tier: 1, wage: 40, rep: 16, color: "#7a4a1c" },
-    { id: "port", name: "Portside Athletic", short: "Portside", tier: 1, wage: 50, rep: 20, color: "#0f4f6b" },
-    { id: "vale", name: "Greenvale", short: "Greenvale", tier: 1, wage: 42, rep: 17, color: "#2f6b1e" },
-    { id: "crown", name: "Crown Rovers", short: "Crown", tier: 1, wage: 48, rep: 19, color: "#6b1e3a" },
-    { id: "harbor", name: "Harbor United", short: "Harbor", tier: 2, wage: 140, rep: 42, color: "#0f4f6b" },
-    { id: "county", name: "County Athletic", short: "County", tier: 2, wage: 120, rep: 38, color: "#7a1c2e" },
+    // League Two
+    { id: "stockport", name: "Stockport Hatters", short: "Hatters", tier: 1, wage: 45, rep: 18, color: "#1e4d8c", accent: "#ffffff" },
+    { id: "bradford", name: "Bradford Bantams", short: "Bantams", tier: 1, wage: 42, rep: 17, color: "#c4a000", accent: "#6b0000" },
+    { id: "wrexham", name: "Wrexham Dragons", short: "Dragons", tier: 1, wage: 50, rep: 20, color: "#c8102e", accent: "#ffffff" },
+    { id: "donny", name: "Donny Rovers", short: "Donny", tier: 1, wage: 40, rep: 16, color: "#c8102e", accent: "#ffffff" },
+    { id: "notts", name: "Notts Magpies", short: "Magpies", tier: 1, wage: 44, rep: 18, color: "#111111", accent: "#ffffff" },
+    { id: "gills", name: "Gills Priestfield", short: "Gills", tier: 1, wage: 38, rep: 15, color: "#0057b8", accent: "#ffffff" },
+    // Championship
+    { id: "leeds", name: "Leeds Whites", short: "Whites", tier: 2, wage: 130, rep: 40, color: "#ffffff", accent: "#0033a0" },
+    { id: "leicester", name: "Leicester Foxes", short: "Foxes", tier: 2, wage: 145, rep: 44, color: "#003090", accent: "#fdb913" },
+    { id: "saints", name: "South Coast Saints", short: "Saints", tier: 2, wage: 125, rep: 38, color: "#d71920", accent: "#ffffff" },
+    { id: "canaries", name: "Norwich Canaries", short: "Canaries", tier: 2, wage: 120, rep: 37, color: "#fff200", accent: "#00a650" },
+    { id: "boro", name: "Teesside Boro", short: "Boro", tier: 2, wage: 128, rep: 39, color: "#e11b22", accent: "#ffffff" },
+    { id: "blades", name: "Sheffield Blades", short: "Blades", tier: 2, wage: 135, rep: 41, color: "#ee2737", accent: "#000000" },
+    // Premier League
+    { id: "liverbird", name: "LiverBird FC", short: "LiverBird", tier: 3, wage: 320, rep: 85, color: "#c8102e", accent: "#ffffff" },
+    { id: "cityzens", name: "Manch Cityzens", short: "Cityzens", tier: 3, wage: 340, rep: 90, color: "#6cabdd", accent: "#ffffff" },
+    { id: "reddevils", name: "Manch Red Devils", short: "Red Devils", tier: 3, wage: 330, rep: 88, color: "#da291c", accent: "#ffffff" },
+    { id: "gunners", name: "North London Gunners", short: "Gunners", tier: 3, wage: 310, rep: 84, color: "#ef0107", accent: "#ffffff" },
+    { id: "blues", name: "West London Blues", short: "Blues", tier: 3, wage: 300, rep: 82, color: "#034694", accent: "#ffffff" },
+    { id: "spurs", name: "North Lane Spurs", short: "Spurs", tier: 3, wage: 295, rep: 80, color: "#132257", accent: "#ffffff" },
+    { id: "hammers", name: "East End Hammers", short: "Hammers", tier: 3, wage: 270, rep: 72, color: "#7a263a", accent: "#1bb1e7" },
+    { id: "magpies", name: "Toon Magpies", short: "Toon", tier: 3, wage: 280, rep: 75, color: "#241f20", accent: "#ffffff" },
   ];
 
   const TECH = [
@@ -229,7 +245,7 @@
   }
 
   function leagueClubs(clubId) {
-    const id = clubId || (save && save.clubId) || "rovers";
+    const id = clubId || (save && save.clubId) || "stockport";
     const tier = club(id).tier;
     return CLUBS.filter((c) => c.tier === tier);
   }
@@ -379,8 +395,8 @@
       happiness: 68,
       reputation: 22,
       money: 320,
-      wage: club("rovers").wage,
-      clubId: "rovers",
+      wage: club("stockport").wage,
+      clubId: "stockport",
       week: 1,
       dayIndex: 0,
       season: 1,
@@ -395,7 +411,7 @@
       inbox: [],
       diary: [],
       matchLog: [],
-      fixtures: buildFixtures("rovers"),
+      fixtures: buildFixtures("stockport"),
       league: makeLeagueState(1),
       injuredDays: 0,
       mediaHeat: 20,
@@ -727,7 +743,7 @@
   function renderLeague() {
     renderChrome();
     const tier = club(save.clubId).tier;
-    els.leagueTitle.textContent = tier === 1 ? "County League" : "Regional League";
+    els.leagueTitle.textContent = tier === 1 ? "EFL League Two" : tier === 2 ? "EFL Championship" : "Premier Division";
     const rows = [...save.league].sort((a, b) => b.pts - a.pts || b.gf - b.ga - (a.gf - a.ga));
     els.tableLeague.innerHTML = rows
       .map((r, i) => {
@@ -858,7 +874,7 @@
         "Agent",
         "Quiet interest",
         club(save.clubId).tier === 1
-          ? "A Regional League side has you watched. Ratings of 7.3+ will flush something real."
+          ? "A Championship side has you watched. Ratings of 7.3+ will flush something real."
           : "You're on lists. Stay visible."
       );
       save.agentPush = clamp(save.agentPush + 1, 0, 10);
@@ -935,10 +951,14 @@
   ];
 
   function formationSlots(home) {
-    // 2-3 shape + GK abstract (5 outfield markers)
-    const xs = home ? [0.16, 0.28, 0.28, 0.42, 0.52] : [0.84, 0.72, 0.72, 0.58, 0.48];
-    const ys = [0.5, 0.28, 0.72, 0.38, 0.62];
-    return xs.map((x, i) => ({ x, y: ys[i] }));
+    // Classic 4-3-3 (11): GK, RB, CB, CB, LB, CM, CM, CM, RW, ST, LW
+    const homeXY = [
+      [0.10, 0.50],
+      [0.22, 0.18], [0.20, 0.38], [0.20, 0.62], [0.22, 0.82],
+      [0.36, 0.30], [0.34, 0.50], [0.36, 0.70],
+      [0.52, 0.20], [0.58, 0.50], [0.52, 0.80],
+    ];
+    return homeXY.map(([x, y]) => (home ? { x, y } : { x: 1 - x, y }));
   }
 
   function liveRatingEstimate(ms) {
@@ -961,23 +981,29 @@
     homeSlots.forEach((s, i) => {
       units.push({
         side: "home",
-        hero: fixture.home && i === 4,
+        idx: i,
+        hero: fixture.home && i === 9,
         x: s.x * BW,
         y: s.y * BH,
         tx: s.x * BW,
         ty: s.y * BH,
         color: homeClub.color,
+        accent: homeClub.accent || "#ffffff",
+        num: i === 0 ? 1 : i + 1,
       });
     });
     awaySlots.forEach((s, i) => {
       units.push({
         side: "away",
-        hero: !fixture.home && i === 4,
+        idx: i,
+        hero: !fixture.home && i === 9,
         x: s.x * BW,
         y: s.y * BH,
         tx: s.x * BW,
         ty: s.y * BH,
         color: awayClub.color,
+        accent: awayClub.accent || "#ffffff",
+        num: i === 0 ? 1 : i + 1,
       });
     });
     matchState = {
@@ -991,7 +1017,7 @@
       momentum: 50,
       instr: "balanced",
       demandUsed: false,
-      speed: 1,
+      speed: 2,
       events: [],
       timeline: [],
       ball: { x: BW / 2, y: BH / 2, trail: [] },
@@ -1025,24 +1051,34 @@
       done: false,
       weather: pick(WEATHERS),
     };
-    els.matchComp.textContent = "League · Match centre";
+    const leagueName =
+      homeClub.tier === 3 ? "Premier Division" : homeClub.tier === 2 ? "Championship" : "League Two";
+    els.matchComp.textContent = `${leagueName} · Match centre`;
     els.matchWeather.textContent = matchState.weather;
     els.comms.innerHTML = "";
     els.matchTimeline.innerHTML = '<i class="playhead" id="tl-playhead"></i>';
     els.btnDemand.disabled = false;
     els.btnDemand.classList.remove("is-on");
-    els.btnSpeed.dataset.speed = "1";
-    els.btnSpeed.textContent = "Speed ×1";
+    els.btnSpeed.dataset.speed = "2";
+    els.btnSpeed.textContent = "Speed ×2";
+    els.btnSpeed.classList.add("is-on");
     els.goalFlash.hidden = true;
     document.querySelectorAll(".chip-btn[data-instr]").forEach((b) => {
       b.classList.toggle("is-on", b.dataset.instr === "balanced");
     });
-    pushComm(0, "Teams are out. Quiet focus in the tunnel.", false);
+    pushComm(0, `${homeClub.short} vs ${awayClub.short} — elevens out.`, false);
     showScreen("match");
     updateMatchHeader();
     drawBoard(true);
     clearTimeout(matchTimer);
-    matchTimer = setTimeout(matchTick, 650);
+    if (matchState.animRaf) cancelAnimationFrame(matchState.animRaf);
+    const animate = () => {
+      if (!matchState || matchState.done) return;
+      drawBoard(false);
+      matchState.animRaf = requestAnimationFrame(animate);
+    };
+    matchState.animRaf = requestAnimationFrame(animate);
+    matchTimer = setTimeout(matchTick, 280);
   }
 
   function updateMatchHeader() {
@@ -1095,45 +1131,48 @@
 
   function flashGoal() {
     els.goalFlash.hidden = false;
-    matchState.goalPause = 2;
+    matchState.goalPause = 1;
     setTimeout(() => {
       if (els.goalFlash) els.goalFlash.hidden = true;
-    }, 900);
+    }, 450);
   }
 
   function moveBallToward(nx, ny) {
     const b = matchState.ball;
     b.trail.push({ x: b.x, y: b.y });
     if (b.trail.length > 8) b.trail.shift();
-    b.x += (nx - b.x) * 0.45;
-    b.y += (ny - b.y) * 0.45;
+    b.x += (nx - b.x) * 0.7;
+    b.y += (ny - b.y) * 0.7;
   }
 
   function updateUnitTargets(homeAttacking) {
     const ms = matchState;
     const ballX = ms.ball.x;
     const ballY = ms.ball.y;
-    const push = ms.instr === "forward" ? 28 : ms.instr === "track" ? -18 : 0;
-    ms.units.forEach((u, i) => {
-      const base = formationSlots(u.side === "home")[i % 5];
+    const push = ms.instr === "forward" ? 36 : ms.instr === "track" ? -22 : 0;
+    const homeAttack = homeAttacking === true;
+    ms.units.forEach((u) => {
+      const base = formationSlots(u.side === "home")[u.idx];
       let tx = base.x * BW;
       let ty = base.y * BH;
-      // compress toward ball
-      tx = tx * 0.65 + ballX * 0.35;
-      ty = ty * 0.7 + ballY * 0.3;
+      // shape holds more; slight ball bias (not all collapse)
+      const bias = u.idx === 0 ? 0.08 : 0.22;
+      tx = tx * (1 - bias) + ballX * bias;
+      ty = ty * (1 - bias * 0.8) + ballY * bias * 0.8;
       if (u.side === "home") tx += push;
       else tx -= push;
-      if (homeAttacking && u.side === "home") tx += 18;
-      if (!homeAttacking && u.side === "away") tx -= 18;
-      // hero seeks half-spaces
+      if (homeAttack && u.side === "home" && u.idx >= 8) tx += 22;
+      if (!homeAttack && u.side === "away" && u.idx >= 8) tx -= 22;
       if (u.hero) {
-        tx = ballX + (u.side === "home" ? -12 : 12);
-        ty = clamp(ballY + Math.sin(ms.minute / 3 + i) * 26, 50, BH - 50);
+        const roleX = save.pos === "ST" ? 0.62 : save.pos === "W" ? 0.55 : save.pos === "CM" ? 0.42 : 0.5;
+        const mirror = u.side === "home" ? roleX : 1 - roleX;
+        tx = mirror * BW * 0.55 + ballX * 0.45;
+        ty = clamp(ballY + Math.sin(performance.now() / 280 + u.idx) * 22, 48, BH - 48);
       }
-      u.tx = clamp(tx, 40, BW - 40);
-      u.ty = clamp(ty, 40, BH - 40);
-      u.x += (u.tx - u.x) * 0.22;
-      u.y += (u.ty - u.y) * 0.22;
+      u.tx = clamp(tx, 36, BW - 36);
+      u.ty = clamp(ty, 36, BH - 36);
+      u.x += (u.tx - u.x) * 0.38;
+      u.y += (u.ty - u.y) * 0.38;
     });
   }
 
@@ -1178,7 +1217,12 @@
     bctx.arc(BW / 2, BH / 2, 3, 0, Math.PI * 2);
     bctx.fill();
 
-    if (!init) updateUnitTargets(ms.attackFocus === "att" ? ms.fixture.home : Math.random() > 0.5);
+    if (!init) {
+      const homeHasBall = ms.possHome >= 50;
+      const attackingHome =
+        ms.attackFocus === "att" ? homeHasBall : ms.attackFocus === "def" ? !homeHasBall : homeHasBall;
+      updateUnitTargets(attackingHome);
+    }
 
     // pass shadow / attack lane
     bctx.strokeStyle = "rgba(255,255,255,0.08)";
@@ -1187,24 +1231,34 @@
     bctx.lineTo(ms.ball.x, BH - 22);
     bctx.stroke();
 
-    // players
+    // players (11v11)
     ms.units.forEach((u) => {
-      bctx.fillStyle = "rgba(0,0,0,0.25)";
+      const r = u.hero ? 7.5 : u.idx === 0 ? 7 : 6;
+      bctx.fillStyle = "rgba(0,0,0,0.28)";
       bctx.beginPath();
-      bctx.ellipse(u.x, u.y + 7, 7, 3, 0, 0, Math.PI * 2);
+      bctx.ellipse(u.x, u.y + r + 1, r * 0.9, 2.8, 0, 0, Math.PI * 2);
       bctx.fill();
       bctx.fillStyle = u.color;
       bctx.beginPath();
-      bctx.arc(u.x, u.y, u.hero ? 8 : 6.5, 0, Math.PI * 2);
+      bctx.arc(u.x, u.y, r, 0, Math.PI * 2);
       bctx.fill();
+      bctx.strokeStyle = u.side === "home" ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.35)";
+      bctx.lineWidth = 1.2;
+      bctx.stroke();
+      bctx.fillStyle = u.accent || "#fff";
+      bctx.font = `700 ${u.hero ? 8 : 7}px IBM Plex Sans, sans-serif`;
+      bctx.textAlign = "center";
+      bctx.textBaseline = "middle";
+      bctx.fillText(String(u.num), u.x, u.y + 0.5);
       if (u.hero) {
         bctx.strokeStyle = "#d7b15c";
-        bctx.lineWidth = 2.5;
+        bctx.lineWidth = 2.4;
+        bctx.beginPath();
+        bctx.arc(u.x, u.y, r + 3, 0, Math.PI * 2);
         bctx.stroke();
-        bctx.fillStyle = "#fff";
+        bctx.fillStyle = "#ffe9a0";
         bctx.font = "700 8px IBM Plex Sans, sans-serif";
-        bctx.textAlign = "center";
-        bctx.fillText("YOU", u.x, u.y - 12);
+        bctx.fillText("YOU", u.x, u.y - r - 7);
       }
     });
 
@@ -1244,11 +1298,11 @@
     if (matchState.goalPause > 0) {
       matchState.goalPause -= 1;
       drawBoard();
-      matchTimer = setTimeout(matchTick, 380 / matchState.speed);
+      matchTimer = setTimeout(matchTick, 160 / matchState.speed);
       return;
     }
 
-    const step = matchState.minute >= 44 && matchState.minute < 45 ? 1 : irand(2, 5);
+    const step = matchState.minute >= 44 && matchState.minute < 45 ? 1 : irand(4, 8);
     matchState.minute = Math.min(90, matchState.minute + step);
     if (matchState.hero.onPitch) matchState.hero.mins = matchState.minute;
 
@@ -1329,7 +1383,7 @@
       finishMatch();
       return;
     }
-    const delay = (matchState.minute === 45 ? 900 : 480) / matchState.speed;
+    const delay = (matchState.minute === 45 ? 420 : 200) / matchState.speed;
     matchTimer = setTimeout(matchTick, delay);
   }
 
@@ -1447,6 +1501,7 @@
   function finishMatch() {
     matchState.done = true;
     clearTimeout(matchTimer);
+    if (matchState.animRaf) cancelAnimationFrame(matchState.animRaf);
     const ms = matchState;
     const fixture = ms.fixture;
     fixture.played = true;
@@ -1530,12 +1585,13 @@
     // offer?
     pendingOffer = null;
     if (rating >= 7.4 && (res === "W" || ms.hero.goals > 0) && club(save.clubId).tier === 1) {
+      const stepUps = CLUBS.filter((c) => c.tier === club(save.clubId).tier + 1);
       pendingOffer = {
-        clubId: "harbor",
+        clubId: (stepUps[0] || club("leeds")).id,
         wage: 150,
         countered: false,
       };
-      if (Math.random() < 0.5) pendingOffer.clubId = "county";
+      if (stepUps.length) pendingOffer.clubId = pick(stepUps).id;
       pendingOffer.wage = club(pendingOffer.clubId).wage + irand(0, 40);
     }
 
@@ -1703,7 +1759,7 @@
     );
     if (save.reputation >= 28 && Math.random() < 0.4) {
       pendingOffer = {
-        clubId: club(save.clubId).tier === 1 ? "harbor" : "county",
+        clubId: club(save.clubId).tier === 1 ? "leeds" : club(save.clubId).tier === 2 ? "liverbird" : "cityzens",
         wage: 160,
         countered: false,
       };
@@ -1735,7 +1791,7 @@
       persona: els.persona.value,
     });
     seedOpeningInbox();
-    addDiary("Career", "Joined Riverside Rovers");
+    addDiary("Career", "Joined Stockport Hatters");
     write();
     showScreen("main");
     setTab("home");
@@ -1771,7 +1827,7 @@
 
   els.btnSpeed.onclick = () => {
     if (!matchState) return;
-    const next = matchState.speed === 1 ? 2 : matchState.speed === 2 ? 3 : 1;
+    const next = matchState.speed === 2 ? 3 : matchState.speed === 3 ? 4 : 2;
     matchState.speed = next;
     els.btnSpeed.dataset.speed = String(next);
     els.btnSpeed.textContent = `Speed ×${next}`;

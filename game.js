@@ -217,7 +217,7 @@
     board.position.y = 0.16;
     board.scale.set(1, 0.55, 1.1);
     board.userData.part = "board";
-    addOutlined(g, board, 1.1);
+    addOutlined(g, board, 1.05);
 
     const wheelGeo = new THREE.TorusGeometry(0.12, 0.045, 8, 12);
     [-0.32, 0.32].forEach((z, i) => {
@@ -581,6 +581,7 @@
 
     const player = makeHuman(skin().accent, skin().torso);
     player.position.set(0, 0, 0);
+    player.rotation.y = Math.PI; // face down the strip, away from camera
     scene.add(player);
 
     const entityRoot = new THREE.Group();

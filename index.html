@@ -8,15 +8,15 @@
     />
     <meta
       name="description"
-      content="Floor Rush — sprint the atrium, nail QTEs, stay ahead of the chase."
+      content="Vice Rush — a GTA VI–inspired night chase. Nail street QTEs to outrun the heat."
     />
-    <meta name="theme-color" content="#0b1220" />
+    <meta name="theme-color" content="#12051c" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <title>Floor Rush</title>
+    <title>Vice Rush</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Teko:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
@@ -24,22 +24,22 @@
   <body>
     <div class="atmosphere" aria-hidden="true">
       <div class="sky"></div>
-      <div class="glass-sheen"></div>
-      <div class="oak-glow"></div>
+      <div class="neon-haze"></div>
+      <div class="palm-sil"></div>
     </div>
 
     <main id="app">
       <section id="screen-title" class="screen screen-title is-active" aria-label="Title">
         <div class="hero">
-          <p class="brand">Floor Rush</p>
-          <h1 class="headline">Outrun the rush.</h1>
+          <p class="brand">Vice Rush</p>
+          <h1 class="headline">Lose the heat.</h1>
           <p class="sub">
-            Sprint the glass atrium. Hit every quick-time cue to pull ahead —
-            miss, and the chase closes in.
+            Night strip. Neon palms. Cops on your bumper. Hit every quick-time
+            cue to surge ahead — miss, and Leonida catches you.
           </p>
           <div class="cta-row">
             <button type="button" class="btn btn-primary" id="btn-start">
-              Start run
+              Start chase
             </button>
             <button type="button" class="btn btn-ghost" id="btn-how">
               How to play
@@ -55,7 +55,7 @@
             </div>
             <div class="title-qte">
               <span class="pulse-ring"></span>
-              TAP
+              NOW
             </div>
           </div>
         </div>
@@ -63,13 +63,13 @@
 
       <section id="screen-how" class="screen screen-how" aria-label="How to play" hidden>
         <div class="panel">
-          <p class="brand brand-sm">Floor Rush</p>
+          <p class="brand brand-sm">Vice Rush</p>
           <h2>How to play</h2>
           <ol class="howto">
-            <li>You sprint through the store. A chase packs in behind you.</li>
-            <li>Quick-time prompts flash — tap the matching device fast.</li>
-            <li>Nailing a QTE boosts your speed and opens the gap.</li>
-            <li>Missing or timing out slows you. If they catch you, the run ends.</li>
+            <li>You’re on the run through neon Leonida. Heat packs in behind.</li>
+            <li>Street QTEs flash — tap the matching move before the bar dies.</li>
+            <li>Nail a cue for a speed surge and open the gap.</li>
+            <li>Miss or timeout and you slow down. If they catch you, it’s over.</li>
           </ol>
           <button type="button" class="btn btn-primary" id="btn-how-back">
             Got it
@@ -79,10 +79,10 @@
 
       <section id="screen-game" class="screen screen-game" aria-label="Gameplay" hidden>
         <header class="hud">
-          <div class="hud-brand">Floor Rush</div>
+          <div class="hud-brand">Vice Rush</div>
           <div class="hud-stats">
             <div class="stat">
-              <span class="stat-label">Distance</span>
+              <span class="stat-label">Miles</span>
               <span class="stat-value" id="hud-score">0</span>
             </div>
             <div class="stat">
@@ -96,8 +96,8 @@
           </div>
         </header>
 
-        <div class="gap-meter" aria-label="Chase gap">
-          <span class="gap-label">Chase</span>
+        <div class="gap-meter" aria-label="Heat gap">
+          <span class="gap-label">Heat</span>
           <div class="gap-track">
             <div class="gap-fill" id="gap-fill"></div>
             <span class="gap-you" id="gap-you"></span>
@@ -134,57 +134,57 @@
 
           <div class="qte" id="qte" hidden>
             <div class="qte-timer"><span id="qte-timer-fill"></span></div>
-            <p class="qte-prompt" id="qte-prompt">Guest needs</p>
-            <p class="qte-target" id="qte-target">Phone</p>
+            <p class="qte-prompt" id="qte-prompt">Street cue</p>
+            <p class="qte-target" id="qte-target">Drift</p>
             <div class="qte-ring" id="qte-ring"></div>
           </div>
 
           <div class="flash" id="flash" aria-hidden="true"></div>
         </div>
 
-        <div class="wall" role="group" aria-label="Quick-time answers">
-          <button type="button" class="product" data-id="phone" aria-label="Phone">
-            <span class="product-glyph-wrap"><span class="product-glyph phone"></span></span>
-            <span class="product-name">Phone</span>
+        <div class="wall" role="group" aria-label="Quick-time moves">
+          <button type="button" class="product" data-id="drift" aria-label="Drift">
+            <span class="product-glyph-wrap"><span class="product-glyph drift"></span></span>
+            <span class="product-name">Drift</span>
           </button>
-          <button type="button" class="product" data-id="tablet" aria-label="Tablet">
-            <span class="product-glyph-wrap"><span class="product-glyph tablet"></span></span>
-            <span class="product-name">Tablet</span>
+          <button type="button" class="product" data-id="jump" aria-label="Jump">
+            <span class="product-glyph-wrap"><span class="product-glyph jump"></span></span>
+            <span class="product-name">Jump</span>
           </button>
-          <button type="button" class="product" data-id="laptop" aria-label="Laptop">
-            <span class="product-glyph-wrap"><span class="product-glyph laptop"></span></span>
-            <span class="product-name">Laptop</span>
+          <button type="button" class="product" data-id="swerve" aria-label="Swerve">
+            <span class="product-glyph-wrap"><span class="product-glyph swerve"></span></span>
+            <span class="product-name">Swerve</span>
           </button>
-          <button type="button" class="product" data-id="watch" aria-label="Watch">
-            <span class="product-glyph-wrap"><span class="product-glyph watch"></span></span>
-            <span class="product-name">Watch</span>
+          <button type="button" class="product" data-id="boost" aria-label="Boost">
+            <span class="product-glyph-wrap"><span class="product-glyph boost"></span></span>
+            <span class="product-name">Boost</span>
           </button>
-          <button type="button" class="product" data-id="buds" aria-label="Buds">
-            <span class="product-glyph-wrap"><span class="product-glyph buds"></span></span>
-            <span class="product-name">Buds</span>
+          <button type="button" class="product" data-id="slide" aria-label="Slide">
+            <span class="product-glyph-wrap"><span class="product-glyph slide"></span></span>
+            <span class="product-name">Slide</span>
           </button>
-          <button type="button" class="product" data-id="display" aria-label="Display">
-            <span class="product-glyph-wrap"><span class="product-glyph display"></span></span>
-            <span class="product-name">Display</span>
+          <button type="button" class="product" data-id="hack" aria-label="Hack">
+            <span class="product-glyph-wrap"><span class="product-glyph hack"></span></span>
+            <span class="product-name">Hack</span>
           </button>
         </div>
       </section>
 
-      <section id="screen-over" class="screen screen-over" aria-label="Run over" hidden>
+      <section id="screen-over" class="screen screen-over" aria-label="Chase over" hidden>
         <div class="panel over-panel">
-          <p class="brand brand-sm">Floor Rush</p>
-          <h2 id="over-title">Caught.</h2>
+          <p class="brand brand-sm">Vice Rush</p>
+          <h2 id="over-title">Busted.</h2>
           <p class="over-score">
-            <span class="over-score-label">Distance</span>
+            <span class="over-score-label">Miles</span>
             <span class="over-score-value" id="over-score">0</span>
           </p>
           <p class="over-meta" id="over-meta"></p>
           <div class="cta-row">
             <button type="button" class="btn btn-primary" id="btn-again">
-              Run again
+              Run it back
             </button>
             <button type="button" class="btn btn-ghost" id="btn-home">
-              Front doors
+              Title screen
             </button>
           </div>
         </div>

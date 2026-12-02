@@ -1,16 +1,25 @@
 (() => {
   "use strict";
 
-  const PRODUCTS = [
-    { id: "phone", label: "Phone" },
-    { id: "tablet", label: "Tablet" },
-    { id: "laptop", label: "Laptop" },
-    { id: "watch", label: "Watch" },
-    { id: "buds", label: "Buds" },
-    { id: "display", label: "Display" },
+  const MOVES = [
+    { id: "drift", label: "Drift" },
+    { id: "jump", label: "Jump" },
+    { id: "swerve", label: "Swerve" },
+    { id: "boost", label: "Boost" },
+    { id: "slide", label: "Slide" },
+    { id: "hack", label: "Hack" },
   ];
 
-  const STORAGE_KEY = "floor-rush-best-v2";
+  const PROMPTS = [
+    "Radio crackles",
+    "Corner incoming",
+    "Alley shortcut",
+    "Roadblock",
+    "Bridge jump",
+    "Traffic spike",
+  ];
+
+  const STORAGE_KEY = "vice-rush-best-v1";
   const GAP_CATCH = 0.08;
   const GAP_SAFE = 0.92;
 
@@ -96,7 +105,7 @@
     const best = loadBest();
     if (best > 0) {
       els.titleBest.hidden = false;
-      els.titleBest.textContent = `Best distance · ${best}`;
+      els.titleBest.textContent = `Best getaway · ${best} mi`;
     } else {
       els.titleBest.hidden = true;
     }
@@ -145,10 +154,10 @@
   function difficulty() {
     const t = state.distance / 100;
     return {
-      unlock: Math.min(PRODUCTS.length, 3 + Math.floor(t / 4)),
+      unlock: Math.min(MOVES.length, 3 + Math.floor(t / 4)),
       qteWindow: Math.max(900, 2100 - t * 55),
       qteGap: Math.max(1100, 2600 - t * 70),
-      chaseCreep: 0.085 + Math.min(0.12, t * 0.004),
+      chaseCreep: 0.09 + Math.min(0.13, t * 0.004),
     };
   }
 
@@ -164,10 +173,8 @@
 
   function layoutActors() {
     const gap = clamp(state.gap, 0, 1);
-    const chaseLeft = 8 + (1 - gap) * 18;
-    const runnerLeft = 42 + gap * 28;
-    els.chase.style.left = `${chaseLeft}%`;
-    els.runner.style.left = `${runnerLeft}%`;
+    els.chase.style.left = `${8 + (1 - gap) * 18}%`;
+    els.runner.style.left = `${42 + gap * 28}%`;
   }
 
   function setBoost(on) {
@@ -194,49 +201,48 @@
   function spawnQte(now) {
     if (state.qte) return;
     const { unlock, qteWindow } = difficulty();
-    const want = PRODUCTS[Math.floor(Math.random() * unlock)];
+    const want = MOVES[Math.floor(Math.random() * unlock)];
     state.qte = {
       id: want.id,
       label: want.label,
       born: now,
       window: qteWindow,
     };
-    els.qtePrompt.textContent = "Guest shouts";
+    els.qtePrompt.textContent = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
     els.qteTarget.textContent = want.label;
     els.qteTimer.style.transform = "scaleX(1)";
     els.qte.hidden = false;
     requestAnimationFrame(() => els.qte.classList.add("is-on"));
     els.wall.classList.add("is-armed");
-    beep(540, 0.06, "triangle", 0.035);
+    beep(560, 0.05, "square", 0.03);
   }
 
   function resolveQte(ok, reason) {
     if (!state.qte) return;
-    const q = state.qte;
     els.qte.classList.add(ok ? "is-success" : "is-fail");
 
     if (ok) {
       state.streak += 1;
       state.bestStreak = Math.max(state.bestStreak, state.streak);
       state.solved += 1;
-      const boost = 0.22 + Math.min(0.35, state.streak * 0.04);
-      state.playerSpeed = clamp(state.playerSpeed + boost, 1, 3.2);
-      state.gap = clamp(state.gap + 0.14 + state.streak * 0.01, 0.12, GAP_SAFE);
-      state.boostUntil = performance.now() + 700;
-      state.distance += 18 + state.streak * 4;
+      const boost = 0.24 + Math.min(0.38, state.streak * 0.045);
+      state.playerSpeed = clamp(state.playerSpeed + boost, 1, 3.4);
+      state.gap = clamp(state.gap + 0.15 + state.streak * 0.01, 0.12, GAP_SAFE);
+      state.boostUntil = performance.now() + 750;
+      state.distance += 20 + state.streak * 5;
       setBoost(true);
       flash("good");
-      toast(state.streak > 2 ? `Surge ×${state.streak}` : "Speed burst", "good");
-      beep(620 + Math.min(state.streak, 8) * 35, 0.09, "sine", 0.05);
+      toast(state.streak > 2 ? `Nitro ×${state.streak}` : "Clean hit", "good");
+      beep(640 + Math.min(state.streak, 8) * 40, 0.09, "sawtooth", 0.04);
     } else {
       state.streak = 0;
-      state.playerSpeed = clamp(state.playerSpeed - 0.28, 0.75, 3.2);
-      state.gap = clamp(state.gap - 0.18, GAP_CATCH, GAP_SAFE);
+      state.playerSpeed = clamp(state.playerSpeed - 0.3, 0.75, 3.4);
+      state.gap = clamp(state.gap - 0.2, GAP_CATCH, GAP_SAFE);
       els.runway.classList.add("is-shake");
       setTimeout(() => els.runway.classList.remove("is-shake"), 280);
       flash("bad");
       toast(reason || "Missed cue", "bad");
-      beep(170, 0.14, "sawtooth", 0.035);
+      beep(150, 0.16, "triangle", 0.04);
       setBoost(false);
     }
 
@@ -252,10 +258,10 @@
     }, 220);
   }
 
-  function answer(productId) {
+  function answer(moveId) {
     if (!state.running || !state.qte) return;
-    const btn = els.products.find((b) => b.dataset.id === productId);
-    if (productId === state.qte.id) {
+    const btn = els.products.find((b) => b.dataset.id === moveId);
+    if (moveId === state.qte.id) {
       if (btn) {
         btn.classList.add("is-correct", "is-pressed");
         setTimeout(() => btn.classList.remove("is-correct", "is-pressed"), 180);
@@ -267,7 +273,7 @@
       btn.classList.add("is-wrong", "is-pressed");
       setTimeout(() => btn.classList.remove("is-wrong", "is-pressed"), 220);
     }
-    resolveQte(false, "Wrong device");
+    resolveQte(false, "Wrong move");
   }
 
   function tick(ts) {
@@ -276,33 +282,27 @@
     const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
     state.lastTs = ts;
 
-    const { chaseCreep, qteGap } = difficulty();
-
-    // Passive drift: chase constantly pressures the gap
+    const { chaseCreep } = difficulty();
     const net = state.playerSpeed - (state.chaseSpeed + chaseCreep * (1.15 - state.gap));
     state.gap = clamp(state.gap + net * dt * 0.22, 0, 1);
     state.distance += state.playerSpeed * dt * 28;
-    state.scroll -= 120 * state.playerSpeed * dt;
+    state.scroll -= 140 * state.playerSpeed * dt;
     document.documentElement.style.setProperty("--scroll-x", `${state.scroll}px`);
     document.documentElement.style.setProperty("--run-speed", String(state.playerSpeed));
 
     if (ts > state.boostUntil) {
-      state.playerSpeed = clamp(state.playerSpeed - dt * 0.35, 1, 3.2);
+      state.playerSpeed = clamp(state.playerSpeed - dt * 0.38, 1, 3.4);
       setBoost(false);
     } else {
       setBoost(true);
     }
 
-    // Mild chase acceleration over distance
-    state.chaseSpeed = 0.9 + Math.min(0.55, state.distance / 900);
+    state.chaseSpeed = 0.9 + Math.min(0.6, state.distance / 850);
 
-    if (!state.qte && ts >= state.nextQteAt) {
-      spawnQte(ts);
-    }
+    if (!state.qte && ts >= state.nextQteAt) spawnQte(ts);
 
     if (state.qte) {
-      const age = ts - state.qte.born;
-      const left = clamp(1 - age / state.qte.window, 0, 1);
+      const left = clamp(1 - (ts - state.qte.born) / state.qte.window, 0, 1);
       els.qteTimer.style.transform = `scaleX(${left})`;
       if (left <= 0) resolveQte(false, "Too slow");
     }
@@ -311,7 +311,7 @@
     layoutActors();
 
     if (state.gap <= GAP_CATCH) {
-      endRun(false);
+      endRun();
       return;
     }
 
@@ -328,12 +328,12 @@
     state.bestStreak = 0;
     state.solved = 0;
     state.gap = 0.62;
-    state.playerSpeed = 1.05;
+    state.playerSpeed = 1.08;
     state.chaseSpeed = 0.92;
     state.scroll = 0;
     state.lastTs = 0;
     state.boostUntil = 0;
-    state.nextQteAt = performance.now() + 900;
+    state.nextQteAt = performance.now() + 850;
     els.runner.classList.add("is-sprinting");
     setBoost(false);
     updateHud();
@@ -341,10 +341,10 @@
     showScreen("game");
     cancelAnimationFrame(state.raf);
     state.raf = requestAnimationFrame(tick);
-    beep(480, 0.08, "sine", 0.04);
+    beep(420, 0.1, "sawtooth", 0.035);
   }
 
-  function endRun(escaped) {
+  function endRun() {
     state.running = false;
     cancelAnimationFrame(state.raf);
     hideQte();
@@ -353,16 +353,12 @@
     const dist = Math.floor(state.distance);
     const best = saveBest(dist);
     const record = dist > 0 && dist >= best;
-    els.overTitle.textContent = escaped
-      ? "Clear."
-      : record
-        ? "New distance record."
-        : "Caught.";
+    els.overTitle.textContent = record ? "New getaway record." : "Busted.";
     els.overScore.textContent = String(dist);
-    els.overMeta.textContent = `Streak ×${state.bestStreak} · ${state.solved} cues hit · best ${best}`;
+    els.overMeta.textContent = `Streak ×${state.bestStreak} · ${state.solved} cues · best ${best} mi`;
     showScreen("over");
     refreshTitleBest();
-    beep(record ? 740 : 240, 0.18, "triangle", 0.04);
+    beep(record ? 700 : 180, 0.2, "triangle", 0.04);
   }
 
   els.start.addEventListener("click", startRun);
@@ -389,12 +385,12 @@
       return;
     }
     const map = {
-      "1": "phone",
-      "2": "tablet",
-      "3": "laptop",
-      "4": "watch",
-      "5": "buds",
-      "6": "display",
+      "1": "drift",
+      "2": "jump",
+      "3": "swerve",
+      "4": "boost",
+      "5": "slide",
+      "6": "hack",
     };
     if (map[e.key]) answer(map[e.key]);
   });

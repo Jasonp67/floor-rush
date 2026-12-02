@@ -198,7 +198,8 @@
   }
 
   function refreshAds() {
-    const show = !save.adsRemoved && screens.game.classList.contains("is-active");
+    const onMenu = screens.title.classList.contains("is-active") || screens.over.classList.contains("is-active");
+    const show = !save.adsRemoved && onMenu;
     els.adBanner.hidden = !show;
     if (show) els.adCopy.textContent = AD_LINES[Math.floor(Math.random() * AD_LINES.length)];
   }
@@ -315,10 +316,12 @@
   }
 
   function project(z, x) {
-    const horizon = state.viewH * 0.28;
-    const cam = 140;
-    const scale = cam / (cam + z);
-    const y = horizon + (state.viewH * 0.72 - horizon) * (1 - scale) * 1.05;
+    const horizon = state.viewH * 0.34;
+    const ground = state.viewH * 0.9;
+    const cam = 220;
+    const scale = cam / (cam + Math.max(0, z));
+    // Near (z≈0) sits on the ground; far shrinks toward the horizon.
+    const y = horizon + (ground - horizon) * scale;
     const px = state.viewW / 2 + (x - state.viewW / 2) * scale;
     return { x: px, y, scale };
   }
@@ -524,7 +527,7 @@
   function drawPlayer() {
     const targetX = laneToX(state.lane);
     state.laneX += (targetX - state.laneX) * 0.22;
-    const base = project(70, state.laneX);
+    const base = project(40, state.laneX);
     const y = base.y + state.y;
     const s = skin();
     drawHuman(state.laneX, y, base.scale * 1.15, {
@@ -580,7 +583,7 @@
 
     // collisions near player depth
     for (const ent of state.entities) {
-      if (ent.z < 40 || ent.z > 110) continue;
+      if (ent.z < 20 || ent.z > 95) continue;
       if (ent.lane !== state.lane) continue;
       if (ent.type === "coin" && !ent.taken) {
         ent.taken = true;

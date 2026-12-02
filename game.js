@@ -144,240 +144,440 @@
     return SKINS.find((s) => s.id === save.equippedSkin) || SKINS[0];
   }
 
+
   function hex(c) {
     return new THREE.Color(c);
   }
 
+  // Cartoon gradient for MeshToonMaterial
+  const _toonTex = (() => {
+    const data = new Uint8Array([
+      90, 90, 110, 255,
+      140, 140, 165, 255,
+      210, 210, 230, 255,
+      255, 255, 255, 255,
+    ]);
+    const tex = new THREE.DataTexture(data, 4, 1, THREE.RGBAFormat);
+    tex.minFilter = THREE.NearestFilter;
+    tex.magFilter = THREE.NearestFilter;
+    tex.needsUpdate = true;
+    return tex;
+  })();
+
+  function toon(color, opts = {}) {
+    const mat = new THREE.MeshToonMaterial({
+      color: hex(color),
+      gradientMap: _toonTex,
+      ...opts,
+    });
+    if (opts.emissive) {
+      mat.emissive = hex(opts.emissive);
+      mat.emissiveIntensity = opts.emissiveIntensity ?? 0.45;
+    }
+    return mat;
+  }
+
+  function outline(mesh, scale = 1.08, color = 0x1a0820) {
+    const geo = mesh.geometry;
+    if (!geo) return null;
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      side: THREE.BackSide,
+    });
+    const o = new THREE.Mesh(geo, mat);
+    o.scale.setScalar(scale);
+    o.userData.isOutline = true;
+    return o;
+  }
+
+  function addOutlined(parent, mesh, outlineScale = 1.07) {
+    parent.add(mesh);
+    const o = outline(mesh, outlineScale);
+    if (o) {
+      o.position.copy(mesh.position);
+      o.rotation.copy(mesh.rotation);
+      parent.add(o);
+      mesh.userData.outline = o;
+    }
+    return mesh;
+  }
+
   function makeHuman(accent, torso, opts = {}) {
     const g = new THREE.Group();
+    g.userData.kind = "human";
+    g.userData.accent = accent;
+    g.userData.torso = torso;
+
+    // chunky cartoon board
     const board = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 0.12, 0.45),
-      new THREE.MeshStandardMaterial({
-        color: hex(accent),
-        emissive: hex(accent),
-        emissiveIntensity: 0.55,
-        metalness: 0.4,
-        roughness: 0.35,
-      })
+      new THREE.CapsuleGeometry(0.22, 0.7, 4, 10),
+      toon(accent, { emissive: accent, emissiveIntensity: 0.65 })
     );
-    board.position.y = 0.08;
-    g.add(board);
+    board.rotation.z = Math.PI / 2;
+    board.position.y = 0.16;
+    board.scale.set(1, 0.55, 1.1);
+    board.userData.part = "board";
+    addOutlined(g, board, 1.1);
 
-    const legMat = new THREE.MeshStandardMaterial({ color: hex(torso), roughness: 0.6 });
-    const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.28), legMat);
-    torsoMesh.position.y = 0.55;
-    g.add(torsoMesh);
+    const wheelGeo = new THREE.TorusGeometry(0.12, 0.045, 8, 12);
+    [-0.32, 0.32].forEach((z, i) => {
+      const w = new THREE.Mesh(wheelGeo, toon("#2a2038"));
+      w.position.set(0, 0.08, z * 0.15);
+      w.rotation.y = Math.PI / 2;
+      g.add(w);
+    });
 
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.18, 12, 12),
-      new THREE.MeshStandardMaterial({ color: 0xf0c2a0, roughness: 0.7 })
+    // chibi proportions: big head, round body
+    const bodyMat = toon(torso, { emissive: torso, emissiveIntensity: 0.2 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), bodyMat);
+    body.position.y = 0.72;
+    body.scale.set(0.95, 1.05, 0.75);
+    body.userData.part = "torso";
+    addOutlined(g, body, 1.06);
+
+    const hips = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), bodyMat);
+    hips.position.y = 0.42;
+    hips.scale.set(1.05, 0.7, 0.8);
+    hips.userData.part = "torso";
+    addOutlined(g, hips, 1.06);
+
+    const skinMat = toon("#ffd2b0");
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), skinMat);
+    head.position.y = 1.22;
+    head.userData.part = "head";
+    addOutlined(g, head, 1.06);
+
+    // face
+    const eyeW = toon("#1a0820");
+    const eyeWhite = toon("#ffffff");
+    [-0.1, 0.1].forEach((x) => {
+      const white = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), eyeWhite);
+      white.position.set(x, 1.26, 0.26);
+      g.add(white);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), eyeW);
+      pupil.position.set(x, 1.26, 0.32);
+      g.add(pupil);
+    });
+    const smile = new THREE.Mesh(
+      new THREE.TorusGeometry(0.07, 0.015, 6, 10, Math.PI),
+      toon("#e35d7a")
     );
-    head.position.y = 0.95;
-    g.add(head);
+    smile.position.set(0, 1.12, 0.28);
+    smile.rotation.x = Math.PI;
+    g.add(smile);
 
+    // hair puff
     const hair = new THREE.Mesh(
-      new THREE.BoxGeometry(0.34, 0.1, 0.3),
-      new THREE.MeshStandardMaterial({
-        color: hex(accent),
-        emissive: hex(accent),
-        emissiveIntensity: 0.4,
-      })
+      new THREE.SphereGeometry(0.34, 12, 12),
+      toon(accent, { emissive: accent, emissiveIntensity: 0.5 })
     );
-    hair.position.y = 1.08;
-    g.add(hair);
+    hair.position.set(0, 1.42, -0.05);
+    hair.scale.set(1.05, 0.7, 1);
+    hair.userData.part = "hair";
+    addOutlined(g, hair, 1.05);
 
-    [-0.14, 0.14].forEach((x, i) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.35, 0.14), legMat);
-      leg.position.set(x, 0.28, 0);
+    const limbMat = toon(torso);
+    [-0.18, 0.18].forEach((x, i) => {
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.22, 4, 8), limbMat);
+      leg.position.set(x, 0.28, 0.02);
       leg.name = i === 0 ? "legL" : "legR";
-      g.add(leg);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.1), legMat);
-      arm.position.set(x * 1.5, 0.62, 0);
+      leg.userData.part = "limb";
+      addOutlined(g, leg, 1.08);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.2, 4, 8), limbMat);
+      arm.position.set(x * 1.55, 0.78, 0);
       arm.name = i === 0 ? "armL" : "armR";
-      g.add(arm);
+      arm.userData.part = "limb";
+      addOutlined(g, arm, 1.08);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), skinMat);
+      hand.position.set(x * 1.55, 0.58, 0.05);
+      g.add(hand);
     });
 
     if (opts.hat) {
       const hat = new THREE.Mesh(
-        new THREE.BoxGeometry(0.4, 0.1, 0.34),
-        new THREE.MeshStandardMaterial({ color: 0x1a1224 })
+        new THREE.CylinderGeometry(0.34, 0.38, 0.18, 12),
+        toon("#1a1224", { emissive: "#ff2d95", emissiveIntensity: 0.15 })
       );
-      hat.position.y = 1.14;
-      g.add(hat);
+      hat.position.y = 1.5;
+      addOutlined(g, hat, 1.05);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.05, 12), toon("#2a2038"));
+      brim.position.y = 1.42;
+      g.add(brim);
     }
 
     g.scale.setScalar(opts.scale || 1);
     return g;
   }
 
-  function makeBuilding(x, z, w, h, d, color, emissive) {
-    const mesh = new THREE.Mesh(
+  function makeBuilding(x, z, w, h, d, color, neon) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(w, h, d),
-      new THREE.MeshStandardMaterial({
-        color: hex(color),
-        emissive: hex(emissive),
-        emissiveIntensity: 0.25,
-        roughness: 0.85,
-        metalness: 0.1,
-      })
+      toon(color, { emissive: color, emissiveIntensity: 0.08 })
     );
-    mesh.position.set(x, h / 2, z);
-    return mesh;
+    body.position.y = h / 2;
+    addOutlined(g, body, 1.02);
+
+    // windows grid
+    const cols = Math.max(2, Math.floor(w * 1.4));
+    const rows = Math.max(3, Math.floor(h * 1.1));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (Math.random() < 0.25) continue;
+        const lit = Math.random() > 0.35;
+        const win = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.28, 0.38),
+          lit
+            ? toon("#ffe9a0", { emissive: "#ffd36a", emissiveIntensity: 0.9 })
+            : toon("#3a2a55")
+        );
+        const side = x < 0 ? 1 : -1;
+        win.position.set(
+          ((c + 0.5) / cols - 0.5) * (w - 0.5),
+          0.7 + r * ((h - 1.2) / rows),
+          (d / 2 + 0.02) * (x < 0 ? 1 : -1) * 0 + d / 2 + 0.03
+        );
+        // face inward toward road
+        if (x > 0) {
+          win.position.z = -d / 2 - 0.03;
+          win.rotation.y = Math.PI;
+        }
+        g.add(win);
+      }
+    }
+
+    // neon sign strip
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(w * 0.7, 0.35, 0.12),
+      toon(neon, { emissive: neon, emissiveIntensity: 0.95 })
+    );
+    sign.position.set(0, h * 0.65, x < 0 ? d / 2 + 0.08 : -d / 2 - 0.08);
+    if (x > 0) sign.rotation.y = Math.PI;
+    g.add(sign);
+
+    g.position.set(x, 0, z);
+    return g;
   }
 
   function makePalm(x, z) {
     const g = new THREE.Group();
     const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.14, 2.4, 6),
-      new THREE.MeshStandardMaterial({ color: 0x3a2a1a })
+      new THREE.CylinderGeometry(0.1, 0.18, 2.6, 8),
+      toon("#8b5a2b")
     );
-    trunk.position.y = 1.2;
-    g.add(trunk);
-    const leaves = new THREE.Mesh(
-      new THREE.SphereGeometry(0.7, 8, 8),
-      new THREE.MeshStandardMaterial({ color: 0x1a4028, flatShading: true })
-    );
-    leaves.position.y = 2.5;
-    leaves.scale.set(1.3, 0.55, 1.3);
-    g.add(leaves);
+    trunk.position.y = 1.3;
+    trunk.rotation.z = 0.08;
+    addOutlined(g, trunk, 1.05);
+    const leafMat = toon("#3dcf7a", { emissive: "#1f8f4d", emissiveIntensity: 0.15 });
+    for (let i = 0; i < 6; i++) {
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.3, 5), leafMat);
+      leaf.position.set(0, 2.55, 0);
+      leaf.rotation.z = 0.9;
+      leaf.rotation.y = (i / 6) * Math.PI * 2;
+      leaf.translateY(0.4);
+      g.add(leaf);
+    }
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 10), leafMat);
+    crown.position.y = 2.6;
+    g.add(crown);
     g.position.set(x, 0, z);
     return g;
   }
 
   function makeCoin() {
-    const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.28, 0.28, 0.08, 16),
-      new THREE.MeshStandardMaterial({
-        color: 0xffd36a,
-        emissive: 0xffb347,
-        emissiveIntensity: 0.6,
-        metalness: 0.8,
-        roughness: 0.25,
-      })
+    const g = new THREE.Group();
+    const coin = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.32, 0.1, 20),
+      toon("#ffd36a", { emissive: "#ffb347", emissiveIntensity: 0.85 })
     );
-    mesh.rotation.x = Math.PI / 2;
-    return mesh;
+    coin.rotation.x = Math.PI / 2;
+    addOutlined(g, coin, 1.12);
+    const gem = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.12),
+      toon("#fff1b0", { emissive: "#ffe678", emissiveIntensity: 1 })
+    );
+    gem.position.z = 0.02;
+    g.add(gem);
+    g.position.y = 1.15;
+    return g;
   }
 
   function makeBarrier() {
     const g = new THREE.Group();
     const body = new THREE.Mesh(
-      new THREE.BoxGeometry(1.4, 0.55, 0.45),
-      new THREE.MeshStandardMaterial({ color: 0xff7a45, emissive: 0xff3b00, emissiveIntensity: 0.2 })
+      new THREE.BoxGeometry(1.5, 0.7, 0.5),
+      toon("#ff8a4c", { emissive: "#ff5a1a", emissiveIntensity: 0.35 })
     );
-    body.position.y = 0.3;
-    g.add(body);
+    body.position.y = 0.38;
+    addOutlined(g, body, 1.05);
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(1.52, 0.18, 0.52),
+      toon("#ffffff", { emissive: "#ffffff", emissiveIntensity: 0.2 })
+    );
+    stripe.position.y = 0.45;
+    g.add(stripe);
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.22, 0.55, 8),
+      toon("#ff3b6b", { emissive: "#ff2d95", emissiveIntensity: 0.4 })
+    );
+    cone.position.set(0, 0.95, 0);
+    addOutlined(g, cone, 1.06);
     return g;
   }
 
   function makeSign() {
     const g = new THREE.Group();
-    const pole = new THREE.Mesh(
-      new THREE.BoxGeometry(0.12, 2.2, 0.12),
-      new THREE.MeshStandardMaterial({ color: 0x222033 })
-    );
-    pole.position.y = 1.1;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.4, 8), toon("#2a2038"));
+    pole.position.y = 1.2;
+    addOutlined(g, pole, 1.08);
     const board = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 0.45, 0.12),
-      new THREE.MeshStandardMaterial({
-        color: 0x2de2e6,
-        emissive: 0x2de2e6,
-        emissiveIntensity: 0.55,
-      })
+      new THREE.BoxGeometry(2.4, 0.55, 0.16),
+      toon("#2de2e6", { emissive: "#2de2e6", emissiveIntensity: 0.9 })
     );
-    board.position.y = 2.1;
-    g.add(pole, board);
+    board.position.y = 2.25;
+    addOutlined(g, board, 1.04);
+    const textBar = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.12, 0.05),
+      toon("#14061f")
+    );
+    textBar.position.set(0, 2.25, 0.1);
+    g.add(textBar);
     return g;
+  }
+
+  function makeSkyDome() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const c = canvas.getContext("2d");
+    const grd = c.createLinearGradient(0, 0, 0, 512);
+    grd.addColorStop(0, "#2b0b4a");
+    grd.addColorStop(0.35, "#c43b7a");
+    grd.addColorStop(0.55, "#ff8a4c");
+    grd.addColorStop(0.7, "#ffd1a1");
+    grd.addColorStop(1, "#87e8ff");
+    c.fillStyle = grd;
+    c.fillRect(0, 0, 512, 512);
+    // sun
+    const sun = c.createRadialGradient(360, 280, 10, 360, 280, 90);
+    sun.addColorStop(0, "#fff4c2");
+    sun.addColorStop(0.4, "#ff9a4a");
+    sun.addColorStop(1, "rgba(255,120,80,0)");
+    c.fillStyle = sun;
+    c.fillRect(0, 0, 512, 512);
+    const tex = new THREE.CanvasTexture(canvas);
+    const sky = new THREE.Mesh(
+      new THREE.SphereGeometry(90, 24, 16),
+      new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide })
+    );
+    return sky;
   }
 
   function createWorld(container, preview) {
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x1a0a28, preview ? 12 : 18, preview ? 40 : 70);
-    scene.background = new THREE.Color(0x1a0a28);
+    scene.fog = new THREE.Fog(0xc43b7a, preview ? 16 : 22, preview ? 48 : 78);
+    scene.background = new THREE.Color(0xc43b7a);
 
-    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 120);
-    camera.position.set(0, preview ? 3.2 : 4.2, preview ? 8 : 10);
-    camera.lookAt(0, 1.2, preview ? -4 : -6);
+    const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 140);
+    camera.position.set(0, preview ? 3.4 : 4.6, preview ? 8.5 : 11);
+    camera.lookAt(0, 1.4, preview ? -4 : -7);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
-    const hemi = new THREE.HemisphereLight(0xff9ad5, 0x1a1224, 0.85);
-    scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xff7a45, 1.1);
-    sun.position.set(-6, 10, 4);
-    scene.add(sun);
-    const neonA = new THREE.PointLight(0xff2d95, 2.2, 40);
-    neonA.position.set(-6, 3, -8);
-    scene.add(neonA);
-    const neonB = new THREE.PointLight(0x2de2e6, 2.0, 40);
-    neonB.position.set(6, 3, -12);
-    scene.add(neonB);
+    scene.add(makeSkyDome());
 
-    // ground / road
-    const roadMat = new THREE.MeshStandardMaterial({
-      color: 0x161022,
-      roughness: 0.92,
-      metalness: 0.05,
-    });
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(8, 200), roadMat);
+    const hemi = new THREE.HemisphereLight(0xffc1e8, 0x4a2060, 1.25);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xffe0b0, 1.35);
+    sun.position.set(-8, 14, 6);
+    scene.add(sun);
+    const neonA = new THREE.PointLight(0xff2d95, 3.2, 48);
+    neonA.position.set(-5, 3.5, -6);
+    scene.add(neonA);
+    const neonB = new THREE.PointLight(0x2de2e6, 2.8, 48);
+    neonB.position.set(5, 3.2, -10);
+    scene.add(neonB);
+    const fill = new THREE.PointLight(0xffd36a, 1.4, 35);
+    fill.position.set(0, 5, 2);
+    scene.add(fill);
+
+    // brighter cartoon road
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(9, 220),
+      toon("#3a2a55", { emissive: "#241840", emissiveIntensity: 0.15 })
+    );
     road.rotation.x = -Math.PI / 2;
     road.position.z = -70;
     scene.add(road);
 
-    const shoulderL = new THREE.Mesh(
-      new THREE.PlaneGeometry(18, 200),
-      new THREE.MeshStandardMaterial({ color: 0x2a1838, roughness: 1 })
+    const curbL = new THREE.Mesh(
+      new THREE.BoxGeometry(0.35, 0.25, 220),
+      toon("#ff7ab8", { emissive: "#ff2d95", emissiveIntensity: 0.35 })
     );
-    shoulderL.rotation.x = -Math.PI / 2;
-    shoulderL.position.set(-10, -0.02, -70);
-    scene.add(shoulderL);
-    const shoulderR = shoulderL.clone();
-    shoulderR.position.x = 10;
-    scene.add(shoulderR);
+    curbL.position.set(-4.5, 0.1, -70);
+    scene.add(curbL);
+    const curbR = curbL.clone();
+    curbR.position.x = 4.5;
+    scene.add(curbR);
 
-    // lane markers as thin boxes recycled
+    const sandL = new THREE.Mesh(
+      new THREE.PlaneGeometry(20, 220),
+      toon("#5a3a78")
+    );
+    sandL.rotation.x = -Math.PI / 2;
+    sandL.position.set(-12, -0.03, -70);
+    scene.add(sandL);
+    const sandR = sandL.clone();
+    sandR.position.x = 12;
+    scene.add(sandR);
+
     const laneGroup = new THREE.Group();
     scene.add(laneGroup);
-    for (let i = 0; i < 40; i++) {
-      [-1.1, 1.1].forEach((x) => {
+    for (let i = 0; i < 44; i++) {
+      [-1.15, 1.15].forEach((x) => {
         const mark = new THREE.Mesh(
-          new THREE.BoxGeometry(0.08, 0.02, 1.2),
-          new THREE.MeshStandardMaterial({
-            color: 0xffe678,
-            emissive: 0xaa8800,
-            emissiveIntensity: 0.35,
-          })
+          new THREE.BoxGeometry(0.14, 0.04, 1.5),
+          toon("#ffe678", { emissive: "#ffd36a", emissiveIntensity: 0.7 })
         );
-        mark.position.set(x, 0.02, -i * 4);
+        mark.position.set(x, 0.03, -i * 4);
         laneGroup.add(mark);
       });
+      // center dashes
+      const mid = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.035, 1.1),
+        toon("#ffffff", { emissive: "#ffffff", emissiveIntensity: 0.25 })
+      );
+      mid.position.set(0, 0.03, -i * 4 - 1.5);
+      laneGroup.add(mid);
     }
 
-    // city + palms
     const props = new THREE.Group();
     scene.add(props);
-    for (let i = 0; i < 24; i++) {
-      const z = -i * 8 - 4;
-      const h = 4 + (i % 5) * 2.2;
-      props.add(makeBuilding(-7.5 - (i % 3), z, 2.5 + (i % 2), h, 3, i % 2 ? "#3a1548" : "#241033", i % 2 ? "#ff2d95" : "#2de2e6"));
-      props.add(makeBuilding(7.5 + (i % 3), z - 2, 2.8, h + 1, 3.2, i % 2 ? "#241033" : "#3a1548", i % 2 ? "#2de2e6" : "#ff2d95"));
+    const palette = [
+      ["#6b2b8a", "#ff2d95"],
+      ["#2b4d8a", "#2de2e6"],
+      ["#8a2b5a", "#ff7a45"],
+      ["#3a2b8a", "#b388ff"],
+      ["#2b6b6b", "#5ef0d0"],
+    ];
+    for (let i = 0; i < 26; i++) {
+      const z = -i * 8 - 3;
+      const h = 5 + (i % 5) * 2.4;
+      const p1 = palette[i % palette.length];
+      const p2 = palette[(i + 2) % palette.length];
+      props.add(makeBuilding(-7.2 - (i % 3) * 0.4, z, 2.6 + (i % 2) * 0.5, h, 3.1, p1[0], p1[1]));
+      props.add(makeBuilding(7.2 + (i % 3) * 0.4, z - 2, 2.9, h + 1.2, 3.3, p2[0], p2[1]));
       if (i % 2 === 0) {
-        props.add(makePalm(-4.6, z - 1));
-        props.add(makePalm(4.6, z - 3));
+        props.add(makePalm(-4.7, z - 1));
+        props.add(makePalm(4.7, z - 3));
       }
     }
-
-    // sunset backdrop plane
-    const sky = new THREE.Mesh(
-      new THREE.PlaneGeometry(80, 28),
-      new THREE.MeshBasicMaterial({ color: 0x5a1748 })
-    );
-    sky.position.set(0, 10, -95);
-    scene.add(sky);
 
     const player = makeHuman(skin().accent, skin().torso);
     player.position.set(0, 0, 0);
@@ -385,6 +585,21 @@
 
     const entityRoot = new THREE.Group();
     scene.add(entityRoot);
+
+    // floating particles for life
+    const sparkRoot = new THREE.Group();
+    scene.add(sparkRoot);
+    for (let i = 0; i < 40; i++) {
+      const s = new THREE.Mesh(
+        new THREE.SphereGeometry(0.05 + Math.random() * 0.05, 6, 6),
+        toon(Math.random() > 0.5 ? "#ff2d95" : "#2de2e6", {
+          emissive: Math.random() > 0.5 ? "#ff2d95" : "#2de2e6",
+          emissiveIntensity: 0.9,
+        })
+      );
+      s.position.set((Math.random() - 0.5) * 10, 0.5 + Math.random() * 4, -Math.random() * 60);
+      sparkRoot.add(s);
+    }
 
     function resize() {
       const w = container.clientWidth || 360;
@@ -403,6 +618,7 @@
       laneGroup,
       props,
       entityRoot,
+      sparkRoot,
       neonA,
       neonB,
       resize,
@@ -457,7 +673,13 @@
       m.position.z += 0.08;
       if (m.position.z > 6) m.position.z -= 160;
     });
-    titleWorld.neonA.intensity = 1.8 + Math.sin(t * 3) * 0.4;
+    titleWorld.neonA.intensity = 2.6 + Math.sin(t * 3) * 0.5;
+    if (titleWorld.sparkRoot) {
+      titleWorld.sparkRoot.children.forEach((s) => {
+        s.position.z += 0.1;
+        if (s.position.z > 6) s.position.z -= 60;
+      });
+    }
     titleWorld.render();
     titleRaf = requestAnimationFrame(titleLoop);
   }
@@ -520,28 +742,22 @@
 
   function applyPlayerSkin(player) {
     const s = skin();
+    player.userData.accent = s.accent;
+    player.userData.torso = s.torso;
     player.traverse((obj) => {
-      if (!obj.isMesh || !obj.material) return;
-      // board / hair emissive accents roughly by geometry size
-      if (obj.geometry?.type === "BoxGeometry") {
-        const p = obj.geometry.parameters;
-        if (p && p.width > 0.9) {
-          obj.material.color = hex(s.accent);
-          if ("emissive" in obj.material) {
-            obj.material.emissive = hex(s.accent);
-            obj.material.emissiveIntensity = 0.55;
-          }
-        } else if (p && p.height > 0.4 && p.width < 0.5) {
-          obj.material.color = hex(s.torso);
-        } else if (p && p.height < 0.15 && p.width > 0.25) {
-          obj.material.color = hex(s.accent);
-          if ("emissive" in obj.material) {
-            obj.material.emissive = hex(s.accent);
-            obj.material.emissiveIntensity = 0.4;
-          }
-        } else if (obj.material.color && obj.material.color.getHex() !== 0xf0c2a0) {
-          // limbs
-          if (p && p.width < 0.2) obj.material.color = hex(s.torso);
+      if (!obj.isMesh || !obj.material || obj.userData.isOutline) return;
+      const part = obj.userData.part;
+      if (part === "board" || part === "hair") {
+        obj.material.color = hex(s.accent);
+        if ("emissive" in obj.material) {
+          obj.material.emissive = hex(s.accent);
+          obj.material.emissiveIntensity = 0.6;
+        }
+      } else if (part === "torso" || part === "limb") {
+        obj.material.color = hex(s.torso);
+        if ("emissive" in obj.material) {
+          obj.material.emissive = hex(s.torso);
+          obj.material.emissiveIntensity = 0.18;
         }
       }
     });
@@ -810,8 +1026,15 @@
     world.camera.position.x += (state.x * 0.35 - world.camera.position.x) * 0.08;
     world.camera.lookAt(state.x * 0.4, 1.3 + state.y * 0.3, -6);
 
-    world.neonA.intensity = 2 + Math.sin(now / 200) * 0.35;
-    world.neonB.intensity = 1.8 + Math.cos(now / 180) * 0.35;
+    world.neonA.intensity = 2.6 + Math.sin(now / 200) * 0.5;
+    world.neonB.intensity = 2.4 + Math.cos(now / 180) * 0.45;
+    if (world.sparkRoot) {
+      world.sparkRoot.children.forEach((s, i) => {
+        s.position.z += state.speed * dt * 0.7;
+        s.position.y += Math.sin(now / 300 + i) * 0.01;
+        if (s.position.z > 8) s.position.z -= 70;
+      });
+    }
 
     els.hudScore.textContent = String(Math.floor(state.distance));
     els.hudBoost.style.width = `${Math.floor(state.boost * 100)}%`;

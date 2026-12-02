@@ -183,29 +183,48 @@
     rim.position.y = 0.16;
     g.add(rim);
 
-    // Boost flames (App Store pop)
+    // Boost flames — big orange/gold App Store thrusters
     const flameGroup = new THREE.Group();
     flameGroup.name = "flames";
-    flameGroup.visible = false;
-    [ -0.22, 0, 0.22 ].forEach((x, i) => {
-      const flame = new THREE.Mesh(
-        new THREE.ConeGeometry(0.16, 0.85, 8),
-        mat(i === 1 ? "#ffe678" : "#ff7a45", {
-          emissive: i === 1 ? "#ffd36a" : "#ff2d95",
-          emissiveIntensity: 1.2,
+    flameGroup.visible = true;
+    [ -0.28, 0, 0.28 ].forEach((x, i) => {
+      const outer = new THREE.Mesh(
+        new THREE.ConeGeometry(0.28, 1.35, 10),
+        mat(i === 1 ? "#ffd36a" : "#ff7a45", {
+          emissive: i === 1 ? "#ffe678" : "#ff5a1f",
+          emissiveIntensity: 1.4,
         })
       );
-      flame.rotation.x = Math.PI;
-      flame.position.set(x, 0.18, 0.72);
-      flameGroup.add(flame);
+      outer.rotation.x = Math.PI;
+      outer.position.set(x, 0.2, 1.05);
+      flameGroup.add(outer);
+      const mid = new THREE.Mesh(
+        new THREE.ConeGeometry(0.16, 0.95, 8),
+        mat("#ffe678", { emissive: "#ffd36a", emissiveIntensity: 1.5 })
+      );
+      mid.rotation.x = Math.PI;
+      mid.position.set(x, 0.2, 0.85);
+      flameGroup.add(mid);
       const core = new THREE.Mesh(
-        new THREE.ConeGeometry(0.08, 0.5, 6),
-        mat("#ffffff", { emissive: "#ffffff", emissiveIntensity: 1 })
+        new THREE.ConeGeometry(0.09, 0.55, 6),
+        mat("#ffffff", { emissive: "#ffffff", emissiveIntensity: 1.2 })
       );
       core.rotation.x = Math.PI;
-      core.position.set(x, 0.18, 0.55);
+      core.position.set(x, 0.2, 0.62);
       flameGroup.add(core);
     });
+    // trailing glow discs
+    for (let k = 0; k < 4; k++) {
+      const blob = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18 - k * 0.03, 10, 10),
+        mat(k % 2 ? "#ff7a45" : "#ffe678", {
+          emissive: k % 2 ? "#ff5a1f" : "#ffd36a",
+          emissiveIntensity: 1.1,
+        })
+      );
+      blob.position.set((k % 2 ? -0.12 : 0.12), 0.18, 1.35 + k * 0.28);
+      flameGroup.add(blob);
+    }
     g.add(flameGroup);
 
     // Cute rounded body (from behind readable like SS penguin)
@@ -466,7 +485,7 @@
     // Light, readable track (SS ice-path clarity → vice asphalt candy)
     const road = new THREE.Mesh(
       new THREE.PlaneGeometry(10.5, 240),
-      mat("#8b78c2", { emissive: "#6a55aa", emissiveIntensity: 0.18 })
+      mat("#b5a0e8", { emissive: "#9a82d8", emissiveIntensity: 0.28 })
     );
     road.rotation.x = -Math.PI / 2;
     road.position.z = -80;
@@ -475,38 +494,38 @@
     // Center bright lane wash
     const laneWash = new THREE.Mesh(
       new THREE.PlaneGeometry(6.2, 240),
-      mat("#a994e0", { emissive: "#8b74d0", emissiveIntensity: 0.12 })
+      mat("#cbb8f5", { emissive: "#b29ae8", emissiveIntensity: 0.2 })
     );
     laneWash.rotation.x = -Math.PI / 2;
     laneWash.position.set(0, 0.01, -80);
     scene.add(laneWash);
 
     // Thick candy rails — App Store readable
-    const railGeo = new THREE.BoxGeometry(0.42, 0.85, 240);
+    const railGeo = new THREE.BoxGeometry(0.55, 1.05, 240);
     const railMat = mat("#ffffff", { emissive: "#ff9ad5", emissiveIntensity: 0.55 });
     const railL = new THREE.Mesh(railGeo, railMat);
-    railL.position.set(-5.15, 0.42, -80);
+    railL.position.set(-5.2, 0.52, -80);
     scene.add(railL);
     const railR = railL.clone();
-    railR.position.x = 5.15;
+    railR.position.x = 5.2;
     scene.add(railR);
     const glowL = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.22, 240),
-      mat("#ff2d95", { emissive: "#ff2d95", emissiveIntensity: 1.1 })
+      new THREE.BoxGeometry(0.62, 0.28, 240),
+      mat("#ff2d95", { emissive: "#ff2d95", emissiveIntensity: 1.25 })
     );
-    glowL.position.set(-5.15, 0.9, -80);
+    glowL.position.set(-5.2, 1.1, -80);
     scene.add(glowL);
     const glowR = glowL.clone();
-    glowR.position.x = 5.15;
+    glowR.position.x = 5.2;
     scene.add(glowR);
     const cyanL = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 0.14, 240),
-      mat("#2de2e6", { emissive: "#2de2e6", emissiveIntensity: 1 })
+      new THREE.BoxGeometry(0.4, 0.18, 240),
+      mat("#2de2e6", { emissive: "#2de2e6", emissiveIntensity: 1.15 })
     );
-    cyanL.position.set(-5.15, 0.08, -80);
+    cyanL.position.set(-5.2, 0.1, -80);
     scene.add(cyanL);
     const cyanR = cyanL.clone();
-    cyanR.position.x = 5.15;
+    cyanR.position.x = 5.2;
     scene.add(cyanR);
 
     const sand = new THREE.Mesh(
@@ -657,8 +676,8 @@
     const flames = titleWorld.player.getObjectByName("flames");
     if (flames) {
       flames.visible = true;
-      const pulse = 1.05 + Math.sin(t * 10) * 0.2;
-      flames.scale.set(pulse, 1.35 + Math.sin(t * 14) * 0.25, pulse);
+      const pulse = 1.1 + Math.sin(t * 12) * 0.18;
+      flames.scale.set(pulse * 1.15, 1.55 + Math.sin(t * 16) * 0.3, pulse * 1.15);
     }
     titleWorld.laneGroup.children.forEach((m) => {
       m.position.z += 0.08;
@@ -948,12 +967,11 @@
     world.player.position.y = state.y;
     const flames = world.player.getObjectByName("flames");
     if (flames) {
-      const on = state.boost > 0.05 || state.flipping || !state.grounded;
-      flames.visible = on;
-      if (on) {
-        const pulse = 1 + Math.sin(now / 60) * 0.15;
-        flames.scale.set(pulse, 1 + state.boost, pulse);
-      }
+      flames.visible = true;
+      const hot = state.boost > 0.05 || state.flipping || !state.grounded;
+      const pulse = 1 + Math.sin(now / 55) * 0.12;
+      const power = hot ? 1.15 + state.boost * 0.9 : 0.75 + Math.sin(now / 180) * 0.08;
+      flames.scale.set(pulse * power, power * 1.15, pulse * power);
     }
 
     if (state.sliding) {

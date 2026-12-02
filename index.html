@@ -30,12 +30,19 @@
 
     <main id="app">
       <section id="screen-title" class="screen screen-title is-active" aria-label="Title">
+        <div class="top-bar">
+          <button type="button" class="wallet" id="btn-wallet" aria-label="Open shop">
+            <span class="coin-icon" aria-hidden="true"></span>
+            <span id="title-coins">0</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-shop">Shop</button>
+        </div>
         <div class="hero">
           <p class="brand">Vice Rush</p>
           <h1 class="headline">Lose the heat.</h1>
           <p class="sub">
-            Night strip. Neon palms. Cops on your bumper. Hit every quick-time
-            cue to surge ahead — miss, and Leonida catches you.
+            Night strip. Neon palms. Heat on your heels. Dodge, sprint, and hit
+            every cue — earn Vice Coins for skins.
           </p>
           <div class="cta-row">
             <button type="button" class="btn btn-primary" id="btn-start">
@@ -61,15 +68,47 @@
         </div>
       </section>
 
+      <section id="screen-shop" class="screen screen-shop" aria-label="Shop" hidden>
+        <div class="panel shop-panel">
+          <div class="shop-head">
+            <div>
+              <p class="brand brand-sm">Vice Rush</p>
+              <h2>Shop</h2>
+            </div>
+            <div class="wallet wallet-static">
+              <span class="coin-icon" aria-hidden="true"></span>
+              <span id="shop-coins">0</span>
+            </div>
+          </div>
+
+          <h3 class="shop-section">Skins</h3>
+          <div class="skin-grid" id="skin-grid"></div>
+
+          <h3 class="shop-section">Vice Coin packs</h3>
+          <div class="iap-grid" id="iap-grid"></div>
+
+          <h3 class="shop-section">Premium</h3>
+          <div class="iap-grid" id="premium-grid"></div>
+
+          <p class="shop-note">
+            Purchases unlock on this device. Coin packs &amp; Remove Ads are demo
+            store checkouts for this web build.
+          </p>
+          <button type="button" class="btn btn-primary" id="btn-shop-back">
+            Back
+          </button>
+        </div>
+      </section>
+
       <section id="screen-how" class="screen screen-how" aria-label="How to play" hidden>
         <div class="panel">
           <p class="brand brand-sm">Vice Rush</p>
           <h2>How to play</h2>
           <ol class="howto">
-            <li>You’re on the run through neon Leonida. Heat packs in behind.</li>
-            <li>Street QTEs flash — tap the matching move before the bar dies.</li>
-            <li>Nail a cue for a speed surge and open the gap.</li>
-            <li>Miss or timeout and you slow down. If they catch you, it’s over.</li>
+            <li>You’re on foot through neon Leonida. Heat packs in behind.</li>
+            <li>Tap left/right on the road to dodge hazards. Hold Sprint to pull away.</li>
+            <li>When a street cue flashes, tap the matching move before time runs out.</li>
+            <li>Nailing cues opens the gap. Miss too many and they catch you.</li>
           </ol>
           <button type="button" class="btn btn-primary" id="btn-how-back">
             Got it
@@ -90,8 +129,8 @@
               <span class="stat-value" id="hud-combo">×0</span>
             </div>
             <div class="stat">
-              <span class="stat-label">Speed</span>
-              <span class="stat-value" id="hud-speed">1.0×</span>
+              <span class="stat-label">Coins</span>
+              <span class="stat-value" id="hud-coins">0</span>
             </div>
           </div>
         </header>
@@ -112,25 +151,38 @@
           <div class="parallax tables" id="tables"></div>
           <div class="floor-scroll" id="floor-scroll"></div>
 
+          <div class="lane-hint" id="lane-hint">Tap left / right to dodge · Hold Sprint</div>
+
           <div class="actor chase" id="chase" aria-hidden="true">
             <div class="crowd">
-              <span class="body"></span>
-              <span class="body"></span>
-              <span class="body"></span>
+              <div class="human cop">
+                <span class="head"></span><span class="torso"></span>
+                <span class="arm arm-a"></span><span class="arm arm-b"></span>
+                <span class="leg leg-a"></span><span class="leg leg-b"></span>
+              </div>
+              <div class="human cop">
+                <span class="head"></span><span class="torso"></span>
+                <span class="arm arm-a"></span><span class="arm arm-b"></span>
+                <span class="leg leg-a"></span><span class="leg leg-b"></span>
+              </div>
+              <div class="human cop">
+                <span class="head"></span><span class="torso"></span>
+                <span class="arm arm-a"></span><span class="arm arm-b"></span>
+                <span class="leg leg-a"></span><span class="leg leg-b"></span>
+              </div>
             </div>
           </div>
 
           <div class="actor runner" id="runner" aria-hidden="true">
-            <div class="person">
-              <span class="head"></span>
-              <span class="torso"></span>
-              <span class="leg leg-a"></span>
-              <span class="leg leg-b"></span>
-              <span class="arm arm-a"></span>
-              <span class="arm arm-b"></span>
+            <div class="human hero">
+              <span class="head"></span><span class="torso"></span>
+              <span class="arm arm-a"></span><span class="arm arm-b"></span>
+              <span class="leg leg-a"></span><span class="leg leg-b"></span>
             </div>
             <div class="boost-trail" id="boost-trail"></div>
           </div>
+
+          <div class="hazard" id="hazard" hidden></div>
 
           <div class="qte" id="qte" hidden>
             <div class="qte-timer"><span id="qte-timer-fill"></span></div>
@@ -140,6 +192,12 @@
           </div>
 
           <div class="flash" id="flash" aria-hidden="true"></div>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="sprint-btn" id="btn-sprint" aria-label="Hold to sprint">
+            Hold Sprint
+          </button>
         </div>
 
         <div class="wall" role="group" aria-label="Quick-time moves">
@@ -179,6 +237,7 @@
             <span class="over-score-value" id="over-score">0</span>
           </p>
           <p class="over-meta" id="over-meta"></p>
+          <p class="over-coins" id="over-coins"></p>
           <div class="cta-row">
             <button type="button" class="btn btn-primary" id="btn-again">
               Run it back
@@ -186,10 +245,34 @@
             <button type="button" class="btn btn-ghost" id="btn-home">
               Title screen
             </button>
+            <button type="button" class="btn btn-ghost" id="btn-over-shop">
+              Shop
+            </button>
           </div>
         </div>
       </section>
     </main>
+
+    <div id="ad-banner" class="ad-banner" hidden>
+      <div class="ad-inner">
+        <span class="ad-kicker">Ad</span>
+        <span class="ad-copy" id="ad-copy">Neon Motors — drive hotter.</span>
+        <button type="button" class="ad-cta" id="btn-remove-ads">Remove ads</button>
+      </div>
+    </div>
+
+    <div id="iap-modal" class="iap-modal" hidden>
+      <div class="iap-card">
+        <p class="brand brand-sm">Checkout</p>
+        <h3 id="iap-title">Coin pack</h3>
+        <p id="iap-desc" class="iap-desc"></p>
+        <p class="iap-price" id="iap-price"></p>
+        <div class="cta-row">
+          <button type="button" class="btn btn-primary" id="iap-confirm">Buy</button>
+          <button type="button" class="btn btn-ghost" id="iap-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="./game.js"></script>

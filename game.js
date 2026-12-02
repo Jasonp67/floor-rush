@@ -10,14 +10,14 @@
     { id: "hack", label: "Hack" },
   ];
 
-  const PROMPTS = [
-    "Radio crackles",
-    "Corner incoming",
-    "Alley shortcut",
-    "Roadblock",
-    "Bridge jump",
-    "Traffic spike",
-  ];
+  const PROMPTS = {
+    drift: ["Corner incoming", "Wet asphalt", "Tight bend"],
+    jump: ["Bridge jump", "Ramp ahead", "Roof gap"],
+    swerve: ["Roadblock", "Oncoming lane", "Barricade"],
+    boost: ["Open straight", "Nitro window", "Clear freeway"],
+    slide: ["Alley shortcut", "Under truck", "Low clearance"],
+    hack: ["Gate lock", "Radio jam", "Traffic lights"],
+  };
 
   const STORAGE_KEY = "vice-rush-best-v1";
   const GAP_CATCH = 0.08;
@@ -208,7 +208,8 @@
       born: now,
       window: qteWindow,
     };
-    els.qtePrompt.textContent = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+    const lines = PROMPTS[want.id] || ["Street cue"];
+    els.qtePrompt.textContent = lines[Math.floor(Math.random() * lines.length)];
     els.qteTarget.textContent = want.label;
     els.qteTimer.style.transform = "scaleX(1)";
     els.qte.hidden = false;

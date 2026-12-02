@@ -1302,7 +1302,7 @@
       return;
     }
 
-    const step = matchState.minute >= 44 && matchState.minute < 45 ? 1 : irand(4, 8);
+    const step = matchState.minute >= 44 && matchState.minute < 45 ? 1 : irand(2, 4);
     matchState.minute = Math.min(90, matchState.minute + step);
     if (matchState.hero.onPitch) matchState.hero.mins = matchState.minute;
 
@@ -1383,7 +1383,7 @@
       finishMatch();
       return;
     }
-    const delay = (matchState.minute === 45 ? 420 : 200) / matchState.speed;
+    const delay = (matchState.minute === 45 ? 550 : 380) / matchState.speed;
     matchTimer = setTimeout(matchTick, delay);
   }
 
@@ -1827,7 +1827,7 @@
 
   els.btnSpeed.onclick = () => {
     if (!matchState) return;
-    const next = matchState.speed === 2 ? 3 : matchState.speed === 3 ? 4 : 2;
+    const next = matchState.speed >= 4 ? 1 : matchState.speed + 1;
     matchState.speed = next;
     els.btnSpeed.dataset.speed = String(next);
     els.btnSpeed.textContent = `Speed ×${next}`;

@@ -34,5 +34,16 @@ export default defineEval({
         t.calledTool("get_market_brief");
       },
     },
+    {
+      id: "phone-ticket",
+      description: "Asks for a phone trade ticket and uses get_trade_signal.",
+      async test(t) {
+        await t.send(
+          "I'm trading on my phone — give me an XAUUSD trade ticket I can paste into my broker. Use your trade signal tool.",
+        );
+        t.succeeded();
+        t.calledTool("get_trade_signal");
+      },
+    },
   ],
 });

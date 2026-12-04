@@ -1,11 +1,20 @@
 import { defineSchedule } from "@grok/agent-sdk/schedules";
+import { pushTradingCallback } from "../lib/callback.js";
 
 /**
- * Weekday morning gold brief. Schedules never auto-fire under `agent-sdk dev`.
- * Trigger locally with: POST /v1/dev/schedules/morning-brief
+ * Weekday morning gold brief (UTC cron).
+ * Builds a trade ticket and pushes it to TRADING_SIGNAL_CALLBACK_URL when set
+ * (Make.com / IFTTT / Telegram / phone relay). Slack users can also DM the bot.
  */
 export default defineSchedule({
   cron: "0 8 * * 1-5",
-  markdown:
-    "Run a short XAUUSD morning brief for paper trading: call get_market_brief, then summarize price, top news drivers/overallBias/caution, signal side/confidence, alignment, recommended action and size, and stops. Keep it paper-only — not financial advice.",
+  async run({ callTool }) {
+    const tool = await callTool("get_trade_signal", { newsLimit: 6 });
+    await pushTradingCallback({
+      source: "xauusd-bot.schedule.morning-brief",
+      ok: !tool.isError,
+      ticket: tool.isError ? null : tool.result,
+      error: tool.isError ? tool.result : null,
+    });
+  },
 });

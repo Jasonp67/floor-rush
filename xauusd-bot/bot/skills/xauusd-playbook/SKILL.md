@@ -7,14 +7,16 @@ description: How to run the XAUUSD paper-trading workflow — market brief, size
 
 ## Default flow
 
-1. Call `get_market_brief` (preferred one-shot: news + quote + signal).
-2. Read `action`, `alignment`, `size.suggestedOunces`, and `caution`.
-3. If `action` is `wait` or `stay_flat`, explain why and do not open unless the user overrides.
-4. If `action` is `open_long` or `open_short` and the user wants a trade:
-   - Use `size.suggestedOunces` (or the user’s size if they name one).
-   - Pass `stopLoss` / `takeProfit` from `signal` when present.
+1. Phone / broker questions: call `get_trade_signal` and lead with `copyPaste`.
+2. Otherwise call `get_market_brief` (news + quote + signal).
+3. Read `action`, `alignment`, size, and `caution`.
+4. If `action` is `wait` or `stay_flat` (or `orderType` is `FLAT`), explain why and do not open unless the user overrides.
+5. If opening a paper trade:
+   - Use suggested ounces (or the user’s size).
+   - Pass `stopLoss` / `takeProfit` when present.
    - Call `paper_trade` with `action: "open"`.
-5. Call `get_portfolio` and summarize equity and open risk.
+6. Call `get_portfolio` and summarize equity and open risk.
+7. Remind: live broker entry on phone is manual — the bot does not place broker orders.
 
 ## Fallback (if brief fails)
 

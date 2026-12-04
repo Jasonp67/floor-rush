@@ -5,12 +5,20 @@ description: How to run the XAUUSD paper-trading workflow — market brief, size
 
 # XAUUSD paper playbook
 
+## Multi-timeframe setup
+
+- **H1** = bias / direction  
+- **M15** = structure (must agree with H1)  
+- **M5** = trigger (must agree to take a trade)  
+- **M1** = entry timing (ideal agree; else pullback entry, smaller size)  
+- SL/TP from **M15 ATR**
+
 ## Default flow
 
-1. Phone / broker questions: call `get_trade_signal` and lead with `copyPaste`.
-2. Otherwise call `get_market_brief` (news + quote + signal).
-3. Read `action`, `alignment`, size, and `caution`.
-4. If `action` is `wait` or `stay_flat` (or `orderType` is `FLAT`), explain why and do not open unless the user overrides.
+1. Phone / broker questions: call `get_trade_signal` and lead with `copyPaste` (shows M1/M5/M15/H1).
+2. Otherwise call `get_market_brief` (news + quote + MTF).
+3. Read `action`, `mtf.stackLine`, `alignment`, size, and `caution`.
+4. If `action` is `wait` or `stay_flat` (or `orderType` is `FLAT`), explain which TF is blocking and do not open unless the user overrides.
 5. If opening a paper trade:
    - Use suggested ounces (or the user’s size).
    - Pass `stopLoss` / `takeProfit` when present.

@@ -17,7 +17,7 @@ export type TradeSignalTicket = {
   volumeLotsApprox: number;
   confidence: number;
   alignment: MarketBrief["alignment"];
-  /** Technical bias from EMA/RSI. */
+  /** Technical bias from multi-timeframe stack. */
   techBias: "bullish" | "bearish" | "neutral";
   /** News/macro bias for gold. */
   newsBias: string;
@@ -26,6 +26,8 @@ export type TradeSignalTicket = {
   biasSummary: string;
   /** Short plain-language strategy explanation for phone use. */
   strategy: string;
+  /** Compact M1/M5/M15/H1 stack line. */
+  mtfStack: string;
   caution: string | null;
   rationale: string[];
   headlines: string[];
@@ -35,8 +37,10 @@ export type TradeSignalTicket = {
 };
 
 const STRATEGY_BLURB =
-  "Strategy: hourly EMA12/EMA26 trend + RSI14 filter; ATR14 sets SL (~1.5x) and TP (~2.5x). " +
-  "News (Fed/USD/inflation/jobs/geopolitics) must not fight the side — if it does, wait or cut size.";
+  "Strategy (MTF): H1 = bias, M15 = structure, M5 = trigger, M1 = entry timing. " +
+  "Need H1+M15+M5 aligned to trade; M1 ideally agrees (else enter on M1 pullback). " +
+  "EMA12/EMA26 + RSI14 on each TF; SL/TP from M15 ATR (~1.5x / ~2.5x). " +
+  "News (Fed/USD/inflation/jobs/geopolitics) must not fight the side.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {
   if (side === "long") return "bullish";
@@ -51,10 +55,15 @@ function combinedBiasFrom(brief: MarketBrief): TradeSignalTicket["combinedBias"]
   return "neutral";
 }
 
-function biasSummary(brief: MarketBrief, tech: TradeSignalTicket["techBias"], combined: TradeSignalTicket["combinedBias"]): string {
+function biasSummary(
+  brief: MarketBrief,
+  tech: TradeSignalTicket["techBias"],
+  combined: TradeSignalTicket["combinedBias"],
+): string {
   const ind = brief.signal.indicators;
   const parts = [
-    `Tech ${tech} (EMA12 ${ind.emaFast} vs EMA26 ${ind.emaSlow}, RSI ${ind.rsi14})`,
+    `MTF ${brief.mtf.stackLine}`,
+    `Tech ${tech} (M15 EMA12 ${ind.emaFast} vs EMA26 ${ind.emaSlow}, RSI ${ind.rsi14})`,
     `News ${brief.news.overallBias}` +
       (brief.news.drivers.length ? ` [${brief.news.drivers.slice(0, 3).join(", ")}]` : ""),
     `Combined ${combined}`,
@@ -79,10 +88,16 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
   const combinedBias = combinedBiasFrom(brief);
   const summary = biasSummary(brief, techBias, combinedBias);
   const strategyWhy =
-    brief.signal.rationale.length > 0
-      ? `Why now: ${brief.signal.rationale.join(" ")}`
-      : "Why now: no clear technical edge.";
+    brief.mtf.rationale.length > 0
+      ? `Why now: ${brief.mtf.rationale.join(" ")}`
+      : "Why now: no clear multi-timeframe edge.";
   const sizeWhy = brief.size.reason;
+  const frameLines = brief.mtf.frames
+    .map(
+      (f) =>
+        `${f.tf}: ${f.side} (conf ${f.confidence}, RSI ${f.rsi14})`,
+    )
+    .join("\n");
 
   const lines = [
     `XAUUSD ${orderType}`,
@@ -91,6 +106,9 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     takeProfit != null ? `TP ${takeProfit}` : null,
     `Size ${volumeOz} oz (~${(volumeOz / 100).toFixed(3)} lots) — ${sizeWhy}`,
     `Conf ${brief.signal.confidence} | Action ${brief.action}`,
+    "",
+    `MTF: ${brief.mtf.stackLine}`,
+    frameLines,
     "",
     `BIAS: tech ${techBias} | news ${brief.news.overallBias} | combined ${combinedBias}`,
     summary,
@@ -122,8 +140,9 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     combinedBias,
     biasSummary: summary,
     strategy: `${STRATEGY_BLURB} ${strategyWhy} ${sizeWhy}`,
+    mtfStack: brief.mtf.stackLine,
     caution: brief.news.caution,
-    rationale: brief.signal.rationale,
+    rationale: brief.mtf.rationale,
     headlines: brief.news.items.slice(0, 3).map((i) => i.title),
     drivers: brief.news.drivers,
     copyPaste: lines.join("\n"),

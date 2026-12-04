@@ -300,6 +300,85 @@ function copyPasteBoard(
   return lines.join("\n");
 }
 
+const MAJOR_PRINT =
+  /\b(fomc|fed interest|rate decision|cpi|pce|nfp|payroll|employment situation|nonfarm)\b/i;
+
+/**
+ * Stand aside ±windowMinutes around HIGH gold-moving prints (FOMC/CPI/NFP/PCE).
+ * Used by the market brief to block official entries into the news spike.
+ */
+export async function highImpactStandAside(
+  now = new Date(),
+  windowMinutes = 45,
+): Promise<{
+  active: boolean;
+  eventTitle: string | null;
+  timeDublin: string | null;
+  minutesTo: number | null;
+  note: string | null;
+}> {
+  let events: CalendarEvent[] = [];
+  try {
+    events = await fetchShowMyTrades(3);
+  } catch {
+    try {
+      events = await fetchXoomar();
+    } catch {
+      return {
+        active: false,
+        eventTitle: null,
+        timeDublin: null,
+        minutesTo: null,
+        note: null,
+      };
+    }
+  }
+
+  const windowMs = windowMinutes * 60 * 1000;
+  const nowMs = now.getTime();
+  let best: { e: CalendarEvent; minutesTo: number; abs: number } | null = null;
+
+  for (const e of events) {
+    if (e.impact !== "high") continue;
+    if (!MAJOR_PRINT.test(e.title)) continue;
+    // Skip if already printed (actual filled) and more than 15m past.
+    const t = Date.parse(e.timeUtc);
+    if (Number.isNaN(t)) continue;
+    const delta = t - nowMs;
+    const abs = Math.abs(delta);
+    if (abs > windowMs) continue;
+    if (e.actual && delta < -15 * 60 * 1000) continue;
+    if (!best || abs < best.abs) {
+      best = { e, minutesTo: Math.round(delta / 60000), abs };
+    }
+  }
+
+  if (!best) {
+    return {
+      active: false,
+      eventTitle: null,
+      timeDublin: null,
+      minutesTo: null,
+      note: null,
+    };
+  }
+
+  const when =
+    best.minutesTo === 0
+      ? "now"
+      : best.minutesTo > 0
+        ? `in ${best.minutesTo}m`
+        : `${Math.abs(best.minutesTo)}m ago`;
+
+  return {
+    active: true,
+    eventTitle: best.e.title,
+    timeDublin: best.e.timeDublin,
+    minutesTo: best.minutesTo,
+    note: `Calendar stand-aside: ${best.e.title} ${when} (${best.e.timeDublin}). No new entries ±${windowMinutes}m around HIGH prints.`,
+  };
+}
+
 export async function buildWeekCalendar(opts?: {
   /** If true, use the upcoming Mon–Sun week; else rolling next 7 days from now. */
   nextFullWeek?: boolean;

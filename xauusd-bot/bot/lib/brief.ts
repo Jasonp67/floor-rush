@@ -1,3 +1,4 @@
+import { highImpactStandAside } from "./calendar.js";
 import { fetchQuote, type Signal } from "./market.js";
 import { computeMultiTimeframeSetup, type MtfSetup } from "./mtf.js";
 import { fetchGoldNews, type GoldBias, type NewsBrief } from "./news.js";
@@ -20,6 +21,8 @@ export type MarketBrief = {
   size: SizePlan;
   action: "open_long" | "open_short" | "stay_flat" | "wait";
   summary: string;
+  /** HIGH-impact calendar stand-aside (±45m FOMC/CPI/NFP/PCE). */
+  calendarStandAside: string | null;
 };
 
 function alignmentFor(newsBias: GoldBias, side: Signal["side"]): Alignment {
@@ -103,10 +106,11 @@ export function planSize(args: {
 }
 
 export async function buildMarketBrief(limit = 6): Promise<MarketBrief> {
-  const [quote, news, mtf] = await Promise.all([
+  const [quote, news, mtf, calAside] = await Promise.all([
     fetchQuote(),
     fetchGoldNews(limit),
     computeMultiTimeframeSetup(),
+    highImpactStandAside(new Date(), 45),
   ]);
 
   const signal = {
@@ -115,7 +119,7 @@ export async function buildMarketBrief(limit = 6): Promise<MarketBrief> {
   };
 
   const alignment = alignmentFor(news.overallBias, signal.side);
-  const size = planSize({
+  let size = planSize({
     side: signal.side,
     confidence: signal.confidence,
     caution: news.caution,
@@ -129,10 +133,15 @@ export async function buildMarketBrief(limit = 6): Promise<MarketBrief> {
   let action: MarketBrief["action"] = "stay_flat";
   let alignmentNote = "No clear combined edge.";
 
-  if (signal.side === "flat") {
+  if (calAside.active) {
+    action = "wait";
+    alignmentNote = calAside.note ?? "Calendar stand-aside around HIGH print.";
+    size = { suggestedOunces: 0, reason: "Calendar stand-aside — no new risk into the print." };
+  } else if (signal.side === "flat") {
     action = "wait";
     alignmentNote =
-      mtf.rationale.find((r) => r.includes("wait") || r.includes("flat") || r.includes("opposing")) ??
+      mtf.strategy.officialBlockReason ??
+      mtf.rationale.find((r) => r.includes("wait") || r.includes("flat") || r.includes("opposing") || r.includes("Edge gate")) ??
       "Waiting for M1+M5 live entry alignment.";
   } else if (news.caution && alignment === "conflict") {
     action = "wait";
@@ -174,5 +183,6 @@ export async function buildMarketBrief(limit = 6): Promise<MarketBrief> {
     size,
     action,
     summary,
+    calendarStandAside: calAside.active ? calAside.note : null,
   };
 }

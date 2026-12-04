@@ -158,18 +158,23 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
       : brief.action === "wait"
         ? "WAIT"
         : "FLAT";
+  const stEarly = brief.mtf.strategy;
   const reasonBit =
     orderType !== "FLAT"
       ? brief.alignmentNote
-      : upcomingSetup?.includes("Stretched")
-        ? "stretched — wait pullback"
-        : upcomingSetup?.includes("Tech")
-          ? "tech ready · official WAIT"
-          : upcomingSetup?.includes("Upcoming")
-            ? "need M1 confirm"
-            : upcomingSetup?.includes("No live")
-              ? "no live setup"
-              : brief.alignmentNote;
+      : brief.calendarStandAside
+        ? "calendar stand-aside (HIGH print)"
+        : stEarly.officialBlockReason
+          ? stEarly.officialBlockReason.replace(/\.$/, "")
+          : upcomingSetup?.includes("Chase") || upcomingSetup?.includes("stretch")
+            ? "stretched/chase — wait EMA pullback"
+            : upcomingSetup?.includes("Tech")
+              ? "tech ready · official WAIT"
+              : upcomingSetup?.includes("Upcoming")
+                ? "need M1 confirm"
+                : upcomingSetup?.includes("No live")
+                  ? "no live setup"
+                  : brief.alignmentNote;
 
   const dublinClock = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Dublin",
@@ -178,7 +183,7 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     hour12: false,
   }).format(new Date(brief.asOf));
 
-  const st = brief.mtf.strategy;
+  const st = stEarly;
   const studyCard =
     `Edge ${st.edgeScore} · Q${st.qualityLabel} · ${st.entryStyle} · HTF ${st.htfBias} · ${st.sessionLabel} · vol ${st.volRegime}` +
     (st.officialOk ? " · SEND" : " · HOLD");

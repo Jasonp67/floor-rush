@@ -57,6 +57,14 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 4. Minute WAIT spam is bad UX → change-only + `phoneStatus`.
 5. Broker vs Yahoo feed gap — manage on broker marks.
 
+## Overnight train log
+
+### 2026-12-04 ~20:00 Europe/Dublin
+- Live: M1/M5 bull but **HOLD** — HTF daily short + NY session → Quality F / edge ~20 (gate correct).
+- Next week HIGH: **Wed 9 Dec 19:00 FOMC** · **Thu 10 Dec 13:30 CPI**.
+- Shipped: **calendar stand-aside** in `buildMarketBrief` (±45m around FOMC/CPI/NFP/PCE) + clearer WAIT reason on `phoneStatus` (block reason first).
+- Lesson: counter-HTF LTF bulls during NY are noise for official tickets; keep provisional levels for coaching only.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

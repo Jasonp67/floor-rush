@@ -21,6 +21,15 @@ export type EntryStyle = "pullback" | "continuation" | "chase" | "none";
 
 export type VolRegime = "calm" | "normal" | "elevated" | "extreme";
 
+export type RiskLevels = {
+  stop: number;
+  takeProfit: number;
+  stopDist: number;
+  rewardDist: number;
+  rMultiple: number;
+  method: string;
+};
+
 export type StrategyContext = {
   asOf: string;
   session: SessionId;
@@ -40,6 +49,13 @@ export type StrategyContext = {
   atrPercentile: number;
   quality: number;
   qualityLabel: "A" | "B" | "C" | "F";
+  /** Composite edge score used to decide if we send an official BUY/SELL. */
+  edgeScore: number;
+  /** True only for high-conviction official signals. */
+  officialOk: boolean;
+  officialBlockReason: string | null;
+  swingHigh: number | null;
+  swingLow: number | null;
   preferWait: boolean;
   rulesApplied: string[];
   studyBlurb: string;
@@ -171,13 +187,160 @@ const STUDY_BLURB =
   "Research repeatedly shows LTF gold scalps and many killzone templates lose after spread/slippage; " +
   "trend-following / pullbacks / daily structure fare better. No strategy is guaranteed profitable.";
 
+/** Recent H1 swing high/low for structure stops (last N bars). */
+export function recentSwingLevels(
+  bars: Bar[],
+  lookback = 24,
+): { swingHigh: number; swingLow: number } {
+  const slice = bars.slice(-Math.max(5, lookback));
+  let swingHigh = slice[0]!.high;
+  let swingLow = slice[0]!.low;
+  for (const b of slice) {
+    if (b.high > swingHigh) swingHigh = b.high;
+    if (b.low < swingLow) swingLow = b.low;
+  }
+  return { swingHigh: round(swingHigh), swingLow: round(swingLow) };
+}
+
+/**
+ * ATR + structure hybrid risk. Wider of ATR/structure within a cap so stops
+ * sit beyond local range without becoming lottery tickets.
+ */
+export function computeRiskLevels(args: {
+  side: SignalSide;
+  price: number;
+  atr14: number;
+  qualityLabel: StrategyContext["qualityLabel"];
+  entryStyle: EntryStyle;
+  swingHigh: number | null;
+  swingLow: number | null;
+}): RiskLevels | null {
+  const { side, price, atr14, qualityLabel: q, entryStyle, swingHigh, swingLow } = args;
+  if (side === "flat" || atr14 <= 0) return null;
+
+  const atrMult = entryStyle === "pullback" ? 1.4 : 1.6;
+  const rMult = q === "A" ? 2.6 : q === "B" ? 2.2 : 2.0;
+  let stopDist = atr14 * atrMult;
+  let method = `M5 ATR×${atrMult}`;
+
+  if (side === "long" && swingLow != null) {
+    const structDist = price - (swingLow - atr14 * 0.15);
+    if (structDist > atr14 * 0.8 && structDist < atr14 * 2.4) {
+      stopDist = Math.max(stopDist, structDist);
+      method = `H1 swing low + ATR cushion`;
+    }
+  } else if (side === "short" && swingHigh != null) {
+    const structDist = swingHigh + atr14 * 0.15 - price;
+    if (structDist > atr14 * 0.8 && structDist < atr14 * 2.4) {
+      stopDist = Math.max(stopDist, structDist);
+      method = `H1 swing high + ATR cushion`;
+    }
+  }
+
+  stopDist = round(Math.min(Math.max(stopDist, atr14 * 1.0), atr14 * 2.5));
+  const rewardDist = round(stopDist * rMult);
+  if (side === "long") {
+    return {
+      stop: round(price - stopDist),
+      takeProfit: round(price + rewardDist),
+      stopDist,
+      rewardDist,
+      rMultiple: rMult,
+      method,
+    };
+  }
+  return {
+    stop: round(price + stopDist),
+    takeProfit: round(price - rewardDist),
+    stopDist,
+    rewardDist,
+    rMultiple: rMult,
+    method,
+  };
+}
+
+/**
+ * Official signal gate — only A/B, HTF-aligned, pullback (or A-grade continuation
+ * in London/overlap). This is how we keep Jason’s tickets selective.
+ */
+export function evaluateOfficialGate(args: {
+  technicalSide: SignalSide;
+  htfBias: SignalSide;
+  h1Supports: boolean;
+  entryStyle: EntryStyle;
+  qualityLabel: StrategyContext["qualityLabel"];
+  quality: number;
+  session: SessionId;
+  volRegime: VolRegime;
+}): { officialOk: boolean; edgeScore: number; blockReason: string | null } {
+  const {
+    technicalSide,
+    htfBias,
+    h1Supports,
+    entryStyle,
+    qualityLabel: q,
+    quality,
+    session,
+    volRegime,
+  } = args;
+
+  let edge = quality;
+  if (technicalSide === "flat") {
+    return { officialOk: false, edgeScore: Math.min(edge, 30), blockReason: "No technical side." };
+  }
+  if (q === "C" || q === "F") {
+    return { officialOk: false, edgeScore: edge, blockReason: `Quality ${q} below B gate.` };
+  }
+  if (entryStyle === "chase" || entryStyle === "none") {
+    return { officialOk: false, edgeScore: edge - 10, blockReason: "Need pullback (chase blocked)." };
+  }
+  if (htfBias !== "flat" && technicalSide !== htfBias) {
+    return { officialOk: false, edgeScore: edge - 15, blockReason: "Counter daily HTF bias." };
+  }
+  if (!h1Supports && htfBias === "flat") {
+    edge -= 8;
+  }
+  if (entryStyle === "continuation") {
+    // Continuation only if A-grade and liquid session.
+    if (q !== "A" || (session !== "london" && session !== "london_ny_overlap")) {
+      return {
+        officialOk: false,
+        edgeScore: edge - 5,
+        blockReason: "Continuation needs A-grade + London/overlap.",
+      };
+    }
+  }
+  if (session === "quiet") {
+    return { officialOk: false, edgeScore: edge - 20, blockReason: "Quiet/rollover session." };
+  }
+  if (volRegime === "extreme" && q !== "A") {
+    return { officialOk: false, edgeScore: edge - 10, blockReason: "Extreme vol without A-grade." };
+  }
+  if (session === "new_york") edge -= 5;
+  if (entryStyle === "pullback") edge += 5;
+  if (h1Supports) edge += 5;
+
+  edge = Math.max(0, Math.min(100, Math.round(edge)));
+  const officialOk = edge >= 58 && (q === "A" || q === "B");
+  return {
+    officialOk,
+    edgeScore: edge,
+    blockReason: officialOk ? null : `Edge ${edge} below send threshold (58).`,
+  };
+}
+
 export async function buildStrategyContext(args: {
   price: number;
   m5Bars: Bar[];
   m5EmaFast: number;
   m5Atr: number;
   m5Rsi: number;
+  /** Post M1/M5/M15 filter side — flat means not ready for an official ticket. */
   technicalSide: SignalSide;
+  /** M5 (or candidate) side used only for pullback/chase labelling while waiting. */
+  watchSide?: SignalSide;
+  h1Bars?: Bar[];
+  h1Supports?: boolean;
   now?: Date;
 }): Promise<StrategyContext> {
   const now = args.now ?? new Date();
@@ -219,24 +382,36 @@ export async function buildStrategyContext(args: {
   else if (atrPercentile <= 0.25) volRegime = "calm";
   rules.push(`M5 ATR regime ${volRegime} (pctl ${atrPercentile}).`);
 
+  const styleSide: SignalSide =
+    args.technicalSide !== "flat"
+      ? args.technicalSide
+      : args.watchSide && args.watchSide !== "flat"
+        ? args.watchSide
+        : inferTrendSide(args.m5EmaFast, args.price);
+
   const { style, pullbackAtr } = classifyEntryStyle({
-    side: args.technicalSide === "flat" ? inferTrendSide(args.m5EmaFast, args.price) : args.technicalSide,
+    side: styleSide,
     price: args.price,
     emaFast: args.m5EmaFast,
     atr14: args.m5Atr,
     rsi14: args.m5Rsi,
   });
-  // If technical side flat, entry style none unless we still want pullback watch on M5 trend
+  // Official path only scores style when technicalSide is live; otherwise label the watch.
   const entryStyle =
-    args.technicalSide === "flat" && style !== "pullback" ? "none" : style;
+    args.technicalSide === "flat" && style !== "pullback" && style !== "chase"
+      ? "none"
+      : style;
   rules.push(`Entry style ${entryStyle} (dist EMA12 ${pullbackAtr} ATR).`);
   rules.push(`Session ${sess.label}.`);
 
   let quality = 40;
-  if (htfBias !== "flat" && args.technicalSide === htfBias) {
+  if (args.technicalSide === "flat") {
+    quality -= 12;
+    rules.push("MTF not fully aligned yet (−).");
+  } else if (htfBias !== "flat" && args.technicalSide === htfBias) {
     quality += 22;
     rules.push("Aligned with daily trend (+).");
-  } else if (args.technicalSide !== "flat" && htfBias !== "flat" && args.technicalSide !== htfBias) {
+  } else if (htfBias !== "flat" && args.technicalSide !== htfBias) {
     quality -= 18;
     rules.push("Counter daily trend (−).");
   }
@@ -276,7 +451,26 @@ export async function buildStrategyContext(args: {
   }
 
   quality = Math.max(0, Math.min(100, Math.round(quality)));
+  const qLabel = qualityLabel(quality);
+  const swings = args.h1Bars
+    ? recentSwingLevels(args.h1Bars, 24)
+    : { swingHigh: null as number | null, swingLow: null as number | null };
+
+  const gate = evaluateOfficialGate({
+    technicalSide: args.technicalSide,
+    htfBias,
+    h1Supports: args.h1Supports ?? false,
+    entryStyle,
+    qualityLabel: qLabel,
+    quality,
+    session: sess.session,
+    volRegime,
+  });
+  if (gate.blockReason) rules.push(`Edge gate: ${gate.blockReason}`);
+  else rules.push(`Edge gate OPEN · score ${gate.edgeScore}.`);
+
   const preferWait =
+    !gate.officialOk ||
     entryStyle === "chase" ||
     sess.session === "quiet" ||
     (args.technicalSide !== "flat" &&
@@ -300,7 +494,12 @@ export async function buildStrategyContext(args: {
     m5Atr: round(args.m5Atr),
     atrPercentile,
     quality,
-    qualityLabel: qualityLabel(quality),
+    qualityLabel: qLabel,
+    edgeScore: gate.edgeScore,
+    officialOk: gate.officialOk,
+    officialBlockReason: gate.blockReason,
+    swingHigh: swings.swingHigh,
+    swingLow: swings.swingLow,
     preferWait,
     rulesApplied: rules,
     studyBlurb: STUDY_BLURB,

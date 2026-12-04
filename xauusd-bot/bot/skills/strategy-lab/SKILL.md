@@ -31,13 +31,23 @@ Our job: implement the **most robust, cost-aware** stack we can justify — not 
 - Fading every previous-day high/low
 - Martingale / grid / zone-recovery / news straddles (ruin risk)
 
-## Live quality grades
+## Live quality grades + official edge gate
 
-- **A** — HTF aligned + pullback + good session + news OK  
-- **B** — tradable continuation, smaller size  
+- **A** — HTF aligned + pullback + good session  
+- **B** — solid setup, standard/small size  
 - **C/F** — chase, quiet hours, counter-HTF → **WAIT**
 
-Tool: `get_strategy_study` for the study card + live grade.
+**Official BUY/SELL only when:**
+1. Quality A or B  
+2. Edge score ≥ 58  
+3. HTF daily bias agrees (no counter-trend tickets)  
+4. Entry style = pullback (continuation only if A + London/overlap)  
+5. News not in hard caution/conflict  
+6. Not quiet/rollover session  
+
+Otherwise ticket stays **WAIT** with provisional levels / upcoming watch.
+
+Tool: `get_strategy_study` for the study card + live grade + gate reason.
 
 ## 2026-12-04 session lessons
 

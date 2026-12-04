@@ -1,5 +1,9 @@
 import { computeSignal, fetchBars, type Signal, type SignalSide } from "./market.js";
-import { buildStrategyContext, type StrategyContext } from "./strategy.js";
+import {
+  buildStrategyContext,
+  computeRiskLevels,
+  type StrategyContext,
+} from "./strategy.js";
 
 export type TimeframeId = "M1" | "M5" | "M15" | "H1";
 
@@ -167,54 +171,62 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
     m5EmaFast: m5.signal.indicators.emaFast,
     m5Atr: atr,
     m5Rsi: m5.snap.rsi14,
-    technicalSide: side !== "flat" ? side : entrySide !== "flat" ? entrySide : m5.snap.side,
+    technicalSide: side,
+    watchSide: m5.snap.side,
+    h1Bars: h1.bars,
+    h1Supports,
   });
 
-  // Research filter: demote chase / low-quality / quiet session entries to WAIT + pullback watch.
-  if (
-    side !== "flat" &&
-    (strategy.entryStyle === "chase" ||
-      strategy.preferWait ||
-      strategy.qualityLabel === "F" ||
-      (strategy.htfBias !== "flat" &&
-        strategy.htfBias !== side &&
-        strategy.entryStyle !== "pullback"))
-  ) {
+  // Strict edge gate: only officialOk setups become live BUY/SELL sides.
+  if (side !== "flat" && !strategy.officialOk) {
     rationale.push(
-      `Strategy filter: quality ${strategy.qualityLabel} (${strategy.quality}) · style ${strategy.entryStyle} · ${strategy.sessionLabel} — wait for a cleaner pullback.`,
+      `Edge gate BLOCKED (score ${strategy.edgeScore}): ${strategy.officialBlockReason ?? "filters"} — holding ticket at WAIT.`,
     );
     side = "flat";
-    confidence = Math.min(confidence, 0.4);
+    confidence = Math.min(confidence, 0.42);
   } else if (side !== "flat") {
-    const qBoost = (strategy.quality - 50) / 200;
+    const qBoost = (strategy.edgeScore - 50) / 180;
     confidence = Math.max(0.2, Math.min(0.95, confidence + qBoost));
     rationale.push(
-      `Strategy quality ${strategy.qualityLabel} (${strategy.quality}) · ${strategy.entryStyle} · HTF ${strategy.htfBias} · ${strategy.sessionLabel}.`,
+      `Edge gate OPEN · score ${strategy.edgeScore} · Q${strategy.qualityLabel} · ${strategy.entryStyle} · HTF ${strategy.htfBias} · ${strategy.sessionLabel}.`,
     );
   }
 
   confidence = Math.max(0.2, Math.min(0.95, Math.round(confidence * 100) / 100));
-  rationale.push(...strategy.rulesApplied.slice(0, 3));
-  const stopDist = atr * 1.5;
-  const tpDist = atr * 2.2;
+  rationale.push(...strategy.rulesApplied.slice(0, 4));
+
   const levelsFor = (s: SignalSide) => {
-    if (s === "long") {
-      return {
-        stop: Math.round((price - stopDist) * 100) / 100,
-        takeProfit: Math.round((price + tpDist) * 100) / 100,
-      };
-    }
-    if (s === "short") {
-      return {
-        stop: Math.round((price + stopDist) * 100) / 100,
-        takeProfit: Math.round((price - tpDist) * 100) / 100,
-      };
-    }
-    return { stop: null as number | null, takeProfit: null as number | null };
+    const risk = computeRiskLevels({
+      side: s,
+      price,
+      atr14: atr,
+      qualityLabel: strategy.qualityLabel,
+      entryStyle: strategy.entryStyle === "none" ? "continuation" : strategy.entryStyle,
+      swingHigh: strategy.swingHigh,
+      swingLow: strategy.swingLow,
+    });
+    if (!risk) return { stop: null as number | null, takeProfit: null as number | null };
+    return { stop: risk.stop, takeProfit: risk.takeProfit };
   };
 
-  const suggestedStop = levelsFor(side).stop;
-  const suggestedTakeProfit = levelsFor(side).takeProfit;
+  const liveRisk =
+    side !== "flat"
+      ? computeRiskLevels({
+          side,
+          price,
+          atr14: atr,
+          qualityLabel: strategy.qualityLabel,
+          entryStyle: strategy.entryStyle === "none" ? "continuation" : strategy.entryStyle,
+          swingHigh: strategy.swingHigh,
+          swingLow: strategy.swingLow,
+        })
+      : null;
+  if (liveRisk) {
+    rationale.push(`Risk: SL/TP via ${liveRisk.method} · ${liveRisk.rMultiple}R.`);
+  }
+
+  const suggestedStop = liveRisk?.stop ?? null;
+  const suggestedTakeProfit = liveRisk?.takeProfit ?? null;
 
   let upcoming: UpcomingSetup | null = null;
   if (

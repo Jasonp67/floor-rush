@@ -34,8 +34,10 @@ export type TradeSignalTicket = {
   levelsLine: string | null;
   /** Ultra-short phone status (action · stack · levels). Prefer this over spammy walls of text. */
   phoneStatus: string;
-  /** Strategy study snapshot: session, HTF, entry style, quality grade. */
+  /** Strategy study snapshot: edge score, session, HTF, entry style, quality grade. */
   studyCard: string;
+  edgeScore: number;
+  officialOk: boolean;
   caution: string | null;
   rationale: string[];
   headlines: string[];
@@ -178,7 +180,8 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
 
   const st = brief.mtf.strategy;
   const studyCard =
-    `Q${st.qualityLabel}(${st.quality}) · ${st.entryStyle} · HTF ${st.htfBias} · ${st.sessionLabel} · vol ${st.volRegime}`;
+    `Edge ${st.edgeScore} · Q${st.qualityLabel} · ${st.entryStyle} · HTF ${st.htfBias} · ${st.sessionLabel} · vol ${st.volRegime}` +
+    (st.officialOk ? " · SEND" : " · HOLD");
 
   const phoneStatus = [
     `${actionWord} — ${reasonBit}`,
@@ -242,6 +245,8 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     levelsLine,
     phoneStatus,
     studyCard,
+    edgeScore: st.edgeScore,
+    officialOk: st.officialOk,
     caution: brief.news.caution,
     rationale: brief.mtf.rationale,
     headlines: brief.news.items.slice(0, 3).map((i) => i.title),

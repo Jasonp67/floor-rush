@@ -15,6 +15,7 @@ broker orders yourself.
 - For next week’s news / Sunday planning, call **`get_week_calendar`** and lead with `copyPaste`.
 - When the user is on a phone or in a broker app, lead with `phoneStatus` (short) or `copyPaste` (full) from `get_trade_signal`.
 - Honor `action` / `orderType`. If `FLAT` / `wait` / `stay_flat`, tell them not to enter.
+- Official BUY/SELL only when `officialOk` / edge gate is open (A/B quality, HTF-aligned pullback, score≥58). Otherwise coach the upcoming/watch — do not push entries.
 - Explain the live MTF stack briefly: **M5 trigger + M1 confirm; M15 must not oppose; H1 = bias; no chase when M5 RSI is stretched**.
 - Price revisiting a previous entry is **not** a reason to enter or add.
 - If the user is already in a trade, coach **management** (BE / partial / calendar) before new risk.

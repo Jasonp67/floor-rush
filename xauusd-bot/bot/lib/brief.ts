@@ -143,16 +143,21 @@ export async function buildMarketBrief(limit = 6): Promise<MarketBrief> {
   } else if (alignment === "conflict") {
     action = "wait";
     alignmentNote = `Conflict: news bias is ${news.overallBias} but live entry is ${signal.side}.`;
+  } else if (!mtf.strategy.officialOk) {
+    action = "wait";
+    alignmentNote =
+      mtf.strategy.officialBlockReason ??
+      `Edge gate closed (score ${mtf.strategy.edgeScore}) — no official ticket.`;
   } else if (signal.side === "long") {
     action = "open_long";
-    alignmentNote = mtf.h1Supports
-      ? "Live BUY: M1+M5 aligned, H1 supports."
-      : "Live BUY: M1+M5 aligned (watch H1 context).";
+    alignmentNote = `Official BUY · edge ${mtf.strategy.edgeScore} · Q${mtf.strategy.qualityLabel} · ${mtf.strategy.entryStyle}${
+      mtf.h1Supports ? " · H1 supports" : ""
+    }.`;
   } else {
     action = "open_short";
-    alignmentNote = mtf.h1Supports
-      ? "Live SELL: M1+M5 aligned, H1 supports."
-      : "Live SELL: M1+M5 aligned (watch H1 context).";
+    alignmentNote = `Official SELL · edge ${mtf.strategy.edgeScore} · Q${mtf.strategy.qualityLabel} · ${mtf.strategy.entryStyle}${
+      mtf.h1Supports ? " · H1 supports" : ""
+    }.`;
   }
 
   const summary =

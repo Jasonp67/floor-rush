@@ -60,12 +60,18 @@ const TOPIC_RULES: Array<{ topic: string; pattern: RegExp }> = [
 ];
 
 const BULLISH_PATTERNS: RegExp[] = [
-  /\b(rate cut|dovish|safe[- ]haven|risk[- ]off|geopolitical (risk|tensions?)|war|conflict|weak(er)? dollar|usd soft|inflation (hot|reaccelerat)|central bank (buy|buying|purchase)|etf inflow|gold (rall|surge|jump|soar|hit|record))\b/i,
+  /\b(rate cut|dovish|safe[- ]haven|risk[- ]off|geopolitical (risk|tensions?)|war|conflict|weak(er)? dollar|usd soft|inflation (hot|reaccelerat)|central bank (buy|buying|purchase)|etf inflow|gold (rall|surge|jump|soar|hit|record|rise|climb))\b/i,
 ];
 
 const BEARISH_PATTERNS: RegExp[] = [
-  /\b(rate hike|hawkish|strong(er)? dollar|usd firm|risk[- ]on|yields? (rise|climb|surge)|hot(ter)? growth|etf outflow|gold (fall|drop|slide|slump|plunge|sell))\b/i,
+  /\b(rate hike|hawkish|strong(er)? dollar|usd firm|risk[- ]on|yields? (rise|climb|surge)|hot(ter)? growth|etf outflow|gold (fall|drop|slide|slump|plunge|sell|weaken)|bullion (fall|drop|slide))\b/i,
 ];
+
+/** Explicit gold price direction in the headline — overrides soft geopolitics defaults. */
+const GOLD_PRICE_BULLISH =
+  /\bgold\b.{0,40}\b(rall(?:y|ies|ied)?|surge[sd]?|jump(?:s|ed)?|soar(?:s|ed)?|record|rise[sd]?|climb(?:s|ed)?|opens? higher|gains?)\b/i;
+const GOLD_PRICE_BEARISH =
+  /\bgold\b.{0,40}\b(fall(?:s|en)?|drop(?:s|ped)?|slide[sd]?|slump(?:s|ed)?|plunge[sd]?|sell(?:s|off)?|weaken(?:s|ed)?|opens? lower|hits? .{0,20}low)\b|\bbullion\b.{0,20}\b(fall|drop|slide)/i;
 
 function decodeXmlEntities(text: string): string {
   return text
@@ -133,8 +139,14 @@ export function classifyHeadline(title: string): {
 
   const bull = BULLISH_PATTERNS.some((p) => p.test(title));
   const bear = BEARISH_PATTERNS.some((p) => p.test(title));
+  const priceBull = GOLD_PRICE_BULLISH.test(title);
+  const priceBear = GOLD_PRICE_BEARISH.test(title);
+
   let bias: GoldBias = "unclear";
-  if (bull && bear) bias = "mixed";
+  // Price verbs in the title win over soft topic defaults (e.g. "gold weakens … Iran risks").
+  if (priceBull && !priceBear) bias = "bullish";
+  else if (priceBear && !priceBull) bias = "bearish";
+  else if (bull && bear) bias = "mixed";
   else if (bull) bias = "bullish";
   else if (bear) bias = "bearish";
   else if (topics.includes("geopolitics")) bias = "bullish";

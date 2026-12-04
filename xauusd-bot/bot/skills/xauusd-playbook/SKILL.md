@@ -1,24 +1,25 @@
 ---
 name: xauusd-playbook
-description: How to run the XAUUSD paper-trading workflow — news, quote, signal, size, trade, and report. Use when the user asks to trade gold, check XAUUSD, or manage the paper account.
+description: How to run the XAUUSD paper-trading workflow — market brief, size, trade, and report. Use when the user asks to trade gold, check XAUUSD, or manage the paper account.
 ---
 
 # XAUUSD paper playbook
 
 ## Default flow
 
-1. Call `get_news` (Fed/USD/inflation/jobs/geopolitics drivers).
-2. Call `get_quote`.
-3. Call `get_signal` (hourly bars).
-4. Combine:
-   - If `caution` is set → warn and cut size or wait.
-   - If `overallBias` conflicts with signal `side` → prefer flat / ask before opening.
-   - If news and signal agree → proceed with normal size.
-5. If the user wants a trade and signal side is not `flat`:
-   - Suggest 0.5–2.0 oz unless they specify size (0.25–0.5 oz when caution is on).
-   - Pass `stopLoss` / `takeProfit` from the signal when present.
+1. Call `get_market_brief` (preferred one-shot: news + quote + signal).
+2. Read `action`, `alignment`, `size.suggestedOunces`, and `caution`.
+3. If `action` is `wait` or `stay_flat`, explain why and do not open unless the user overrides.
+4. If `action` is `open_long` or `open_short` and the user wants a trade:
+   - Use `size.suggestedOunces` (or the user’s size if they name one).
+   - Pass `stopLoss` / `takeProfit` from `signal` when present.
    - Call `paper_trade` with `action: "open"`.
-6. Call `get_portfolio` and summarize equity and open risk.
+5. Call `get_portfolio` and summarize equity and open risk.
+
+## Fallback (if brief fails)
+
+1. `get_news` → `get_quote` → `get_signal`
+2. Same conflict / caution rules as the brief
 
 ## News topics that matter for XAUUSD
 
@@ -31,14 +32,9 @@ description: How to run the XAUUSD paper-trading workflow — news, quote, signa
 ## Sizing
 
 - Default start cash is $10,000 virtual USD.
-- Cap a single open at 50 oz (tool enforced). Prefer small size first.
+- Prefer the brief’s suggested ounces.
+- Cap a single open at 50 oz (tool enforced).
 - Do not open a second position in the same direction without the user asking.
-
-## Flat / conflicting signal
-
-- If side is `flat`, do not open. Offer to watch or reset.
-- If RSI is extreme against the trend, warn and ask before opening.
-- If news bias fights the technical side, say so explicitly.
 
 ## Close / reset
 

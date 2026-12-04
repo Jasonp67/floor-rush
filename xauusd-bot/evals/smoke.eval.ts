@@ -23,5 +23,16 @@ export default defineEval({
         t.calledTool("get_news");
       },
     },
+    {
+      id: "brief",
+      description: "Asks whether to trade and uses get_market_brief.",
+      async test(t) {
+        await t.send(
+          "Should I paper-trade XAUUSD right now? Use your market brief tool.",
+        );
+        t.succeeded();
+        t.calledTool("get_market_brief");
+      },
+    },
   ],
 });

@@ -7,5 +7,5 @@ import { defineSchedule } from "@grok/agent-sdk/schedules";
 export default defineSchedule({
   cron: "0 8 * * 1-5",
   markdown:
-    "Run a short XAUUSD morning brief for paper trading: call get_news, get_quote, and get_signal. Summarize (1) top gold-moving headlines and overallBias/caution, (2) price, (3) signal side/confidence/stop/take-profit, and (4) whether news and tech agree. Keep it paper-only — not financial advice.",
+    "Run a short XAUUSD morning brief for paper trading: call get_market_brief, then summarize price, top news drivers/overallBias/caution, signal side/confidence, alignment, recommended action and size, and stops. Keep it paper-only — not financial advice.",
 });

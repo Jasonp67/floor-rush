@@ -15,6 +15,17 @@ export type TfSnapshot = {
   rationale: string[];
 };
 
+export type UpcomingSetup = {
+  ready: boolean;
+  side: SignalSide;
+  label: string;
+  watchFor: string;
+  invalidateIf: string;
+  provisionalEntry: number;
+  provisionalStop: number | null;
+  provisionalTakeProfit: number | null;
+};
+
 export type MtfSetup = {
   frames: TfSnapshot[];
   /** Higher-timeframe context from H1. */
@@ -35,6 +46,8 @@ export type MtfSetup = {
   price: number;
   stackLine: string;
   rationale: string[];
+  /** Forming setup to watch before M1 confirms (or next candidate). */
+  upcoming: UpcomingSetup | null;
   /** Primary signal object used by brief/ticket (M5 levels + entry side). */
   primary: Signal & { barsUsed: number; interval: string };
 };
@@ -140,18 +153,65 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   const atr = m5.signal.indicators.atr14;
   const stopDist = atr * 1.5;
   const tpDist = atr * 2.2;
-  const suggestedStop =
-    side === "long"
-      ? Math.round((price - stopDist) * 100) / 100
-      : side === "short"
-        ? Math.round((price + stopDist) * 100) / 100
-        : null;
-  const suggestedTakeProfit =
-    side === "long"
-      ? Math.round((price + tpDist) * 100) / 100
-      : side === "short"
-        ? Math.round((price - tpDist) * 100) / 100
-        : null;
+  const levelsFor = (s: SignalSide) => {
+    if (s === "long") {
+      return {
+        stop: Math.round((price - stopDist) * 100) / 100,
+        takeProfit: Math.round((price + tpDist) * 100) / 100,
+      };
+    }
+    if (s === "short") {
+      return {
+        stop: Math.round((price + stopDist) * 100) / 100,
+        takeProfit: Math.round((price - tpDist) * 100) / 100,
+      };
+    }
+    return { stop: null as number | null, takeProfit: null as number | null };
+  };
+
+  const suggestedStop = levelsFor(side).stop;
+  const suggestedTakeProfit = levelsFor(side).takeProfit;
+
+  let upcoming: UpcomingSetup | null = null;
+  if (side === "flat" && m5.snap.side !== "flat") {
+    const candidate = m5.snap.side;
+    const m15Blocks = m15.snap.side !== "flat" && m15.snap.side !== candidate;
+    const lv = levelsFor(candidate);
+    if (m15Blocks) {
+      upcoming = {
+        ready: false,
+        side: candidate,
+        label: `Forming ${candidate === "long" ? "BUY" : "SELL"} blocked by M15`,
+        watchFor: `M15 to stop opposing (now ${m15.snap.side}) and M1 to flip ${candidate}`,
+        invalidateIf: `M5 flips away from ${candidate} or M1 trend keeps fighting`,
+        provisionalEntry: price,
+        provisionalStop: lv.stop,
+        provisionalTakeProfit: lv.takeProfit,
+      };
+    } else if (m1.snap.side !== candidate) {
+      upcoming = {
+        ready: false,
+        side: candidate,
+        label: `Upcoming ${candidate === "long" ? "BUY" : "SELL"} — waiting M1 confirm`,
+        watchFor: `M1 flip to ${candidate} (M5 already ${candidate}; M15 OK)`,
+        invalidateIf: `M5 flips to flat/${candidate === "long" ? "short" : "long"} before M1 confirms`,
+        provisionalEntry: price,
+        provisionalStop: lv.stop,
+        provisionalTakeProfit: lv.takeProfit,
+      };
+    }
+  } else if (side === "flat" && m5.snap.side === "flat") {
+    upcoming = {
+      ready: false,
+      side: "flat",
+      label: "No live setup yet",
+      watchFor: "M5 to print a clear long/short trigger, then M1 confirm",
+      invalidateIf: "n/a",
+      provisionalEntry: price,
+      provisionalStop: null,
+      provisionalTakeProfit: null,
+    };
+  }
 
   const frames = settled.map((s) => s.snap);
   const stackLine = frames.map((f) => `${f.tf}:${biasLabel(f.side)}`).join(" ");
@@ -184,6 +244,7 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
     price,
     stackLine,
     rationale,
+    upcoming,
     primary,
   };
 }

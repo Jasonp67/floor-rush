@@ -28,6 +28,8 @@ export type TradeSignalTicket = {
   strategy: string;
   /** Compact M1/M5/M15/H1 stack line. */
   mtfStack: string;
+  /** Forming setup to watch before entry confirms. */
+  upcomingSetup: string | null;
   caution: string | null;
   rationale: string[];
   headlines: string[];
@@ -98,6 +100,20 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     )
     .join("\n");
 
+  const up = brief.mtf.upcoming;
+  const upcomingSetup = up
+    ? [
+        up.label,
+        `Watch: ${up.watchFor}`,
+        `Invalidate: ${up.invalidateIf}`,
+        up.provisionalStop != null
+          ? `If triggered ~${up.provisionalEntry} | SL ${up.provisionalStop} | TP ${up.provisionalTakeProfit}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" | ")
+    : null;
+
   const lines = [
     `XAUUSD ${orderType}`,
     entry != null ? `Entry ~ ${entry}` : "No entry (flat/wait)",
@@ -109,6 +125,9 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     `MTF: ${brief.mtf.stackLine}`,
     frameLines,
     "",
+    upcomingSetup ? "UPCOMING SETUP" : null,
+    upcomingSetup,
+    upcomingSetup ? "" : null,
     `BIAS: tech ${techBias} | news ${brief.news.overallBias} | combined ${combinedBias}`,
     summary,
     "",
@@ -140,6 +159,7 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     biasSummary: summary,
     strategy: `${STRATEGY_BLURB} ${strategyWhy} ${sizeWhy}`,
     mtfStack: brief.mtf.stackLine,
+    upcomingSetup,
     caution: brief.news.caution,
     rationale: brief.mtf.rationale,
     headlines: brief.news.items.slice(0, 3).map((i) => i.title),

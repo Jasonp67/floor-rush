@@ -5,13 +5,13 @@ description: How to run the XAUUSD paper-trading workflow — market brief, size
 
 # XAUUSD paper playbook
 
-## Multi-timeframe setup
+## Multi-timeframe setup (live entry)
 
-- **H1** = bias / direction  
-- **M15** = structure (must agree with H1)  
-- **M5** = trigger (must agree to take a trade)  
-- **M1** = entry timing (ideal agree; else pullback entry, smaller size)  
-- SL/TP from **M15 ATR**
+- **M5** = trigger (must be long or short)  
+- **M1** = confirm (must match M5 to send a live BUY/SELL)  
+- **M15** = must not oppose (same side or flat OK)  
+- **H1** = bias context (support = better; oppose = smaller scalp)  
+- SL/TP from **M5 ATR** (tighter for live entries)
 
 ## Default flow
 

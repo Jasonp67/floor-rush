@@ -37,9 +37,8 @@ export type TradeSignalTicket = {
 };
 
 const STRATEGY_BLURB =
-  "Strategy (MTF): H1 = bias, M15 = structure, M5 = trigger, M1 = entry timing. " +
-  "Need H1+M15+M5 aligned to trade; M1 ideally agrees (else enter on M1 pullback). " +
-  "EMA12/EMA26 + RSI14 on each TF; SL/TP from M15 ATR (~1.5x / ~2.5x). " +
+  "Strategy (live entry): M5 trigger + M1 confirm to get in; M15 must not oppose; H1 is bias context. " +
+  "EMA12/EMA26 + RSI14 on each TF; SL/TP from M5 ATR (~1.5x / ~2.2x) for tighter live entries. " +
   "News (Fed/USD/inflation/jobs/geopolitics) must not fight the side.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {
@@ -63,7 +62,7 @@ function biasSummary(
   const ind = brief.signal.indicators;
   const parts = [
     `MTF ${brief.mtf.stackLine}`,
-    `Tech ${tech} (M15 EMA12 ${ind.emaFast} vs EMA26 ${ind.emaSlow}, RSI ${ind.rsi14})`,
+    `Tech ${tech} (M5 EMA12 ${ind.emaFast} vs EMA26 ${ind.emaSlow}, RSI ${ind.rsi14})`,
     `News ${brief.news.overallBias}` +
       (brief.news.drivers.length ? ` [${brief.news.drivers.slice(0, 3).join(", ")}]` : ""),
     `Combined ${combined}`,

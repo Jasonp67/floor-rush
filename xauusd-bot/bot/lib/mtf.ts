@@ -17,15 +17,17 @@ export type TfSnapshot = {
 
 export type MtfSetup = {
   frames: TfSnapshot[];
-  /** Direction from H1 (bias). */
+  /** Higher-timeframe context from H1. */
   biasSide: SignalSide;
-  /** True when H1 + M15 agree on long or short. */
+  /** True when M15 agrees with the M5/M1 entry side (or is flat). */
   structureAligned: boolean;
-  /** True when M5 also agrees with bias. */
+  /** True when M5 has a directional side. */
   triggerAligned: boolean;
-  /** True when M1 also agrees with bias. */
+  /** True when M1 agrees with M5. */
   entryAligned: boolean;
-  /** Final technical side after MTF filter. */
+  /** True when H1 agrees with the entry side. */
+  h1Supports: boolean;
+  /** Final technical side after M1/M5 entry filter. */
   side: SignalSide;
   confidence: number;
   suggestedStop: number | null;
@@ -33,7 +35,7 @@ export type MtfSetup = {
   price: number;
   stackLine: string;
   rationale: string[];
-  /** Primary signal object used by brief/ticket (M15 levels + MTF side). */
+  /** Primary signal object used by brief/ticket (M5 levels + entry side). */
   primary: Signal & { barsUsed: number; interval: string };
 };
 
@@ -50,6 +52,13 @@ function biasLabel(side: SignalSide): string {
   return "flat";
 }
 
+/**
+ * Live/entry-focused MTF:
+ * - M5 + M1 must agree to take a trade (get in on the move)
+ * - M15 must not oppose (same side or flat OK)
+ * - H1 is context: support = full size confidence; oppose = counter-trend scalp note
+ * - SL/TP from M5 ATR (tighter, matches LTF entries)
+ */
 export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   const settled = await Promise.all(
     TF_SPECS.map(async (spec) => {
@@ -81,10 +90,13 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   const m1 = byTf.M1!;
 
   const biasSide = h1.snap.side;
+  const triggerAligned = m5.snap.side !== "flat";
+  const entryAligned = triggerAligned && m1.snap.side === m5.snap.side;
+  const entrySide: SignalSide = entryAligned ? m5.snap.side : "flat";
   const structureAligned =
-    biasSide !== "flat" && m15.snap.side === biasSide;
-  const triggerAligned = structureAligned && m5.snap.side === biasSide;
-  const entryAligned = triggerAligned && m1.snap.side === biasSide;
+    entrySide !== "flat" &&
+    (m15.snap.side === entrySide || m15.snap.side === "flat");
+  const h1Supports = entrySide !== "flat" && h1.snap.side === entrySide;
 
   const rationale: string[] = [];
   rationale.push(
@@ -94,33 +106,40 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   let side: SignalSide = "flat";
   let confidence = 0.35;
 
-  if (biasSide === "flat") {
-    rationale.push("H1 bias is flat — no multi-timeframe trade.");
-  } else if (!structureAligned) {
-    rationale.push(`H1 is ${biasSide} but M15 does not confirm — wait for structure.`);
-  } else if (!triggerAligned) {
-    rationale.push(`H1+M15 agree ${biasSide}, M5 not ready — wait for M5 trigger.`);
+  if (!triggerAligned) {
+    rationale.push("M5 is flat — no live entry trigger yet.");
   } else if (!entryAligned) {
-    // Allow trade when H1+M15+M5 agree; M1 lag = enter on pullback note, slightly lower conf
-    side = biasSide;
-    confidence = Math.min(h1.snap.confidence, m15.snap.confidence, m5.snap.confidence) - 0.05;
     rationale.push(
-      `H1+M15+M5 agree ${biasSide}; M1 not aligned yet — entry on M1 pullback in trend.`,
+      `M5 is ${m5.snap.side} but M1 is ${m1.snap.side} — wait for M1 to confirm so you can get in cleanly.`,
+    );
+  } else if (!structureAligned) {
+    rationale.push(
+      `M1+M5 agree ${entrySide}, but M15 is opposing (${m15.snap.side}) — skip / wait.`,
     );
   } else {
-    side = biasSide;
-    confidence =
-      (h1.snap.confidence + m15.snap.confidence + m5.snap.confidence + m1.snap.confidence) / 4;
-    rationale.push(`Full alignment H1/M15/M5/M1 on ${biasSide}.`);
+    side = entrySide;
+    confidence = (m5.snap.confidence + m1.snap.confidence) / 2;
+    if (m15.snap.side === entrySide) confidence += 0.08;
+    if (h1Supports) {
+      confidence += 0.07;
+      rationale.push(`Live entry ${entrySide}: M1+M5 aligned, M15 OK, H1 supports.`);
+    } else if (biasSide !== "flat" && biasSide !== entrySide) {
+      confidence -= 0.12;
+      rationale.push(
+        `Live entry ${entrySide}: M1+M5 aligned (counter H1 ${biasSide}) — smaller / quicker scalp only.`,
+      );
+    } else {
+      rationale.push(`Live entry ${entrySide}: M1+M5 aligned; H1 flat — trade the lower TFs.`);
+    }
   }
 
   confidence = Math.max(0.2, Math.min(0.95, Math.round(confidence * 100) / 100));
 
-  // Stops from M15 ATR (matches phone M15 trading), direction from MTF side.
+  // Tighter stops from M5 ATR for live LTF entries.
   const price = m1.signal.price;
-  const atr = m15.signal.indicators.atr14;
+  const atr = m5.signal.indicators.atr14;
   const stopDist = atr * 1.5;
-  const tpDist = atr * 2.5;
+  const tpDist = atr * 2.2;
   const suggestedStop =
     side === "long"
       ? Math.round((price - stopDist) * 100) / 100
@@ -135,9 +154,7 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
         : null;
 
   const frames = settled.map((s) => s.snap);
-  const stackLine = frames
-    .map((f) => `${f.tf}:${biasLabel(f.side)}`)
-    .join(" ");
+  const stackLine = frames.map((f) => `${f.tf}:${biasLabel(f.side)}`).join(" ");
 
   const primary: Signal & { barsUsed: number; interval: string } = {
     symbol: "XAUUSD",
@@ -145,12 +162,12 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
     confidence,
     price,
     asOf: m1.signal.asOf,
-    rationale: [...rationale, ...m15.signal.rationale.slice(0, 2)],
-    indicators: m15.signal.indicators,
+    rationale: [...rationale, ...m5.signal.rationale.slice(0, 2)],
+    indicators: m5.signal.indicators,
     suggestedStop,
     suggestedTakeProfit,
-    barsUsed: m15.snap.barsUsed,
-    interval: "mtf:H1+M15+M5+M1",
+    barsUsed: m5.snap.barsUsed,
+    interval: "mtf:live-M1+M5",
   };
 
   return {
@@ -159,6 +176,7 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
     structureAligned,
     triggerAligned,
     entryAligned,
+    h1Supports,
     side,
     confidence,
     suggestedStop,

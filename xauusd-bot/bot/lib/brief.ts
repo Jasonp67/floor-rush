@@ -59,25 +59,25 @@ export function planSize(args: {
   }
   if (!args.entryAligned) {
     return {
-      suggestedOunces: 0.5,
-      reason: "H1/M15/M5 aligned but M1 lagging — half size on pullback entry.",
+      suggestedOunces: 0,
+      reason: "Waiting for M1 to confirm M5 — no entry yet.",
     };
   }
   if (args.alignment === "agree" && args.confidence >= 0.7) {
     return {
-      suggestedOunces: 1.5,
-      reason: "Full MTF + news agreement with a strong signal.",
+      suggestedOunces: 1,
+      reason: "M1+M5 entry with news agreement.",
     };
   }
   if (args.alignment === "agree") {
     return {
-      suggestedOunces: 1,
-      reason: "MTF and news agree.",
+      suggestedOunces: 0.75,
+      reason: "M1+M5 entry; news supportive.",
     };
   }
   return {
-    suggestedOunces: 0.75,
-    reason: "Neutral news backdrop with MTF setup — standard small size.",
+    suggestedOunces: 0.5,
+    reason: "Live M1+M5 entry — standard small size.",
   };
 }
 
@@ -106,34 +106,29 @@ export async function buildMarketBrief(limit = 6): Promise<MarketBrief> {
   let alignmentNote = "No clear combined edge.";
 
   if (signal.side === "flat") {
-    action = "stay_flat";
-    alignmentNote = mtf.rationale[0] ?? "Multi-timeframe stack is not aligned.";
-    if (!mtf.structureAligned && mtf.biasSide !== "flat") {
-      action = "wait";
-      alignmentNote = `H1 bias ${mtf.biasSide} but M15 not confirmed — wait.`;
-    } else if (mtf.structureAligned && !mtf.triggerAligned) {
-      action = "wait";
-      alignmentNote = `H1+M15 ${mtf.biasSide}, waiting for M5 trigger.`;
-    }
+    action = "wait";
+    alignmentNote =
+      mtf.rationale.find((r) => r.includes("wait") || r.includes("flat") || r.includes("opposing")) ??
+      "Waiting for M1+M5 live entry alignment.";
   } else if (news.caution && alignment === "conflict") {
     action = "wait";
-    alignmentNote = "Wait: caution headlines conflict with the MTF technical side.";
+    alignmentNote = "Wait: caution headlines conflict with the live M1/M5 side.";
   } else if (news.caution) {
     action = "wait";
     alignmentNote = "Wait or tiny probe: elevated Fed/jobs/inflation/geopolitics headlines.";
   } else if (alignment === "conflict") {
     action = "wait";
-    alignmentNote = `Conflict: news bias is ${news.overallBias} but MTF is ${signal.side}.`;
+    alignmentNote = `Conflict: news bias is ${news.overallBias} but live entry is ${signal.side}.`;
   } else if (signal.side === "long") {
     action = "open_long";
-    alignmentNote = mtf.entryAligned
-      ? "MTF aligned long (H1/M15/M5/M1)."
-      : "MTF long on H1/M15/M5 — enter on M1 pullback.";
+    alignmentNote = mtf.h1Supports
+      ? "Live BUY: M1+M5 aligned, H1 supports."
+      : "Live BUY: M1+M5 aligned (watch H1 context).";
   } else {
     action = "open_short";
-    alignmentNote = mtf.entryAligned
-      ? "MTF aligned short (H1/M15/M5/M1)."
-      : "MTF short on H1/M15/M5 — enter on M1 pullback.";
+    alignmentNote = mtf.h1Supports
+      ? "Live SELL: M1+M5 aligned, H1 supports."
+      : "Live SELL: M1+M5 aligned (watch H1 context).";
   }
 
   const summary =

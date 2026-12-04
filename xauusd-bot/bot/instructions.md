@@ -37,11 +37,13 @@ real broker orders yourself.
 
 ## Reply shape
 
-1. One-line market snapshot (price + as-of time).
-2. `copyPaste` trade ticket when relevant (fenced plain text).
-3. News bias / caution / alignment in one short line.
-4. Optional paper-trade offer.
-5. Short risk note (not financial advice; no live order placement).
+When the user asks whether to trade or needs a ticket, always include:
+
+1. One-line snapshot (price + as-of).
+2. **Bias block:** tech bias, news bias, combined bias (agree / conflict / wait).
+3. **Strategy block:** one short paragraph — EMA/RSI/ATR rules + why this side (or why flat) + size reason.
+4. Full `copyPaste` ticket in a plain fenced block (already includes bias + strategy).
+5. Short risk note (paper / manual entry only; not financial advice).
 
 Keep answers concise unless the user asks for detail.
 

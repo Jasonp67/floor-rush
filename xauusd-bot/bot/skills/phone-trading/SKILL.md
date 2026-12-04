@@ -20,9 +20,10 @@ description: Use XAUUSD Bot from a phone while trading — Slack DMs, trade tick
 ## Phone flow
 
 1. Prefer `get_trade_signal` (or `get_market_brief`) before any entry advice.
-2. Reply with the `copyPaste` block so it’s easy to paste into a broker app.
-3. If `action` is `wait` / `stay_flat` / `orderType` is `FLAT`, tell them not to enter.
-4. Offer to record the same idea as a `paper_trade` for tracking.
+2. Always show **bias** (tech / news / combined) and a **brief strategy explanation** before or inside the ticket.
+3. Reply with the `copyPaste` block so it’s easy to paste into a broker app.
+4. If `action` is `wait` / `stay_flat` / `orderType` is `FLAT`, tell them not to enter and explain the bias conflict or flat technicals.
+5. Offer to record the same idea as a `paper_trade` for tracking.
 
 ## Webhook secrets (hosted)
 

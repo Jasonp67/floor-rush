@@ -70,3 +70,9 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - Pullback-first alerts (ping when style flips chase→pullback)
 - Optional H1 Donchian/trail study mode (slower swing tickets)
 - Journal paper vs discretionary fills weekly with calendar
+
+
+### 2026-12-04 ~22:00 Europe/Dublin
+- Live: M5 flat + quiet session was sometimes labelled 'chase' from inferred side, which is noisy.
+- Shipped: if technicalSide is flat and watchSide is flat, entry style now stays **none** (no synthetic trend inference).
+- Effect: cleaner WAIT explanations ("no technical side / quiet") and less false chase language overnight.

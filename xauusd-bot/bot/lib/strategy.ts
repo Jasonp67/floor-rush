@@ -387,7 +387,7 @@ export async function buildStrategyContext(args: {
       ? args.technicalSide
       : args.watchSide && args.watchSide !== "flat"
         ? args.watchSide
-        : inferTrendSide(args.m5EmaFast, args.price);
+        : "flat";
 
   const { style, pullbackAtr } = classifyEntryStyle({
     side: styleSide,

@@ -30,6 +30,8 @@ export type TradeSignalTicket = {
   mtfStack: string;
   /** Forming setup to watch before entry confirms. */
   upcomingSetup: string | null;
+  /** Always-on levels line for live monitor (even when news blocks the official BUY/SELL). */
+  levelsLine: string | null;
   caution: string | null;
   rationale: string[];
   headlines: string[];
@@ -82,9 +84,29 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
         ? "SELL"
         : "FLAT";
   const volumeOz = brief.size.suggestedOunces;
-  const entry = orderType === "FLAT" ? null : brief.quote.price;
-  const stopLoss = orderType === "FLAT" ? null : brief.signal.suggestedStop;
-  const takeProfit = orderType === "FLAT" ? null : brief.signal.suggestedTakeProfit;
+  const techSide = brief.mtf.side;
+  const up = brief.mtf.upcoming;
+
+  // Always publish levels when we have a tech side or an upcoming candidate —
+  // even if news keeps the official orderType at FLAT.
+  let entry: number | null = null;
+  let stopLoss: number | null = null;
+  let takeProfit: number | null = null;
+  if (techSide === "long" || techSide === "short") {
+    entry = brief.quote.price;
+    stopLoss = brief.signal.suggestedStop;
+    takeProfit = brief.signal.suggestedTakeProfit;
+  } else if (up && up.side !== "flat" && up.provisionalStop != null) {
+    entry = up.provisionalEntry;
+    stopLoss = up.provisionalStop;
+    takeProfit = up.provisionalTakeProfit;
+  }
+
+  const levelsLine =
+    entry != null && stopLoss != null && takeProfit != null
+      ? `Entry ~ ${entry} | SL ${stopLoss} | TP ${takeProfit}`
+      : null;
+
   const techBias = techBiasFrom(brief.signal.side);
   const combinedBias = combinedBiasFrom(brief);
   const summary = biasSummary(brief, techBias, combinedBias);
@@ -100,8 +122,7 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     )
     .join("\n");
 
-  const up = brief.mtf.upcoming;
-  const upcomingSetup = up
+  let upcomingSetup = up
     ? [
         up.label,
         `Watch: ${up.watchFor}`,
@@ -114,18 +135,27 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
         .join(" | ")
     : null;
 
+  // Tech ready but news/caution blocked the official BUY/SELL — still show levels.
+  if (!upcomingSetup && (techSide === "long" || techSide === "short") && orderType === "FLAT") {
+    upcomingSetup = [
+      `Tech ${techSide === "long" ? "BUY" : "SELL"} ready — official WAIT (${brief.alignmentNote})`,
+      levelsLine,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+  }
+
   const lines = [
     `XAUUSD ${orderType}`,
-    entry != null ? `Entry ~ ${entry}` : "No entry (flat/wait)",
-    stopLoss != null ? `SL ${stopLoss}` : null,
-    takeProfit != null ? `TP ${takeProfit}` : null,
+    levelsLine ?? "No entry levels yet",
+    entry != null && orderType === "FLAT" ? "(Levels = live tech setup; official ticket still WAIT)" : null,
     `Size ${volumeOz} oz (~${(volumeOz / 100).toFixed(3)} lots) — ${sizeWhy}`,
     `Conf ${brief.signal.confidence} | Action ${brief.action}`,
     "",
     `MTF: ${brief.mtf.stackLine}`,
     frameLines,
     "",
-    upcomingSetup ? "UPCOMING SETUP" : null,
+    upcomingSetup ? "UPCOMING / LEVELS" : null,
     upcomingSetup,
     upcomingSetup ? "" : null,
     `BIAS: tech ${techBias} | news ${brief.news.overallBias} | combined ${combinedBias}`,
@@ -160,6 +190,7 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     strategy: `${STRATEGY_BLURB} ${strategyWhy} ${sizeWhy}`,
     mtfStack: brief.mtf.stackLine,
     upcomingSetup,
+    levelsLine,
     caution: brief.news.caution,
     rationale: brief.mtf.rationale,
     headlines: brief.news.items.slice(0, 3).map((i) => i.title),

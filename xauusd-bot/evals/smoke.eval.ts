@@ -45,5 +45,16 @@ export default defineEval({
         t.calledTool("get_trade_signal");
       },
     },
+    {
+      id: "week-calendar",
+      description: "Asks for next week's gold news calendar and uses get_week_calendar.",
+      async test(t) {
+        await t.send(
+          "Show me next week's XAUUSD news calendar with Dublin times. Use your week calendar tool.",
+        );
+        t.succeeded();
+        t.calledTool("get_week_calendar");
+      },
+    },
   ],
 });

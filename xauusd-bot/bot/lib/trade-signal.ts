@@ -32,6 +32,8 @@ export type TradeSignalTicket = {
   upcomingSetup: string | null;
   /** Always-on levels line for live monitor (even when news blocks the official BUY/SELL). */
   levelsLine: string | null;
+  /** Ultra-short phone status (action · stack · levels). Prefer this over spammy walls of text. */
+  phoneStatus: string;
   caution: string | null;
   rationale: string[];
   headlines: string[];
@@ -41,9 +43,9 @@ export type TradeSignalTicket = {
 };
 
 const STRATEGY_BLURB =
-  "Strategy (live entry): M5 trigger + M1 confirm to get in; M15 must not oppose; H1 is bias context. " +
-  "EMA12/EMA26 + RSI14 on each TF; SL/TP from M5 ATR (~1.5x / ~2.2x) for tighter live entries. " +
-  "News (Fed/USD/inflation/jobs/geopolitics) must not fight the side.";
+  "Strategy (live entry): M5 trigger + M1 confirm; M15 must not oppose; H1 = bias. " +
+  "EMA12/EMA26 + RSI14; skip chase if M5 RSI≥70 long / ≤30 short. SL/TP from M5 ATR (~1.5x / ~2.2x). " +
+  "News must not fight the side. Manage open trades (BE/partial) — do not re-enter just because price tagged a prior entry.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {
   if (side === "long") return "bullish";
@@ -145,6 +147,41 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
       .join(" | ");
   }
 
+  const actionWord =
+    orderType === "BUY" || orderType === "SELL"
+      ? orderType
+      : brief.action === "wait"
+        ? "WAIT"
+        : "FLAT";
+  const reasonBit =
+    orderType !== "FLAT"
+      ? brief.alignmentNote
+      : upcomingSetup?.includes("Stretched")
+        ? "stretched — wait pullback"
+        : upcomingSetup?.includes("Tech")
+          ? "tech ready · official WAIT"
+          : upcomingSetup?.includes("Upcoming")
+            ? "need M1 confirm"
+            : upcomingSetup?.includes("No live")
+              ? "no live setup"
+              : brief.alignmentNote;
+
+  const dublinClock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Dublin",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(brief.asOf));
+
+  const phoneStatus = [
+    `${actionWord} — ${reasonBit}`,
+    brief.mtf.stackLine,
+    levelsLine,
+    `(${dublinClock} Europe/Dublin)`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   const lines = [
     `XAUUSD ${orderType}`,
     levelsLine ?? "No entry levels yet",
@@ -191,6 +228,7 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     mtfStack: brief.mtf.stackLine,
     upcomingSetup,
     levelsLine,
+    phoneStatus,
     caution: brief.news.caution,
     rationale: brief.mtf.rationale,
     headlines: brief.news.items.slice(0, 3).map((i) => i.title),

@@ -110,6 +110,10 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
     entrySide !== "flat" &&
     (m15.snap.side === entrySide || m15.snap.side === "flat");
   const h1Supports = entrySide !== "flat" && h1.snap.side === entrySide;
+  /** Chase filter: long into RSI≥70 or short into RSI≤30 is stretched. */
+  const stretchLong = entrySide === "long" && m5.snap.rsi14 >= 70;
+  const stretchShort = entrySide === "short" && m5.snap.rsi14 <= 30;
+  const stretched = stretchLong || stretchShort;
 
   const rationale: string[] = [];
   rationale.push(
@@ -128,6 +132,10 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   } else if (!structureAligned) {
     rationale.push(
       `M1+M5 agree ${entrySide}, but M15 is opposing (${m15.snap.side}) — skip / wait.`,
+    );
+  } else if (stretched) {
+    rationale.push(
+      `M1+M5 agree ${entrySide} but M5 RSI ${m5.snap.rsi14} is stretched — wait for a pullback/cool-off, do not chase a previous entry print.`,
     );
   } else {
     side = entrySide;
@@ -173,7 +181,20 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   const suggestedTakeProfit = levelsFor(side).takeProfit;
 
   let upcoming: UpcomingSetup | null = null;
-  if (side === "flat" && m5.snap.side !== "flat") {
+  if (side === "flat" && stretched && entryAligned && structureAligned) {
+    const candidate = entrySide;
+    const lv = levelsFor(candidate);
+    upcoming = {
+      ready: false,
+      side: candidate,
+      label: `Stretched ${candidate === "long" ? "BUY" : "SELL"} — wait pullback`,
+      watchFor: `M5 RSI cool from ${m5.snap.rsi14} while M1+M5 stay ${candidate}`,
+      invalidateIf: `M5 flips away from ${candidate} or RSI extreme resolves via a sharp reversal`,
+      provisionalEntry: price,
+      provisionalStop: lv.stop,
+      provisionalTakeProfit: lv.takeProfit,
+    };
+  } else if (side === "flat" && m5.snap.side !== "flat") {
     const candidate = m5.snap.side;
     const m15Blocks = m15.snap.side !== "flat" && m15.snap.side !== candidate;
     const lv = levelsFor(candidate);

@@ -56,5 +56,16 @@ export default defineEval({
         t.calledTool("get_week_calendar");
       },
     },
+    {
+      id: "strategy-study",
+      description: "Asks which gold strategies we use and calls get_strategy_study.",
+      async test(t) {
+        await t.send(
+          "What XAUUSD strategies are we using and which ones actually have evidence? Use your strategy study tool.",
+        );
+        t.succeeded();
+        t.calledTool("get_strategy_study");
+      },
+    },
   ],
 });

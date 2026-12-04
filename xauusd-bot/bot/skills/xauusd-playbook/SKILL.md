@@ -5,14 +5,15 @@ description: How to run the XAUUSD paper-trading workflow — market brief, size
 
 # XAUUSD paper playbook
 
-## Multi-timeframe setup (live entry)
+## Multi-timeframe + study stack (live entry)
 
-- **M5** = trigger (must be long or short)  
-- **M1** = confirm (must match M5 to send a live BUY/SELL)  
-- **M15** = must not oppose (same side or flat OK)  
-- **H1** = bias context (support = better; oppose = smaller scalp)  
-- **Stretch filter** = no chase if M5 RSI ≥ 70 on longs or ≤ 30 on shorts  
-- SL/TP from **M5 ATR** (tighter for live entries)
+- **Daily EMA50/200** = HTF regime (prefer with-trend only)  
+- **M5** = trigger · **M1** = confirm · **M15** must not oppose · **H1** = bias  
+- **Pullback > chase** — enter near M5 EMA12; skip RSI stretch / extension  
+- **Session** — prefer London / London-NY overlap; quiet hours stand aside  
+- **Quality grade A/B/C/F** — only A/B sized entries; F → WAIT  
+- SL/TP from **M5 ATR** (~1.5x / ~2.2x)  
+- Study card: `get_strategy_study`
 
 ## Hard coaching rules (from live sessions)
 

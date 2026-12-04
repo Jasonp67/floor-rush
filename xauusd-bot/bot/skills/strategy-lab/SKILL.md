@@ -1,29 +1,54 @@
 ---
 name: strategy-lab
-description: Overnight / between-session strategy training notes for XAUUSD Bot. Use when refining rules, reviewing session mistakes, or preparing the next trading day.
+description: XAUUSD strategy research lab — what evidence supports, what we implement, and overnight training notes. Use when refining rules, studying gold, or answering “best strategies”.
 ---
 
-# Strategy lab (session lessons)
+# Strategy lab (XAUUSD)
 
-## 2026-12-04 live session — takeaways
+## Honest baseline
 
-1. **Early discretionary long** (~3759) beat waiting for bot confirmation — coaching must cover management of early fills, not shame them.
-2. **Official WAIT while tech BUY** was correct under news conflict — still show Entry/SL/TP as provisional, never as “must enter”.
-3. **Price revisiting prior entry ≠ signal** — user asked to re-enter; answer is M1+M5+stretch+news, not the number.
-4. **Minute spam** of identical WAIT lines is bad UX — switch to change-only + phoneStatus.
-5. **Broker vs Yahoo feed gap** (~15–20 pts) — always coach on broker marks for SL moves.
-6. **Small account** (≈€45 bal, 0.05 lots): protect first; no adds.
+There is **no guaranteed “most profitable” forex strategy**. Academic FX work shows many technical rules are mostly **momentum**, and edges **decay after costs**. Gold LTF scalps are especially fragile because the spread is a large % of the bar.
 
-## Rule upgrades shipped
+Our job: implement the **most robust, cost-aware** stack we can justify — not hype.
 
-- RSI stretch filter on live entry (M5 ≥70 long / ≤30 short → wait pullback).
-- `phoneStatus` short line on every ticket.
-- `get_week_calendar` for Mon–Sun gold USD events (Dublin).
-- Playbook: manage > chase; calendar stand-aside; change-only messaging.
+## What the evidence prefers (implement)
 
-## Next drills (when user returns)
+| Idea | Why | In the bot |
+| --- | --- | --- |
+| HTF trend / daily EMA regime | Momentum factor; filters counter-trend noise | Daily EMA50 vs EMA200 |
+| Pullback to EMA (not chase) | Daily/HTF pullbacks test better than extension entries | M5 EMA12 distance in ATR |
+| M5 trigger + M1 confirm | Keeps LTF timing without pure M1 spam | Existing MTF gate |
+| Session awareness | London/overlap liquidity; late NY = variance | Session classifier + quality |
+| ATR vol regime | Size down in extremes | ATR percentile |
+| Weekly open as **level** | Retests tested better than blind weekly bias | Context / quality bump |
+| News + calendar stand-aside | NFP/CPI/FOMC straddles lose with slippage | News caution + week calendar |
 
-- Walk next-week calendar together (FOMC / CPI week).
-- Define personal risk: max lots, max daily loss, stand-aside windows.
-- Optional: pullback-entry mode (enter on M1 dip into M5 trend) as an alternate to breakout chase.
-- Optional: session journal of paper trades vs live discretionary fills.
+## What evidence rejects (do not sell as edge)
+
+- M1 EMA scalps (costs dominate)
+- Mechanical London/NY opening-range breakouts
+- Most ICT killzone / Judas templates as bare triggers
+- Fading every previous-day high/low
+- Martingale / grid / zone-recovery / news straddles (ruin risk)
+
+## Live quality grades
+
+- **A** — HTF aligned + pullback + good session + news OK  
+- **B** — tradable continuation, smaller size  
+- **C/F** — chase, quiet hours, counter-HTF → **WAIT**
+
+Tool: `get_strategy_study` for the study card + live grade.
+
+## 2026-12-04 session lessons
+
+1. Early discretionary long can beat waiting — coach **management**, not FOMO adds.
+2. Tech BUY + news WAIT → show levels, don’t force entry.
+3. Prior entry print ≠ new signal.
+4. Minute WAIT spam is bad UX → change-only + `phoneStatus`.
+5. Broker vs Yahoo feed gap — manage on broker marks.
+
+## Next drills
+
+- Pullback-first alerts (ping when style flips chase→pullback)
+- Optional H1 Donchian/trail study mode (slower swing tickets)
+- Journal paper vs discretionary fills weekly with calendar

@@ -46,7 +46,7 @@ function round(n: number, digits = 2): number {
   return Math.round(n * f) / f;
 }
 
-function ema(values: number[], period: number): number[] {
+export function ema(values: number[], period: number): number[] {
   if (values.length === 0) return [];
   const k = 2 / (period + 1);
   const out: number[] = [];
@@ -82,7 +82,7 @@ function rsi(values: number[], period = 14): number {
   return 100 - 100 / (1 + rs);
 }
 
-function atr(bars: Bar[], period = 14): number {
+export function atr(bars: Bar[], period = 14): number {
   if (bars.length < 2) return 0;
   const trs: number[] = [];
   for (let i = 1; i < bars.length; i++) {

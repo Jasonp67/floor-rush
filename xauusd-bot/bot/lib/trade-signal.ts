@@ -34,6 +34,8 @@ export type TradeSignalTicket = {
   levelsLine: string | null;
   /** Ultra-short phone status (action · stack · levels). Prefer this over spammy walls of text. */
   phoneStatus: string;
+  /** Strategy study snapshot: session, HTF, entry style, quality grade. */
+  studyCard: string;
   caution: string | null;
   rationale: string[];
   headlines: string[];
@@ -43,9 +45,10 @@ export type TradeSignalTicket = {
 };
 
 const STRATEGY_BLURB =
-  "Strategy (live entry): M5 trigger + M1 confirm; M15 must not oppose; H1 = bias. " +
-  "EMA12/EMA26 + RSI14; skip chase if M5 RSI≥70 long / ≤30 short. SL/TP from M5 ATR (~1.5x / ~2.2x). " +
-  "News must not fight the side. Manage open trades (BE/partial) — do not re-enter just because price tagged a prior entry.";
+  "Strategy stack (XAUUSD study): daily EMA50/200 bias + M5/M1 pullback (not chase). " +
+  "M5 trigger + M1 confirm; M15 must not oppose; prefer London/overlap; skip RSI stretch & quiet hours. " +
+  "SL/TP from M5 ATR (~1.5x / ~2.2x). News/calendar must not fight. " +
+  "Evidence favors HTF trend/pullbacks over M1 scalps, OR breakouts, grids, martingale.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {
   if (side === "long") return "bullish";
@@ -173,9 +176,14 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     hour12: false,
   }).format(new Date(brief.asOf));
 
+  const st = brief.mtf.strategy;
+  const studyCard =
+    `Q${st.qualityLabel}(${st.quality}) · ${st.entryStyle} · HTF ${st.htfBias} · ${st.sessionLabel} · vol ${st.volRegime}`;
+
   const phoneStatus = [
     `${actionWord} — ${reasonBit}`,
     brief.mtf.stackLine,
+    studyCard,
     levelsLine,
     `(${dublinClock} Europe/Dublin)`,
   ]
@@ -191,6 +199,10 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     "",
     `MTF: ${brief.mtf.stackLine}`,
     frameLines,
+    "",
+    `STUDY: ${studyCard}`,
+    st.sessionNote,
+    `Weekly open ${st.weeklyOpen} (price ${st.priceVsWeeklyOpen >= 0 ? "+" : ""}${st.priceVsWeeklyOpen})`,
     "",
     upcomingSetup ? "UPCOMING / LEVELS" : null,
     upcomingSetup,
@@ -229,6 +241,7 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     upcomingSetup,
     levelsLine,
     phoneStatus,
+    studyCard,
     caution: brief.news.caution,
     rationale: brief.mtf.rationale,
     headlines: brief.news.items.slice(0, 3).map((i) => i.title),

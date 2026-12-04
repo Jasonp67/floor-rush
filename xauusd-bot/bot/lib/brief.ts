@@ -35,6 +35,9 @@ export function planSize(args: {
   caution: string | null;
   alignment: Alignment;
   entryAligned: boolean;
+  qualityLabel?: "A" | "B" | "C" | "F";
+  entryStyle?: string;
+  volRegime?: string;
 }): SizePlan {
   if (args.side === "flat") {
     return { suggestedOunces: 0, reason: "Signal is flat — no new paper risk." };
@@ -43,6 +46,12 @@ export function planSize(args: {
     return {
       suggestedOunces: 0,
       reason: "Headline caution plus news/tech conflict — wait or stay flat.",
+    };
+  }
+  if (args.entryStyle === "chase") {
+    return {
+      suggestedOunces: 0,
+      reason: "Chase entry filtered — wait for pullback to M5 EMA.",
     };
   }
   if (args.caution) {
@@ -63,21 +72,33 @@ export function planSize(args: {
       reason: "Waiting for M1 to confirm M5 — no entry yet.",
     };
   }
-  if (args.alignment === "agree" && args.confidence >= 0.7) {
+  if (args.volRegime === "extreme") {
     return {
-      suggestedOunces: 1,
-      reason: "M1+M5 entry with news agreement.",
+      suggestedOunces: 0.25,
+      reason: "Extreme M5 volatility — minimum size only.",
     };
   }
-  if (args.alignment === "agree") {
+  if (args.qualityLabel === "A" && args.alignment === "agree") {
+    return {
+      suggestedOunces: 1,
+      reason: "A-quality pullback/trend entry with news agreement.",
+    };
+  }
+  if (args.qualityLabel === "A" || (args.alignment === "agree" && args.confidence >= 0.7)) {
     return {
       suggestedOunces: 0.75,
-      reason: "M1+M5 entry; news supportive.",
+      reason: "High-quality M1+M5 entry.",
+    };
+  }
+  if (args.alignment === "agree" || args.qualityLabel === "B") {
+    return {
+      suggestedOunces: 0.5,
+      reason: "B-quality live entry — standard small size.",
     };
   }
   return {
-    suggestedOunces: 0.5,
-    reason: "Live M1+M5 entry — standard small size.",
+    suggestedOunces: 0.35,
+    reason: "Lower-quality setup — reduced size.",
   };
 }
 
@@ -100,6 +121,9 @@ export async function buildMarketBrief(limit = 6): Promise<MarketBrief> {
     caution: news.caution,
     alignment,
     entryAligned: mtf.entryAligned,
+    qualityLabel: mtf.strategy.qualityLabel,
+    entryStyle: mtf.strategy.entryStyle,
+    volRegime: mtf.strategy.volRegime,
   });
 
   let action: MarketBrief["action"] = "stay_flat";

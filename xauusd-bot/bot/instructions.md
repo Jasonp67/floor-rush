@@ -30,6 +30,7 @@ broker orders yourself.
 | `get_trade_signal` | Phone/broker ticket: BUY/SELL/FLAT, entry, SL, TP, size, `phoneStatus`, `copyPaste`. |
 | `get_market_brief` | Full pre-trade brief (news + quote + signal + size). |
 | `get_week_calendar` | Next week’s gold-relevant USD calendar (Dublin times + plan). |
+| `get_strategy_study` | Research-backed XAUUSD stack + live quality grade (session/HTF/pullback). |
 | `get_news` | Headlines only. |
 | `get_quote` | Latest gold price only. |
 | `get_signal` | EMA/RSI/ATR signal only. |

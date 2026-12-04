@@ -1,4 +1,5 @@
 import { computeSignal, fetchBars, type Signal, type SignalSide } from "./market.js";
+import { buildStrategyContext, type StrategyContext } from "./strategy.js";
 
 export type TimeframeId = "M1" | "M5" | "M15" | "H1";
 
@@ -48,6 +49,8 @@ export type MtfSetup = {
   rationale: string[];
   /** Forming setup to watch before M1 confirms (or next candidate). */
   upcoming: UpcomingSetup | null;
+  /** Research-backed session / HTF / pullback quality context. */
+  strategy: StrategyContext;
   /** Primary signal object used by brief/ticket (M5 levels + entry side). */
   primary: Signal & { barsUsed: number; interval: string };
 };
@@ -66,10 +69,10 @@ function biasLabel(side: SignalSide): string {
 }
 
 /**
- * Live/entry-focused MTF:
- * - M5 + M1 must agree to take a trade (get in on the move)
- * - M15 must not oppose (same side or flat OK)
- * - H1 is context: support = full size confidence; oppose = counter-trend scalp note
+ * Live/entry-focused MTF + research filters:
+ * - M5 + M1 must agree; M15 must not oppose; H1 = bias context
+ * - Prefer pullback to M5 EMA over chase extensions (cost-aware)
+ * - Daily EMA50/200 regime + session quality score
  * - SL/TP from M5 ATR (tighter, matches LTF entries)
  */
 export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
@@ -154,11 +157,44 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
     }
   }
 
-  confidence = Math.max(0.2, Math.min(0.95, Math.round(confidence * 100) / 100));
-
   // Tighter stops from M5 ATR for live LTF entries.
   const price = m1.signal.price;
   const atr = m5.signal.indicators.atr14;
+
+  const strategy = await buildStrategyContext({
+    price,
+    m5Bars: m5.bars,
+    m5EmaFast: m5.signal.indicators.emaFast,
+    m5Atr: atr,
+    m5Rsi: m5.snap.rsi14,
+    technicalSide: side !== "flat" ? side : entrySide !== "flat" ? entrySide : m5.snap.side,
+  });
+
+  // Research filter: demote chase / low-quality / quiet session entries to WAIT + pullback watch.
+  if (
+    side !== "flat" &&
+    (strategy.entryStyle === "chase" ||
+      strategy.preferWait ||
+      strategy.qualityLabel === "F" ||
+      (strategy.htfBias !== "flat" &&
+        strategy.htfBias !== side &&
+        strategy.entryStyle !== "pullback"))
+  ) {
+    rationale.push(
+      `Strategy filter: quality ${strategy.qualityLabel} (${strategy.quality}) · style ${strategy.entryStyle} · ${strategy.sessionLabel} — wait for a cleaner pullback.`,
+    );
+    side = "flat";
+    confidence = Math.min(confidence, 0.4);
+  } else if (side !== "flat") {
+    const qBoost = (strategy.quality - 50) / 200;
+    confidence = Math.max(0.2, Math.min(0.95, confidence + qBoost));
+    rationale.push(
+      `Strategy quality ${strategy.qualityLabel} (${strategy.quality}) · ${strategy.entryStyle} · HTF ${strategy.htfBias} · ${strategy.sessionLabel}.`,
+    );
+  }
+
+  confidence = Math.max(0.2, Math.min(0.95, Math.round(confidence * 100) / 100));
+  rationale.push(...strategy.rulesApplied.slice(0, 3));
   const stopDist = atr * 1.5;
   const tpDist = atr * 2.2;
   const levelsFor = (s: SignalSide) => {
@@ -181,19 +217,29 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   const suggestedTakeProfit = levelsFor(side).takeProfit;
 
   let upcoming: UpcomingSetup | null = null;
-  if (side === "flat" && stretched && entryAligned && structureAligned) {
-    const candidate = entrySide;
-    const lv = levelsFor(candidate);
-    upcoming = {
-      ready: false,
-      side: candidate,
-      label: `Stretched ${candidate === "long" ? "BUY" : "SELL"} — wait pullback`,
-      watchFor: `M5 RSI cool from ${m5.snap.rsi14} while M1+M5 stay ${candidate}`,
-      invalidateIf: `M5 flips away from ${candidate} or RSI extreme resolves via a sharp reversal`,
-      provisionalEntry: price,
-      provisionalStop: lv.stop,
-      provisionalTakeProfit: lv.takeProfit,
-    };
+  if (
+    side === "flat" &&
+    (stretched || strategy.entryStyle === "chase" || strategy.preferWait) &&
+    (entryAligned || m5.snap.side !== "flat")
+  ) {
+    const candidate =
+      entrySide !== "flat" ? entrySide : m5.snap.side !== "flat" ? m5.snap.side : "flat";
+    if (candidate !== "flat") {
+      const lv = levelsFor(candidate);
+      upcoming = {
+        ready: false,
+        side: candidate,
+        label:
+          strategy.entryStyle === "chase" || stretched
+            ? `Chase/stretch ${candidate === "long" ? "BUY" : "SELL"} — wait EMA pullback`
+            : `Filtered ${candidate === "long" ? "BUY" : "SELL"} — wait higher quality`,
+        watchFor: `Pullback toward M5 EMA12 (~${m5.signal.indicators.emaFast}) with M1 confirm; RSI cool; quality≥B`,
+        invalidateIf: `M5 flips away from ${candidate} or daily HTF flips hard against`,
+        provisionalEntry: price,
+        provisionalStop: lv.stop,
+        provisionalTakeProfit: lv.takeProfit,
+      };
+    }
   } else if (side === "flat" && m5.snap.side !== "flat") {
     const candidate = m5.snap.side;
     const m15Blocks = m15.snap.side !== "flat" && m15.snap.side !== candidate;
@@ -266,6 +312,7 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
     stackLine,
     rationale,
     upcoming,
+    strategy,
     primary,
   };
 }

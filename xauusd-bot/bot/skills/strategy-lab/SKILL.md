@@ -76,3 +76,9 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - Live: M5 flat + quiet session was sometimes labelled 'chase' from inferred side, which is noisy.
 - Shipped: if technicalSide is flat and watchSide is flat, entry style now stays **none** (no synthetic trend inference).
 - Effect: cleaner WAIT explanations ("no technical side / quiet") and less false chase language overnight.
+
+### 2026-12-05 ~00:00 Europe/Dublin
+- Live: Asia · M5 flat · M1 bull · HTF short · HOLD (correct — no M5 trigger).
+- Gap: “No live setup” was generic and dropped provisional levels even when daily HTF had a side.
+- Shipped: HTF-aware upcoming when M5 is flat — watch BUY/SELL with daily bias + provisional SL/TP; phoneStatus says `need M5 trigger (HTF …)`.
+- Lesson: overnight Asia often shows M1 noise without M5 — coach the HTF watch, don’t invent an entry.

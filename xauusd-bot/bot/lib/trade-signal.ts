@@ -164,17 +164,23 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
       ? brief.alignmentNote
       : brief.calendarStandAside
         ? "calendar stand-aside (HIGH print)"
-        : stEarly.officialBlockReason
-          ? stEarly.officialBlockReason.replace(/\.$/, "")
-          : upcomingSetup?.includes("Chase") || upcomingSetup?.includes("stretch")
-            ? "stretched/chase — wait EMA pullback"
-            : upcomingSetup?.includes("Tech")
-              ? "tech ready · official WAIT"
-              : upcomingSetup?.includes("Upcoming")
-                ? "need M1 confirm"
-                : upcomingSetup?.includes("No live")
-                  ? "no live setup"
-                  : brief.alignmentNote;
+        : upcomingSetup?.includes("No M5 trigger")
+          ? `need M5 trigger (HTF ${stEarly.htfBias})`
+          : stEarly.officialBlockReason === "No technical side."
+            ? stEarly.htfBias !== "flat"
+              ? `need M5 trigger (HTF ${stEarly.htfBias})`
+              : "no technical side"
+            : stEarly.officialBlockReason
+              ? stEarly.officialBlockReason.replace(/\.$/, "")
+              : upcomingSetup?.includes("Chase") || upcomingSetup?.includes("stretch")
+                ? "stretched/chase — wait EMA pullback"
+                : upcomingSetup?.includes("Tech")
+                  ? "tech ready · official WAIT"
+                  : upcomingSetup?.includes("Upcoming")
+                    ? "need M1 confirm"
+                    : upcomingSetup?.includes("No live")
+                      ? "no live setup"
+                      : brief.alignmentNote;
 
   const dublinClock = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Dublin",

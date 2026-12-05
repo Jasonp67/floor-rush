@@ -280,16 +280,31 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
       };
     }
   } else if (side === "flat" && m5.snap.side === "flat") {
-    upcoming = {
-      ready: false,
-      side: "flat",
-      label: "No live setup yet",
-      watchFor: "M5 to print a clear long/short trigger, then M1 confirm",
-      invalidateIf: "n/a",
-      provisionalEntry: price,
-      provisionalStop: null,
-      provisionalTakeProfit: null,
-    };
+    const htfWatch = strategy.htfBias;
+    if (htfWatch !== "flat") {
+      const lv = levelsFor(htfWatch);
+      upcoming = {
+        ready: false,
+        side: htfWatch,
+        label: `No M5 trigger — watch ${htfWatch === "long" ? "BUY" : "SELL"} with daily HTF`,
+        watchFor: `M5 flip ${htfWatch} → M1 confirm; prefer EMA12 pullback; ${strategy.sessionLabel}`,
+        invalidateIf: `Daily HTF flips away from ${htfWatch}`,
+        provisionalEntry: price,
+        provisionalStop: lv.stop,
+        provisionalTakeProfit: lv.takeProfit,
+      };
+    } else {
+      upcoming = {
+        ready: false,
+        side: "flat",
+        label: "No live setup yet",
+        watchFor: "M5 to print a clear long/short trigger, then M1 confirm",
+        invalidateIf: "n/a",
+        provisionalEntry: price,
+        provisionalStop: null,
+        provisionalTakeProfit: null,
+      };
+    }
   }
 
   const frames = settled.map((s) => s.snap);

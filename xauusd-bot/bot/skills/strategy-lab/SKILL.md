@@ -85,6 +85,20 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - Shipped: detect **mark-through-EMA** on HTF watches; WAIT copy becomes “mark through plan — wait EMA return” (no late chase).
 - Lesson: once price is >0.5 ATR through the pullback level, the plan is a return-to-EMA trade, not a market entry.
 
+
+### 2026-12-05 ~08:00 Europe/Dublin — morning wrap
+- Overnight train **stopped** (no further auto re-arm).
+- Live open: London · all LTF flat · HTF short · mark through EMA plan (HOLD) · vol elevated.
+- Shipped overnight edge upgrades:
+  1. Strict official gate (A/B + HTF + score≥58)
+  2. Calendar ±45m stand-aside (FOMC/CPI/NFP/PCE)
+  3. No false chase labels when M5 flat
+  4. HTF-aware upcoming when M5 flat
+  5. Plan levels at EMA12 pullback
+  6. Mark vs plan Δ on WAIT
+  7. Mark-through detection (wait EMA return, don’t chase)
+- Next week focus with Jason: **Wed 9 Dec 19:00 FOMC** · **Thu 10 Dec 13:30 CPI**.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

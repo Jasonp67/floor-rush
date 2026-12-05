@@ -108,11 +108,17 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - **Do not** default BE@1R (expectancy collapsed).
 - Week-plan skill + canvas ready for Monday walkthrough.
 
+### 2026-12-05 ~09:40 Europe/Dublin — Trading in the Zone
+- Trained on Mark Douglas: 5 truths + 7 consistency principles + ≥20 sample-size thinking.
+- Shipped: `bot/lib/zone.ts`, skill `trading-in-the-zone`, `zoneCheck` on trade signal + strategy study.
+- Coaching shift: accept SL or skip; honor plan TP; no revenge/FOMO; WAIT is valid risk acceptance into FOMC/CPI.
+- Aligns with sweep: BE@1R from fear = Douglas error (“cutting winners / moving stops from threat”).
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)
 - Optional H1 Donchian/trail study mode (slower swing tickets)
-- Journal paper vs discretionary fills weekly with calendar
+- Journal paper vs discretionary fills weekly with calendar + process errors
 
 
 ### 2026-12-04 ~22:00 Europe/Dublin

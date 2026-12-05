@@ -1,4 +1,5 @@
 import { buildMarketBrief, type MarketBrief } from "./brief.js";
+import { buildZoneCheck, zonePhoneLine, type ZoneCheck } from "./zone.js";
 
 /** Broker / phone-app friendly order ticket (not a live order). */
 export type TradeSignalTicket = {
@@ -38,6 +39,8 @@ export type TradeSignalTicket = {
   studyCard: string;
   edgeScore: number;
   officialOk: boolean;
+  /** Mark Douglas process check — probabilities / consistency. */
+  zoneCheck: ZoneCheck;
   caution: string | null;
   rationale: string[];
   headlines: string[];
@@ -196,6 +199,17 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     `Edge ${st.edgeScore} · Q${st.qualityLabel} · ${st.entryStyle} · HTF ${st.htfBias} · ${st.sessionLabel} · vol ${st.volRegime}` +
     (st.officialOk ? " · SEND" : " · HOLD");
 
+  const zoneCheck = buildZoneCheck({
+    officialOk: st.officialOk,
+    officialBlockReason: st.officialBlockReason,
+    hasPredefinedRisk: entry != null && stopLoss != null && takeProfit != null,
+    calendarStandAside: Boolean(brief.calendarStandAside),
+    entryStyle: st.entryStyle,
+    qualityLabel: st.qualityLabel,
+    sessionLabel: st.sessionLabel,
+    preferWait: st.preferWait,
+  });
+
   // How far the live mark sits from the planned pullback/entry (coaching).
   const mark = brief.quote.price;
   const markGap =
@@ -211,6 +225,7 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     `${actionWord} — ${reasonBit}`,
     brief.mtf.stackLine,
     studyCard,
+    zonePhoneLine(zoneCheck),
     levelsLine,
     markGapLine,
     `(${dublinClock} Europe/Dublin)`,
@@ -231,6 +246,11 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     `STUDY: ${studyCard}`,
     st.sessionNote,
     `Weekly open ${st.weeklyOpen} (price ${st.priceVsWeeklyOpen >= 0 ? "+" : ""}${st.priceVsWeeklyOpen})`,
+    "",
+    "ZONE (Douglas)",
+    zoneCheck.coachLine,
+    zoneCheck.sampleSizeNote,
+    ...zoneCheck.principlesWarn.map((w) => `! ${w}`),
     "",
     upcomingSetup ? "UPCOMING / LEVELS" : null,
     upcomingSetup,
@@ -272,6 +292,7 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     studyCard,
     edgeScore: st.edgeScore,
     officialOk: st.officialOk,
+    zoneCheck,
     caution: brief.news.caution,
     rationale: brief.mtf.rationale,
     headlines: brief.news.items.slice(0, 3).map((i) => i.title),

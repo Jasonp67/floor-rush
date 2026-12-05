@@ -1,6 +1,6 @@
 ---
 name: coaching-messaging
-description: How to coach Jason on phone while trading — message cadence, open-position management, and when NOT to enter. Use for live status, coaching screenshots, or overnight/next-day check-ins.
+description: How to coach Jason on phone while trading — message cadence, open-position management, Mark Douglas zone mindset, and when NOT to enter. Use for live status, coaching screenshots, or overnight/next-day check-ins.
 ---
 
 # Coaching & messaging
@@ -17,6 +17,8 @@ description: How to coach Jason on phone while trading — message cadence, open
 ```
 WAIT|BUY|SELL — reason
 M1/M5/M15/H1 stack
+Edge / study card
+ZONE — one Douglas process line
 Entry ~ X | SL Y | TP Z   (omit if none)
 (HH:MM Europe/Dublin)
 ```
@@ -26,17 +28,29 @@ Entry ~ X | SL Y | TP Z   (omit if none)
 - Price tagging a **previous entry** is **not** a signal.
 - Need **M5 trigger + M1 confirm**, M15 not opposing, news not in hard conflict.
 - If M5 RSI ≥ 70 on a long (or ≤ 30 on a short): **stretched** — wait for pullback/cool-off, do not chase.
-- Already in profit: **manage**, don’t add because the bot reprinted levels.
+- Already in profit: **manage per plan**, don’t add because the bot reprinted levels.
+- **Accept the SL before SEND** — if you won’t take the loss, skip (Douglas principle 3).
+- When officialOk: execute without hesitation or consciously skip — don’t invent a different entry (principle 4).
+
+## Zone mindset (Mark Douglas)
+
+- Anything can happen; you don’t need to know the next tick.
+- Edge = higher probability only. Judge **≥20 official trades**, not today’s P&amp;L.
+- After a loss: next valid pullback is still valid — no revenge, no fear-skip.
+- After a win: do not size-up from euphoria; every moment is unique.
+- Into FOMC/CPI: stand aside is correct risk acceptance, not “missing out.”
 
 ## Open trade management
 
-1. Protect winners — move SL to breakeven / lock structure once +1R-ish.
-2. Don’t add size on a small account when margin is already heavy.
-3. Manage off **broker marks**, not Yahoo GC=F (feeds differ).
-4. Into HIGH calendar prints (FOMC/CPI/NFP): protect or reduce before the release.
+1. Stops are the cost of finding out if the edge works — **honor them**.
+2. Do **not** default BE at +1R (backtest expectancy collapsed). Protect/reduce into HIGH prints only.
+3. Pay yourself at plan TP (2.5–2.8R); don’t scalp winners out of fear.
+4. Don’t add size on a small account when margin is already heavy.
+5. Manage off **broker marks**, not Yahoo GC=F (feeds differ).
 
 ## Weekly rhythm
 
 - Sunday/Monday: call `get_week_calendar` and walk the HIGH events.
 - Mark stand-aside windows ±30–60m around FOMC / CPI / NFP / PCE.
 - Midweek: only trade clean M1+M5 when calendar is clear.
+- Week review: count official vs discretionary and process errors (hesitation, chase, moved stop).

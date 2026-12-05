@@ -1,15 +1,30 @@
 import { defineTool } from "@grok/agent-sdk/tools";
 import * as z from "zod/v4";
 import { buildMarketBrief } from "../lib/brief.js";
+import { ZONE_PRINCIPLES, ZONE_TRUTHS, buildZoneCheck } from "../lib/zone.js";
 
 export default defineTool({
   description:
-    "Return the XAUUSD strategy study card: what research supports, what to avoid, and the live quality grade (session, HTF daily bias, pullback vs chase, vol regime). Use when the user asks how we trade, what strategies are best, or wants training notes.",
+    "Return the XAUUSD strategy study card: what research supports, what to avoid, live quality grade, and Mark Douglas Trading-in-the-Zone process check. Use when the user asks how we trade, psychology/process, or training notes.",
   effect: "read",
   inputSchema: z.object({}),
   async execute() {
     const brief = await buildMarketBrief(5);
     const st = brief.mtf.strategy;
+    const up = brief.mtf.upcoming;
+    const hasLevels =
+      (brief.signal.suggestedStop != null && brief.signal.suggestedTakeProfit != null) ||
+      (up?.provisionalStop != null && up?.provisionalTakeProfit != null);
+    const zoneCheck = buildZoneCheck({
+      officialOk: st.officialOk,
+      officialBlockReason: st.officialBlockReason,
+      hasPredefinedRisk: hasLevels,
+      calendarStandAside: Boolean(brief.calendarStandAside),
+      entryStyle: st.entryStyle,
+      qualityLabel: st.qualityLabel,
+      sessionLabel: st.sessionLabel,
+      preferWait: st.preferWait,
+    });
     return {
       schema: "xauusd-bot.strategy-study.v1",
       asOf: brief.asOf,
@@ -31,6 +46,13 @@ export default defineTool({
         preferWait: st.preferWait,
         rulesApplied: st.rulesApplied,
       },
+      zone: zoneCheck,
+      douglas: {
+        truths: ZONE_TRUTHS,
+        principles: ZONE_PRINCIPLES,
+        note:
+          "Edge = higher probability only. Judge ≥20 official trades. Accept SL before SEND or skip. No revenge/FOMO after FOMC/CPI.",
+      },
       implementedStack: [
         "Daily EMA50/200 regime filter (HTF bias)",
         "M5 trigger + M1 confirm; M15 must not oppose",
@@ -42,6 +64,7 @@ export default defineTool({
         "ATR volatility regime sizing",
         "Weekly open as retest context",
         "News + economic calendar ±45m stand-aside",
+        "Mark Douglas zone check: objective edge, predefined risk, sample-size thinking",
       ],
       backtestNote:
         "Offline GC=F M5 ~1mo: pullback+HTF+London/overlap ≈ +0.35R @ 2.2R TP (57 trades). Sweep: 2.5R TP ≈ +0.46R; London-only ≈ +0.43R (fewer trades); news skip ≈ +0.40R. BE@1R killed edge. Not a guarantee.",
@@ -50,6 +73,7 @@ export default defineTool({
         "Large XAUUSD LTF backtests: most M1/M5 scalps, London/NY OR breakouts, and killzone templates lose after spread/slippage.",
         "Our offline test: pullback+HTF+London/overlap best; skip Asia/NY for official tickets; continuation hurt expectancy.",
         "Parameter sweep: raise B-grade TP to 2.5R; prefer London for full size; keep ±45m calendar stand-aside; do not move SL to BE at 1R by default.",
+        "Mark Douglas: anything can happen; random win/loss distribution for a defined edge; think in sample sizes of ≥20; accept risk or stand aside.",
         "Avoid martingale, grids, news straddles — high ruin risk despite pretty win rates.",
         "Gold microstructure: US hours often high variance with weaker continuation after costs; liquidity better in London/overlap.",
       ],

@@ -15,10 +15,12 @@ description: How to run the XAUUSD paper-trading workflow — market brief, size
 - SL/TP from **M5 ATR** (~1.4x pullback stop / ~2.5–2.8R target — sweep-locked)  
 - Study card: `get_strategy_study`
 
-## Hard coaching rules (from live sessions)
+## Hard coaching rules (from live sessions + Douglas)
 
 - Tagging a **previous entry price is not a new signal**.
-- Prefer **manage** open winners (BE / partial / trail) over adding size.
+- Prefer **manage** open risk per plan over adding size (honor SL; plan TP 2.5–2.8R).
+- Do **not** default BE at +1R — that killed expectancy; protect into HIGH prints only.
+- Accept the full SL before SEND, or skip. After a loss: next edge still counts (sample size ≥20).
 - On a small account: do not stack lots when margin is already heavy.
 - Manage off the **broker quote**, not Yahoo GC=F (feeds differ).
 - Into HIGH calendar prints: protect or flatten risk before the release.

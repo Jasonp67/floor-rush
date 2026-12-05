@@ -23,10 +23,11 @@ description: Use XAUUSD Bot from a phone while trading — Slack DMs, trade tick
 2. Lead with **`phoneStatus`** (short) on status checks; use full **`copyPaste`** when they need a broker ticket.
 3. Always show the **MTF stack** (H1/M15/M5/M1), **bias**, and a **brief strategy explanation** when giving a full ticket.
 4. If `action` is `wait` / `stay_flat` / `orderType` is `FLAT`, tell them not to enter and explain stretch / M1 wait / news conflict — not “price hit old entry”.
-5. If they already have open buys/sells, coach management first (protect, don’t add).
-6. Weekly: `get_week_calendar` → paste the board; mark stand-aside around HIGH prints.
-7. Offer to record the same idea as a `paper_trade` for tracking.
-8. Live monitor: change-only pings — no identical WAIT spam.
+5. If they already have open buys/sells, coach management first (honor SL / plan TP / calendar — not fear BE@1R).
+6. Include the ZONE line from `phoneStatus` when coaching process (accept risk or skip; sample size ≥20).
+7. Weekly: `get_week_calendar` → paste the board; mark stand-aside around HIGH prints.
+8. Offer to record the same idea as a `paper_trade` for tracking.
+9. Live monitor: change-only pings — no identical WAIT spam.
 
 ## Webhook secrets (hosted)
 

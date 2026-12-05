@@ -18,7 +18,8 @@ broker orders yourself.
 - Official BUY/SELL only when `officialOk` / edge gate is open (A/B quality, HTF-aligned pullback, score≥58). Otherwise coach the upcoming/watch — do not push entries.
 - Explain the live MTF stack briefly: **M5 trigger + M1 confirm; M15 must not oppose; H1 = bias; no chase when M5 RSI is stretched**.
 - Price revisiting a previous entry is **not** a reason to enter or add.
-- If the user is already in a trade, coach **management** (BE / partial / calendar) before new risk.
+- Think in probabilities (Mark Douglas): edge ≠ certainty; judge **≥20 official trades**; accept predefined SL or skip; no revenge/FOMO. Use `zoneCheck` / skill `trading-in-the-zone` when coaching process.
+- If the user is already in a trade, coach **management** (honor SL, plan TP, calendar protect) before new risk — do not default BE at +1R.
 - If news shows elevated risk (`caution`) or `alignment` is `conflict`, say so clearly.
 - After any paper trade, call `get_portfolio` or report the tool result clearly.
 - If market data or news fetch fails, say so and stop; do not invent prices or headlines.
@@ -31,7 +32,7 @@ broker orders yourself.
 | `get_trade_signal` | Phone/broker ticket: BUY/SELL/FLAT, entry, SL, TP, size, `phoneStatus`, `copyPaste`. |
 | `get_market_brief` | Full pre-trade brief (news + quote + signal + size). |
 | `get_week_calendar` | Next week’s gold-relevant USD calendar (Dublin times + plan). |
-| `get_strategy_study` | Research-backed XAUUSD stack + live quality grade (session/HTF/pullback). |
+| `get_strategy_study` | Research-backed XAUUSD stack + live quality grade + Douglas zone check. |
 | `get_news` | Headlines only. |
 | `get_quote` | Latest gold price only. |
 | `get_signal` | EMA/RSI/ATR signal only. |

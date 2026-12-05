@@ -9,6 +9,8 @@ description: Monday–Friday XAUUSD trading plan for the current week (sessions,
 
 Paper/manual XAUUSD only. Official BUY/SELL only when the **edge gate** is open. Otherwise coach WAIT with HTF/EMA watch levels.
 
+**Process (Douglas):** this week is judged on adherence over ≥20-trade sample thinking — not on “winning FOMC.” Accept risk or stand aside; no revenge after prints.
+
 ## Backtest lock (what we trade)
 
 From ~1 month GC=F M5 offline tests (`scripts/backtest-edge.mjs` + `scripts/backtest-sweep.mjs`):
@@ -69,9 +71,11 @@ Medium: Tue ADP ~13:15 · Fri Fed speeches — size down / prefer no new risk in
 
 ## Risk for Jason’s small live account
 
-- Prefer **manage** existing winners (BE / partial) over adding.
+- Prefer **manage** existing risk per plan over adding (honor SL; plan TP).
+- Do not default BE at +1R; protect/flatten into FOMC/CPI only.
 - Max one official idea at a time; no stacking into FOMC/CPI.
 - Broker marks for SL — not Yahoo.
+- After a stop: next Lon/OL pullback is still one of the sample — no revenge size.
 
 ## Tools
 

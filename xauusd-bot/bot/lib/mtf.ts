@@ -195,18 +195,25 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   confidence = Math.max(0.2, Math.min(0.95, Math.round(confidence * 100) / 100));
   rationale.push(...strategy.rulesApplied.slice(0, 4));
 
-  const levelsFor = (s: SignalSide) => {
+  const emaPullback = m5.signal.indicators.emaFast;
+  const levelsFor = (s: SignalSide, entryPrice = price, style: "pullback" | "continuation" | "chase" = "pullback") => {
     const risk = computeRiskLevels({
       side: s,
-      price,
+      price: entryPrice,
       atr14: atr,
-      qualityLabel: strategy.qualityLabel,
-      entryStyle: strategy.entryStyle === "none" ? "continuation" : strategy.entryStyle,
+      qualityLabel: strategy.qualityLabel === "F" || strategy.qualityLabel === "C" ? "B" : strategy.qualityLabel,
+      entryStyle: style,
       swingHigh: strategy.swingHigh,
       swingLow: strategy.swingLow,
     });
-    if (!risk) return { stop: null as number | null, takeProfit: null as number | null };
-    return { stop: risk.stop, takeProfit: risk.takeProfit };
+    if (!risk) {
+      return {
+        entry: entryPrice,
+        stop: null as number | null,
+        takeProfit: null as number | null,
+      };
+    }
+    return { entry: entryPrice, stop: risk.stop, takeProfit: risk.takeProfit };
   };
 
   const liveRisk =
@@ -237,7 +244,8 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
     const candidate =
       entrySide !== "flat" ? entrySide : m5.snap.side !== "flat" ? m5.snap.side : "flat";
     if (candidate !== "flat") {
-      const lv = levelsFor(candidate);
+      // Provisional levels sit at the EMA12 pullback, not the chase mark.
+      const lv = levelsFor(candidate, emaPullback, "pullback");
       upcoming = {
         ready: false,
         side: candidate,
@@ -245,9 +253,9 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
           strategy.entryStyle === "chase" || stretched
             ? `Chase/stretch ${candidate === "long" ? "BUY" : "SELL"} — wait EMA pullback`
             : `Filtered ${candidate === "long" ? "BUY" : "SELL"} — wait higher quality`,
-        watchFor: `Pullback toward M5 EMA12 (~${m5.signal.indicators.emaFast}) with M1 confirm; RSI cool; quality≥B`,
+        watchFor: `Pullback toward M5 EMA12 (~${emaPullback}) with M1 confirm; RSI cool; quality≥B`,
         invalidateIf: `M5 flips away from ${candidate} or daily HTF flips hard against`,
-        provisionalEntry: price,
+        provisionalEntry: lv.entry,
         provisionalStop: lv.stop,
         provisionalTakeProfit: lv.takeProfit,
       };
@@ -255,7 +263,7 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   } else if (side === "flat" && m5.snap.side !== "flat") {
     const candidate = m5.snap.side;
     const m15Blocks = m15.snap.side !== "flat" && m15.snap.side !== candidate;
-    const lv = levelsFor(candidate);
+    const lv = levelsFor(candidate, price, "continuation");
     if (m15Blocks) {
       upcoming = {
         ready: false,
@@ -263,7 +271,7 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
         label: `Forming ${candidate === "long" ? "BUY" : "SELL"} blocked by M15`,
         watchFor: `M15 to stop opposing (now ${m15.snap.side}) and M1 to flip ${candidate}`,
         invalidateIf: `M5 flips away from ${candidate} or M1 trend keeps fighting`,
-        provisionalEntry: price,
+        provisionalEntry: lv.entry,
         provisionalStop: lv.stop,
         provisionalTakeProfit: lv.takeProfit,
       };
@@ -274,7 +282,7 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
         label: `Upcoming ${candidate === "long" ? "BUY" : "SELL"} — waiting M1 confirm`,
         watchFor: `M1 flip to ${candidate} (M5 already ${candidate}; M15 OK)`,
         invalidateIf: `M5 flips to flat/${candidate === "long" ? "short" : "long"} before M1 confirms`,
-        provisionalEntry: price,
+        provisionalEntry: lv.entry,
         provisionalStop: lv.stop,
         provisionalTakeProfit: lv.takeProfit,
       };
@@ -282,14 +290,14 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
   } else if (side === "flat" && m5.snap.side === "flat") {
     const htfWatch = strategy.htfBias;
     if (htfWatch !== "flat") {
-      const lv = levelsFor(htfWatch);
+      const lv = levelsFor(htfWatch, emaPullback, "pullback");
       upcoming = {
         ready: false,
         side: htfWatch,
         label: `No M5 trigger — watch ${htfWatch === "long" ? "BUY" : "SELL"} with daily HTF`,
-        watchFor: `M5 flip ${htfWatch} → M1 confirm; prefer EMA12 pullback; ${strategy.sessionLabel}`,
+        watchFor: `M5 flip ${htfWatch} → M1 confirm; enter near EMA12 (~${emaPullback}); ${strategy.sessionLabel}`,
         invalidateIf: `Daily HTF flips away from ${htfWatch}`,
-        provisionalEntry: price,
+        provisionalEntry: lv.entry,
         provisionalStop: lv.stop,
         provisionalTakeProfit: lv.takeProfit,
       };

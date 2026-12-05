@@ -65,6 +65,13 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - Shipped: **calendar stand-aside** in `buildMarketBrief` (±45m around FOMC/CPI/NFP/PCE) + clearer WAIT reason on `phoneStatus` (block reason first).
 - Lesson: counter-HTF LTF bulls during NY are noise for official tickets; keep provisional levels for coaching only.
 
+
+### 2026-12-05 ~02:00 Europe/Dublin
+- Live: Asia · HTF short watch · M5 still flat · HOLD.
+- Gap: provisional Entry/SL/TP used the live mark while coaching “wait for pullback”.
+- Shipped: upcoming pullback/HTF-watch levels now anchor at **M5 EMA12** (true pullback entry), with SL/TP computed from that level.
+- Lesson: never publish chase-mark entries as the plan when the rule is pullback-first.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

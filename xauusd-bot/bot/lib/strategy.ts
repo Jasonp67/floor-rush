@@ -219,7 +219,9 @@ export function computeRiskLevels(args: {
   if (side === "flat" || atr14 <= 0) return null;
 
   const atrMult = entryStyle === "pullback" ? 1.4 : 1.6;
-  const rMult = q === "A" ? 2.6 : q === "B" ? 2.2 : 2.0;
+  // Sweep (GC=F M5 ~1mo): TP 2.5–3.0R beat 2.2R on pullback+HTF+Lon/OL.
+  // A stays slightly higher; B locks at 2.5R; C unused for official tickets.
+  const rMult = q === "A" ? 2.8 : q === "B" ? 2.5 : 2.0;
   let stopDist = atr14 * atrMult;
   let method = `M5 ATR×${atrMult}`;
 
@@ -260,8 +262,9 @@ export function computeRiskLevels(args: {
 }
 
 /**
- * Official signal gate — only A/B, HTF-aligned, pullback (or A-grade continuation
- * in London/overlap). This is how we keep Jason’s tickets selective.
+ * Official signal gate — backtest-locked (M5 ~1mo GC=F):
+ * pullback + HTF align + London/overlap only beat NY/Asia/continuation.
+ * Expectancy ~+0.35R when skipping Asia+NY and requiring pullback+HTF.
  */
 export function evaluateOfficialGate(args: {
   technicalSide: SignalSide;
@@ -291,34 +294,40 @@ export function evaluateOfficialGate(args: {
   if (q === "C" || q === "F") {
     return { officialOk: false, edgeScore: edge, blockReason: `Quality ${q} below B gate.` };
   }
-  if (entryStyle === "chase" || entryStyle === "none") {
-    return { officialOk: false, edgeScore: edge - 10, blockReason: "Need pullback (chase blocked)." };
+  // Pullback-only official entries (continuation diluted expectancy in backtest).
+  if (entryStyle !== "pullback") {
+    return {
+      officialOk: false,
+      edgeScore: edge - 10,
+      blockReason: "Official tickets require EMA pullback (no continuation/chase).",
+    };
   }
   if (htfBias !== "flat" && technicalSide !== htfBias) {
     return { officialOk: false, edgeScore: edge - 15, blockReason: "Counter daily HTF bias." };
   }
-  if (!h1Supports && htfBias === "flat") {
+  if (htfBias === "flat") {
     edge -= 8;
+    if (!h1Supports) edge -= 4;
   }
-  if (entryStyle === "continuation") {
-    // Continuation only if A-grade and liquid session.
-    if (q !== "A" || (session !== "london" && session !== "london_ny_overlap")) {
-      return {
-        officialOk: false,
-        edgeScore: edge - 5,
-        blockReason: "Continuation needs A-grade + London/overlap.",
-      };
-    }
-  }
+  // Session lock: London + overlap only (NY/Asia/quiet cut expectancy).
   if (session === "quiet") {
     return { officialOk: false, edgeScore: edge - 20, blockReason: "Quiet/rollover session." };
+  }
+  if (session === "asia") {
+    return { officialOk: false, edgeScore: edge - 12, blockReason: "Asia session blocked for official tickets." };
+  }
+  if (session === "new_york") {
+    return { officialOk: false, edgeScore: edge - 12, blockReason: "NY session blocked for official tickets (backtest)." };
+  }
+  if (session !== "london" && session !== "london_ny_overlap") {
+    return { officialOk: false, edgeScore: edge - 10, blockReason: "Outside London/overlap window." };
   }
   if (volRegime === "extreme" && q !== "A") {
     return { officialOk: false, edgeScore: edge - 10, blockReason: "Extreme vol without A-grade." };
   }
-  if (session === "new_york") edge -= 5;
-  if (entryStyle === "pullback") edge += 5;
+  if (entryStyle === "pullback") edge += 8;
   if (h1Supports) edge += 5;
+  if (session === "london") edge += 4;
 
   edge = Math.max(0, Math.min(100, Math.round(edge)));
   const officialOk = edge >= 58 && (q === "A" || q === "B");
@@ -426,10 +435,14 @@ export async function buildStrategyContext(args: {
     rules.push("Chase / extension (−) — wait for pullback.");
   }
 
-  if (sess.session === "london" || sess.session === "london_ny_overlap") {
+  if (sess.session === "london") {
+    quality += 12;
+  } else if (sess.session === "london_ny_overlap") {
     quality += 10;
   } else if (sess.session === "new_york") {
-    quality -= 6;
+    quality -= 10; // backtest: NY pullbacks weak vs London/overlap
+  } else if (sess.session === "asia") {
+    quality -= 8;
   } else if (sess.session === "quiet") {
     quality -= 15;
   }

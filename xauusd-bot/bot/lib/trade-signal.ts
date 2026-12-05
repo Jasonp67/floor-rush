@@ -49,7 +49,7 @@ export type TradeSignalTicket = {
 const STRATEGY_BLURB =
   "Strategy stack (XAUUSD study): daily EMA50/200 bias + M5/M1 pullback (not chase). " +
   "M5 trigger + M1 confirm; M15 must not oppose; prefer London/overlap; skip RSI stretch & quiet hours. " +
-  "SL/TP from M5 ATR (~1.5x / ~2.2x). News/calendar must not fight. " +
+  "SL/TP from M5 ATR (~1.4x pullback / ~2.5–2.8R). News/calendar must not fight. " +
   "Evidence favors HTF trend/pullbacks over M1 scalps, OR breakouts, grids, martingale.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {

@@ -37,13 +37,15 @@ Our job: implement the **most robust, cost-aware** stack we can justify — not 
 - **B** — solid setup, standard/small size  
 - **C/F** — chase, quiet hours, counter-HTF → **WAIT**
 
-**Official BUY/SELL only when:**
+**Official BUY/SELL only when (backtest-locked):**
 1. Quality A or B  
 2. Edge score ≥ 58  
 3. HTF daily bias agrees (no counter-trend tickets)  
-4. Entry style = pullback (continuation only if A + London/overlap)  
-5. News not in hard caution/conflict  
-6. Not quiet/rollover session  
+4. Entry style = **pullback only** (continuation/chase blocked — diluted expectancy)  
+5. Session = **London or London/NY overlap only** (Asia/NY/quiet blocked)  
+6. News not in hard caution/conflict; calendar ±45m stand-aside  
+
+Offline M5 ~1mo: pullback+HTF+London/overlap ≈ **+0.35R** @ 2.2R TP; sweep locks **B-grade TP 2.5R (~+0.46R)** and prefers London full size. BE@1R killed expectancy — do not default.
 
 Otherwise ticket stays **WAIT** with provisional levels / upcoming watch.
 
@@ -98,6 +100,13 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
   6. Mark vs plan Δ on WAIT
   7. Mark-through detection (wait EMA return, don’t chase)
 - Next week focus with Jason: **Wed 9 Dec 19:00 FOMC** · **Thu 10 Dec 13:30 CPI**.
+
+### 2026-12-05 ~09:30 Europe/Dublin — backtest sweep + week plan
+- Re-ran edge + parameter sweep on GC=F M5 (~5 Nov–4 Dec).
+- Locked: pullback + HTF + London/overlap; **B TP → 2.5R**, **A TP → 2.8R**.
+- London-only and news-skip improve expectancy further; keep Lon+OL for sample size this FOMC/CPI week.
+- **Do not** default BE@1R (expectancy collapsed).
+- Week-plan skill + canvas ready for Monday walkthrough.
 
 ## Next drills
 

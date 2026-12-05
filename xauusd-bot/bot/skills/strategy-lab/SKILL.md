@@ -72,6 +72,12 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - Shipped: upcoming pullback/HTF-watch levels now anchor at **M5 EMA12** (true pullback entry), with SL/TP computed from that level.
 - Lesson: never publish chase-mark entries as the plan when the rule is pullback-first.
 
+
+### 2026-12-05 ~04:00 Europe/Dublin
+- Live: still Asia HOLD on HTF-short watch; plan entry at EMA12.
+- Shipped: phoneStatus now shows **Mark vs plan entry Δ** on WAIT tickets so you see how far price is from the pullback level.
+- Lesson: pullback coaching needs the gap, not only the planned Entry/SL/TP.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

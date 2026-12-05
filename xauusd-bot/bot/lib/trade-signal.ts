@@ -194,11 +194,23 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     `Edge ${st.edgeScore} · Q${st.qualityLabel} · ${st.entryStyle} · HTF ${st.htfBias} · ${st.sessionLabel} · vol ${st.volRegime}` +
     (st.officialOk ? " · SEND" : " · HOLD");
 
+  // How far the live mark sits from the planned pullback/entry (coaching).
+  const mark = brief.quote.price;
+  const markGap =
+    entry != null && orderType === "FLAT"
+      ? Math.round((mark - entry) * 100) / 100
+      : null;
+  const markGapLine =
+    markGap != null && Math.abs(markGap) >= 0.3
+      ? `Mark ${mark} · Δ${markGap > 0 ? "+" : ""}${markGap} vs plan entry`
+      : null;
+
   const phoneStatus = [
     `${actionWord} — ${reasonBit}`,
     brief.mtf.stackLine,
     studyCard,
     levelsLine,
+    markGapLine,
     `(${dublinClock} Europe/Dublin)`,
   ]
     .filter(Boolean)

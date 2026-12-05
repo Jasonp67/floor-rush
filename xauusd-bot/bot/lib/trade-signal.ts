@@ -164,7 +164,9 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
       ? brief.alignmentNote
       : brief.calendarStandAside
         ? "calendar stand-aside (HIGH print)"
-        : upcomingSetup?.includes("No M5 trigger")
+        : upcomingSetup?.includes("mark through EMA")
+          ? `HTF ${stEarly.htfBias} · mark through plan — wait EMA return`
+          : upcomingSetup?.includes("No M5 trigger")
           ? `need M5 trigger (HTF ${stEarly.htfBias})`
           : stEarly.officialBlockReason === "No technical side."
             ? stEarly.htfBias !== "flat"

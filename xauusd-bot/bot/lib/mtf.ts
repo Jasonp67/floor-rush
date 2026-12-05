@@ -291,11 +291,18 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
     const htfWatch = strategy.htfBias;
     if (htfWatch !== "flat") {
       const lv = levelsFor(htfWatch, emaPullback, "pullback");
+      const throughLong = htfWatch === "long" && price > emaPullback + atr * 0.5;
+      const throughShort = htfWatch === "short" && price < emaPullback - atr * 0.5;
+      const through = throughLong || throughShort;
       upcoming = {
         ready: false,
         side: htfWatch,
-        label: `No M5 trigger — watch ${htfWatch === "long" ? "BUY" : "SELL"} with daily HTF`,
-        watchFor: `M5 flip ${htfWatch} → M1 confirm; enter near EMA12 (~${emaPullback}); ${strategy.sessionLabel}`,
+        label: through
+          ? `HTF ${htfWatch === "long" ? "BUY" : "SELL"} — mark through EMA; wait pullback`
+          : `No M5 trigger — watch ${htfWatch === "long" ? "BUY" : "SELL"} with daily HTF`,
+        watchFor: through
+          ? `Price already past EMA12 — wait return to ~${emaPullback}, then M5 ${htfWatch} + M1 confirm (${strategy.sessionLabel})`
+          : `M5 flip ${htfWatch} → M1 confirm; enter near EMA12 (~${emaPullback}); ${strategy.sessionLabel}`,
         invalidateIf: `Daily HTF flips away from ${htfWatch}`,
         provisionalEntry: lv.entry,
         provisionalStop: lv.stop,

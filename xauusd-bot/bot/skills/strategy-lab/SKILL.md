@@ -78,6 +78,13 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - Shipped: phoneStatus now shows **Mark vs plan entry Δ** on WAIT tickets so you see how far price is from the pullback level.
 - Lesson: pullback coaching needs the gap, not only the planned Entry/SL/TP.
 
+
+### 2026-12-05 ~06:00 Europe/Dublin
+- Live: Asia dump — mark ~3783 vs plan SELL entry ~3814 (Δ −30). Vol elevated. Still no M5 trigger.
+- Gap: watch still read like a normal EMA entry while price had already run through the level.
+- Shipped: detect **mark-through-EMA** on HTF watches; WAIT copy becomes “mark through plan — wait EMA return” (no late chase).
+- Lesson: once price is >0.5 ATR through the pullback level, the plan is a return-to-EMA trade, not a market entry.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

@@ -147,6 +147,14 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - **Training-test override:** up to **3** sequential official tickets Mon (gate must re-open; no stack); circuit-break ~−€25.
 - Pre-London / London / overlap timers already armed to push phoneStatus + chart picture.
 
+### 2026-12-06 ~18:55 Europe/Dublin — overnight lab armed (no boundaries explore)
+- New pipeline: `scripts/overnight-lab.mjs` → `artifacts/overnight-wl-report.{json,md}`.
+- **Current M5 locked W/L for Jason:** **22 winners / 28 losers** (n=50, E≈+0.54R, WR 44%).
+- Explore keepers: London-only (+0.62R, fewer trades), B-target **2.8R** after costs.
+- Still weak/kill: BE@1R, soft trails, no-HTF, Asia add-ons, chase/any-style, continuation.
+- Integrated: official TP **B=2.8R / A=3.0R**. Prefer London for first Monday tickets; overlap OK for test slots 2–3.
+- Re-runs overnight; Monday morning deliver refreshed W/L counts.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

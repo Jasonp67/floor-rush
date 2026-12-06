@@ -219,9 +219,9 @@ export function computeRiskLevels(args: {
   if (side === "flat" || atr14 <= 0) return null;
 
   const atrMult = entryStyle === "pullback" ? 1.4 : 1.6;
-  // Sweep (GC=F M5 ~1mo): TP 2.5–3.0R beat 2.2R on pullback+HTF+Lon/OL.
-  // A stays slightly higher; B locks at 2.5R; C unused for official tickets.
-  const rMult = q === "A" ? 2.8 : q === "B" ? 2.5 : 2.0;
+  // Overnight lab: B@2.8R with $0.30 cost still beat older 2.5R baseline.
+  // A keeps a slight premium; C unused for official tickets.
+  const rMult = q === "A" ? 3.0 : q === "B" ? 2.8 : 2.0;
   let stopDist = atr14 * atrMult;
   let method = `M5 ATR×${atrMult}`;
 

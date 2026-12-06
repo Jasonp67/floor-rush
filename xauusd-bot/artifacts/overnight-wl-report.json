@@ -1,0 +1,418 @@
+{
+  "schema": "xauusd-bot.overnight-wl-report.v1",
+  "asOf": "2026-12-06T18:55:02.273Z",
+  "timezoneNote": "Europe/Dublin for Jason delivery",
+  "coverage": {
+    "m5": 5110,
+    "from": "2026-11-06T18:55:00.000Z",
+    "to": "2026-12-04T21:59:58.000Z",
+    "daily": 502,
+    "m15": 1711
+  },
+  "headline": {
+    "label": "Official live stack (M5 locked) — W/L count for Jason",
+    "strategy": "LOCKED_pb_htf_lonOL_2.5R",
+    "trades": 50,
+    "winners": 22,
+    "losers": 28,
+    "winRate": 44,
+    "expectancyR": 0.54,
+    "totalR": 27
+  },
+  "exploreBestM5": {
+    "strategy": "pb_london_only",
+    "trades": 26,
+    "winners": 12,
+    "losers": 14,
+    "winRate": 46.2,
+    "expectancyR": 0.615,
+    "totalR": 16,
+    "grade": "KEEP_CANDIDATE"
+  },
+  "lockedBaseline": {
+    "name": "LOCKED_pb_htf_lonOL_2.5R",
+    "winners": 22,
+    "losers": 28,
+    "n": 50,
+    "expectancyR": 0.54,
+    "totalR": 27
+  },
+  "integrateRecommendation": {
+    "champion": "pb_london_only",
+    "grade": "KEEP_CANDIDATE",
+    "action": "M5 explore best=pb_london_only. Integrate only if it beats locked after costs and overnight re-runs. M15 results are study-only (not live gate).",
+    "kill": [],
+    "keepOrHold": [
+      "M15_pb_htf_lonOL_2.5R",
+      "pb_london_only",
+      "pb_2.8R_cost0.30",
+      "LOCKED_pb_htf_lonOL_2.5R"
+    ]
+  },
+  "leaderboard": [
+    {
+      "name": "M15_pb_htf_lonOL_2.5R",
+      "n": 19,
+      "winners": 12,
+      "losers": 7,
+      "winRate": 63.2,
+      "expectancyR": 1.211,
+      "totalR": 23,
+      "grade": "KEEP_CANDIDATE"
+    },
+    {
+      "name": "pb_london_only",
+      "n": 26,
+      "winners": 12,
+      "losers": 14,
+      "winRate": 46.2,
+      "expectancyR": 0.615,
+      "totalR": 16,
+      "grade": "KEEP_CANDIDATE"
+    },
+    {
+      "name": "pb_2.8R_cost0.30",
+      "n": 47,
+      "winners": 21,
+      "losers": 26,
+      "winRate": 44.7,
+      "expectancyR": 0.604,
+      "totalR": 28.4,
+      "grade": "KEEP_CANDIDATE"
+    },
+    {
+      "name": "stop_1.6",
+      "n": 45,
+      "winners": 21,
+      "losers": 24,
+      "winRate": 46.7,
+      "expectancyR": 0.586,
+      "totalR": 26.39,
+      "grade": "HOLD"
+    },
+    {
+      "name": "london_max3_cost0.30",
+      "n": 26,
+      "winners": 12,
+      "losers": 14,
+      "winRate": 46.2,
+      "expectancyR": 0.566,
+      "totalR": 14.72,
+      "grade": "HOLD"
+    },
+    {
+      "name": "max1_day",
+      "n": 18,
+      "winners": 8,
+      "losers": 10,
+      "winRate": 44.4,
+      "expectancyR": 0.556,
+      "totalR": 10,
+      "grade": "HOLD"
+    },
+    {
+      "name": "max3_day",
+      "n": 43,
+      "winners": 19,
+      "losers": 24,
+      "winRate": 44.2,
+      "expectancyR": 0.547,
+      "totalR": 23.5,
+      "grade": "HOLD"
+    },
+    {
+      "name": "pb_3.0R",
+      "n": 45,
+      "winners": 18,
+      "losers": 27,
+      "winRate": 40,
+      "expectancyR": 0.543,
+      "totalR": 24.44,
+      "grade": "HOLD"
+    },
+    {
+      "name": "LOCKED_pb_htf_lonOL_2.5R",
+      "n": 50,
+      "winners": 22,
+      "losers": 28,
+      "winRate": 44,
+      "expectancyR": 0.54,
+      "totalR": 27,
+      "grade": "HOLD"
+    },
+    {
+      "name": "pb_plus_ny",
+      "n": 72,
+      "winners": 31,
+      "losers": 41,
+      "winRate": 43.1,
+      "expectancyR": 0.507,
+      "totalR": 36.5,
+      "grade": "WEAK"
+    },
+    {
+      "name": "pb_2.5R_cost0.30",
+      "n": 50,
+      "winners": 22,
+      "losers": 28,
+      "winRate": 44,
+      "expectancyR": 0.496,
+      "totalR": 24.81,
+      "grade": "WEAK"
+    },
+    {
+      "name": "pb_overlap_only",
+      "n": 26,
+      "winners": 11,
+      "losers": 15,
+      "winRate": 42.3,
+      "expectancyR": 0.481,
+      "totalR": 12.5,
+      "grade": "WEAK"
+    },
+    {
+      "name": "pb_2.5R_cost0.75",
+      "n": 50,
+      "winners": 22,
+      "losers": 28,
+      "winRate": 44,
+      "expectancyR": 0.431,
+      "totalR": 21.53,
+      "grade": "WEAK"
+    },
+    {
+      "name": "ema8_21",
+      "n": 60,
+      "winners": 24,
+      "losers": 36,
+      "winRate": 40,
+      "expectancyR": 0.4,
+      "totalR": 24,
+      "grade": "WEAK"
+    },
+    {
+      "name": "no_htf",
+      "n": 87,
+      "winners": 34,
+      "losers": 53,
+      "winRate": 39.1,
+      "expectancyR": 0.368,
+      "totalR": 32,
+      "grade": "WEAK"
+    },
+    {
+      "name": "ema20_50",
+      "n": 37,
+      "winners": 15,
+      "losers": 22,
+      "winRate": 40.5,
+      "expectancyR": 0.363,
+      "totalR": 13.44,
+      "grade": "WEAK"
+    },
+    {
+      "name": "stop_1.2",
+      "n": 57,
+      "winners": 22,
+      "losers": 35,
+      "winRate": 38.6,
+      "expectancyR": 0.351,
+      "totalR": 20,
+      "grade": "WEAK"
+    },
+    {
+      "name": "pb_plus_asia",
+      "n": 79,
+      "winners": 30,
+      "losers": 49,
+      "winRate": 38,
+      "expectancyR": 0.329,
+      "totalR": 26,
+      "grade": "WEAK"
+    },
+    {
+      "name": "pb_2.0R",
+      "n": 52,
+      "winners": 23,
+      "losers": 29,
+      "winRate": 44.2,
+      "expectancyR": 0.327,
+      "totalR": 17,
+      "grade": "WEAK"
+    },
+    {
+      "name": "pb_cont_allowed",
+      "n": 64,
+      "winners": 25,
+      "losers": 39,
+      "winRate": 39.1,
+      "expectancyR": 0.323,
+      "totalR": 20.67,
+      "grade": "WEAK"
+    },
+    {
+      "name": "any_style",
+      "n": 66,
+      "winners": 25,
+      "losers": 41,
+      "winRate": 37.9,
+      "expectancyR": 0.297,
+      "totalR": 19.63,
+      "grade": "WEAK"
+    },
+    {
+      "name": "soft_trail_1.5",
+      "n": 56,
+      "winners": 27,
+      "losers": 29,
+      "winRate": 48.2,
+      "expectancyR": 0.295,
+      "totalR": 16.5,
+      "grade": "WEAK"
+    },
+    {
+      "name": "be_at_1R",
+      "n": 57,
+      "winners": 14,
+      "losers": 43,
+      "winRate": 24.6,
+      "expectancyR": 0.123,
+      "totalR": 7,
+      "grade": "WEAK"
+    }
+  ],
+  "sampleTrades": [
+    {
+      "entryTime": "2026-11-25T07:25:00.000Z",
+      "exitTime": "2026-11-25T07:45:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "london",
+      "htf": "short",
+      "pnlR": -1,
+      "reason": "sl",
+      "win": false
+    },
+    {
+      "entryTime": "2026-11-25T12:10:00.000Z",
+      "exitTime": "2026-11-25T12:35:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "overlap",
+      "htf": "short",
+      "pnlR": -1,
+      "reason": "sl",
+      "win": false
+    },
+    {
+      "entryTime": "2026-11-25T14:55:00.000Z",
+      "exitTime": "2026-11-25T15:15:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "overlap",
+      "htf": "short",
+      "pnlR": 2.5,
+      "reason": "tp",
+      "win": true
+    },
+    {
+      "entryTime": "2026-11-30T07:00:00.000Z",
+      "exitTime": "2026-11-30T07:15:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "london",
+      "htf": "short",
+      "pnlR": -1,
+      "reason": "sl",
+      "win": false
+    },
+    {
+      "entryTime": "2026-11-30T08:00:00.000Z",
+      "exitTime": "2026-11-30T12:05:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "london",
+      "htf": "short",
+      "pnlR": 2.5,
+      "reason": "tp",
+      "win": true
+    },
+    {
+      "entryTime": "2026-11-30T12:35:00.000Z",
+      "exitTime": "2026-11-30T13:30:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "overlap",
+      "htf": "short",
+      "pnlR": 2.5,
+      "reason": "tp",
+      "win": true
+    },
+    {
+      "entryTime": "2026-11-30T14:30:00.000Z",
+      "exitTime": "2026-11-30T14:50:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "overlap",
+      "htf": "short",
+      "pnlR": -1,
+      "reason": "sl",
+      "win": false
+    },
+    {
+      "entryTime": "2026-12-01T14:45:00.000Z",
+      "exitTime": "2026-12-01T14:55:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "overlap",
+      "htf": "short",
+      "pnlR": -1,
+      "reason": "sl",
+      "win": false
+    },
+    {
+      "entryTime": "2026-12-02T15:40:00.000Z",
+      "exitTime": "2026-12-02T19:05:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "overlap",
+      "htf": "short",
+      "pnlR": -1,
+      "reason": "sl",
+      "win": false
+    },
+    {
+      "entryTime": "2026-12-03T08:50:00.000Z",
+      "exitTime": "2026-12-03T09:25:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "london",
+      "htf": "short",
+      "pnlR": -1,
+      "reason": "sl",
+      "win": false
+    },
+    {
+      "entryTime": "2026-12-04T08:00:00.000Z",
+      "exitTime": "2026-12-04T08:20:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "london",
+      "htf": "short",
+      "pnlR": -1,
+      "reason": "sl",
+      "win": false
+    },
+    {
+      "entryTime": "2026-12-04T09:40:00.000Z",
+      "exitTime": "2026-12-04T10:30:00.000Z",
+      "side": "short",
+      "style": "pullback",
+      "sess": "london",
+      "htf": "short",
+      "pnlR": -1,
+      "reason": "sl",
+      "win": false
+    }
+  ]
+}

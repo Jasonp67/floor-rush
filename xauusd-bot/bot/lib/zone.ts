@@ -1,6 +1,6 @@
 /**
- * Mark Douglas — Trading in the Zone process checks.
- * Probability / consistency coaching for paper/manual tickets.
+ * Process coaching: Mark Douglas + Bill Lipschutz + Stanley Druckenmiller.
+ * Probability / structure / asymmetry for paper/manual tickets.
  */
 
 export const ZONE_TRUTHS = [
@@ -21,6 +21,17 @@ export const ZONE_PRINCIPLES = [
   "Never violate these principles",
 ] as const;
 
+/** Lipschutz / Druckenmiller operational maxims (adapted for micro XAUUSD). */
+export const MASTERS_MAXIMS = [
+  "Lipschutz: know the € you will lose before you click; structure ≥~3R upside vs downside.",
+  "Lipschutz: no gut entries — if wrong, the exit is already defined.",
+  "Lipschutz: right idea + wrong structure still loses (pullback > chase).",
+  "Druckenmiller: not right/wrong — make more when right than you lose when wrong.",
+  "Druckenmiller: flat when the thesis fails (M5/HTF invalidate), ego irrelevant.",
+  "Druckenmiller: play small when cold; when hot, press by letting TP run — not by blowing lot size on €80.",
+  "Douglas: edge is probability; judge ≥20 official trades.",
+] as const;
+
 export type ZoneCheckInput = {
   officialOk: boolean;
   officialBlockReason: string | null;
@@ -39,11 +50,14 @@ export type ZoneCheck = {
   principlesOk: string[];
   principlesWarn: string[];
   coachLine: string;
+  /** Extra one-liner blending Lipschutz + Druckenmiller for phone. */
+  mastersLine: string;
   truths: readonly string[];
+  masters: readonly string[];
 };
 
 /**
- * Map live gate state → Douglas process checklist for coaching.
+ * Map live gate state → Douglas process checklist + masters coaching.
  */
 export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
   const principlesOk: string[] = [];
@@ -58,9 +72,9 @@ export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
     );
   }
 
-  // 2 — predefine risk
+  // 2 — predefine risk (Douglas + Lipschutz exit-first)
   if (input.hasPredefinedRisk) {
-    principlesOk.push("2 Risk predefined (Entry/SL/TP published)");
+    principlesOk.push("2 Risk predefined (Entry/SL/TP) — Lipschutz: exit known before entry");
   } else if (input.officialOk) {
     principlesWarn.push("2 Edge open but levels missing — do not enter naked");
   } else {
@@ -73,7 +87,7 @@ export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
   } else if (input.officialOk && input.hasPredefinedRisk) {
     principlesOk.push("3 Accept full SL before SEND, or skip — no hope trades");
   } else if (input.entryStyle === "chase") {
-    principlesWarn.push("3 Chase = not accepting planned risk — let it go");
+    principlesWarn.push("3 Chase = wrong structure (Lipschutz) — let it go");
   } else {
     principlesOk.push("3 Flat is valid — accepting 'no trade' is still accepting risk correctly");
   }
@@ -85,12 +99,14 @@ export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
     principlesOk.push("4 No hesitation needed — inventing a trade would violate the edge");
   }
 
-  // 5 — pay yourself per plan
-  principlesOk.push("5 Honor plan TP (2.5–2.8R); do not default BE@1R from fear");
+  // 5 — pay yourself / press asymmetry (Douglas + Druckenmiller)
+  principlesOk.push(
+    "5 Honor plan TP (2.8–3.0R); Druckenmiller: press winners by not cutting early — not by max lots",
+  );
 
   // 6 — monitor errors (+ micro-account size discipline)
   principlesOk.push(
-    "6 Micro (~€80): risk ~€8–12 / 0.01 lot max; journal FOMO / revenge / high-lot urges — high lots = ruin not edge",
+    "6 Micro (~€80): Lipschutz $loss cap ~€8–12 / 0.01 lot; cold after ~−€25 → stop (Druckenmiller)",
   );
 
   // 7 — never violate
@@ -114,18 +130,25 @@ export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
     (!input.officialOk && principlesWarn.every((w) => w.startsWith("3 Calendar")));
 
   let coachLine: string;
+  let mastersLine: string;
   if (input.calendarStandAside) {
     coachLine =
       "ZONE: Stand aside. Anything can happen into the print — accepting no-trade is principle 3.";
+    mastersLine = "MASTERS: Lipschutz $constraint + Douglas unknowns — no trade is the trade.";
   } else if (input.officialOk && input.hasPredefinedRisk) {
     coachLine =
       "ZONE: Edge defined + risk predefined. Accept the SL or skip. Act without hesitation — one of ≥20.";
+    mastersLine =
+      "MASTERS: Lipschutz structure ≥2.8R · Druckenmiller pay when right > lose when wrong · 0.01 lot.";
   } else if (input.entryStyle === "chase") {
     coachLine =
       "ZONE: Chase is FOMO. Every moment is unique — wait for the pullback edge, don't need the next tick.";
+    mastersLine = "MASTERS: Lipschutz — right bias, wrong structure. Wait pullback.";
   } else {
     coachLine =
       "ZONE: No objective edge yet. Random distribution only applies to trades that match the edge — WAIT.";
+    mastersLine =
+      "MASTERS: Druckenmiller — if thesis isn't there, stay flat and watch the basket.";
   }
 
   return {
@@ -136,10 +159,12 @@ export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
     principlesOk,
     principlesWarn,
     coachLine,
+    mastersLine,
     truths: ZONE_TRUTHS,
+    masters: MASTERS_MAXIMS,
   };
 }
 
 export function zonePhoneLine(z: ZoneCheck): string {
-  return z.coachLine;
+  return `${z.coachLine}\n${z.mastersLine}`;
 }

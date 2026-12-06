@@ -34,12 +34,12 @@ Entry ~ X | SL Y | TP Z   (omit if none)
 - **Accept the SL before SEND** — if you won’t take the loss, skip (Douglas principle 3).
 - When officialOk: execute without hesitation or consciously skip — don’t invent a different entry (principle 4).
 
-## Zone mindset (Mark Douglas)
+## Zone + masters mindset (Douglas · Lipschutz · Druckenmiller)
 
-- Anything can happen; you don’t need to know the next tick.
-- Edge = higher probability only. Judge **≥20 official trades**, not today’s P&amp;L.
-- After a loss: next valid pullback is still valid — no revenge, no fear-skip.
-- After a win: do not size-up from euphoria; every moment is unique.
+- Douglas: anything can happen; edge = probability; judge **≥20 official trades**.
+- Lipschutz: know the € loss before click; structure ≥~2.8–3R; no gut entries; wrong structure still loses.
+- Druckenmiller: make more when right than you lose when wrong; flat when thesis fails; when cold → smaller/stop; when hot → let TP run (not max lots on €80).
+- After a loss: next valid pullback still valid — no revenge size-up.
 - Into FOMC/CPI: stand aside is correct risk acceptance, not “missing out.”
 
 ## Micro account (~€80) — riskier growth without ruin

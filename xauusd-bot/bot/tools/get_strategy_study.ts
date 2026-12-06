@@ -1,7 +1,12 @@
 import { defineTool } from "@grok/agent-sdk/tools";
 import * as z from "zod/v4";
 import { buildMarketBrief } from "../lib/brief.js";
-import { ZONE_PRINCIPLES, ZONE_TRUTHS, buildZoneCheck } from "../lib/zone.js";
+import {
+  MASTERS_MAXIMS,
+  ZONE_PRINCIPLES,
+  ZONE_TRUTHS,
+  buildZoneCheck,
+} from "../lib/zone.js";
 
 export default defineTool({
   description:
@@ -52,6 +57,12 @@ export default defineTool({
         principles: ZONE_PRINCIPLES,
         note:
           "Edge = higher probability only. Judge ≥20 official trades. Accept SL before SEND or skip. No revenge/FOMO after FOMC/CPI.",
+      },
+      masters: {
+        sources: ["Mark Douglas", "Bill Lipschutz", "Stanley Druckenmiller"],
+        maxims: MASTERS_MAXIMS,
+        note:
+          "Lipschutz: € loss + structure before click. Druckenmiller: asymmetry + flat when thesis fails. Douglas: probabilities. Micro: press winners via TP not lot size.",
       },
       implementedStack: [
         "Daily EMA50/200 regime filter (HTF bias)",

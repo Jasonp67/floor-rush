@@ -155,6 +155,11 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - Integrated: official TP **B=2.8R / A=3.0R**. Prefer London for first Monday tickets; overlap OK for test slots 2–3.
 - Re-runs overnight; Monday morning deliver refreshed W/L counts.
 
+### 2026-12-06 ~19:00 Europe/Dublin — Lipschutz + Druckenmiller + Douglas integrated
+- Studied Bill Lipschutz (FX structure, $loss, ≥3R short-term, no gut), Stanley Druckenmiller (asymmetry, thesis-exit, hot/cold), Mark Douglas (already live).
+- Shipped skill `market-wizards` + `mastersLine` on every phone ticket / zoneCheck.
+- Micro adaptation: “press winners” = honor 2.8–3.0R TP, **not** raise lots on €80; cold = circuit-break ~−€25.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

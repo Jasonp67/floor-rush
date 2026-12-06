@@ -11,6 +11,7 @@ description: How to coach Jason on phone while trading — message cadence, open
 - Only ping when **state changes**: stack flip, setup ready, official BUY/SELL, invalidate, or news caution flips.
 - Default quiet mode: user asks, or a scheduled brief (morning / pre-high-impact).
 - When quiet, keep answers short: **action · stack · Entry|SL|TP** (if levels exist).
+- **Full-reliance days:** lead with a binary line — `OFFICIAL SELL/BUY — take this` or `OFFICIAL WAIT — stay flat`. Then phoneStatus + micro size (0.01). No ambiguous “maybe”.
 
 ## Status line shape
 

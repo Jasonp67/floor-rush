@@ -11,6 +11,16 @@ Paper/manual XAUUSD only. Official BUY/SELL only when the **edge gate** is open.
 
 **Process (Douglas):** this week is judged on adherence over ≥20-trade sample thinking — not on “winning FOMC.” Accept risk or stand aside; no revenge after prints.
 
+### Full-reliance protocol (Jason — Mon 7 Dec)
+
+Jason will follow bot signals only. That means:
+1. **SEND only** when `officialOk` / phoneStatus is BUY or SELL — never invent discretionary entries.
+2. **WAIT means flat** — no “close enough” chases or early entries at old levels.
+3. Ticket always includes **Entry · SL · TP · 0.01 lot (€8–12 risk)** — he copies broker marks, not Yahoo.
+4. **Max 1 official trade Monday**; if SL hits, stop for the day.
+5. Bot still does **not** place broker orders — he must tap the ticket in his app.
+6. Into doubt: prefer WAIT. Survival of €80 &gt; forcing a trade.
+
 ## Backtest lock (what we trade)
 
 From ~1 month GC=F M5 offline tests (`scripts/backtest-edge.mjs` + `scripts/backtest-sweep.mjs`):

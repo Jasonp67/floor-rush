@@ -141,6 +141,11 @@ Public / independent gold tests reviewed + our offline compare (`scripts/backtes
 
 Lesson: most “other people’s strategies” die after costs or are search-overfit. Our edge survives a cost haircut; **1-trade/day** is the only clear process upgrade to lean into for micro accounts.
 
+### 2026-12-06 ~18:55 Europe/Dublin — full reliance tomorrow
+- Jason will follow signals only on Monday.
+- Protocol: binary OFFICIAL SEND vs WAIT; 0.01 lot; 1 trade max; no discretionary; he still enters manually in broker.
+- Pre-London / London / overlap timers already armed to push phoneStatus + chart picture.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

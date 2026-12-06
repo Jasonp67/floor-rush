@@ -143,7 +143,8 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 
 ### 2026-12-06 ~18:55 Europe/Dublin — full reliance tomorrow
 - Jason will follow signals only on Monday.
-- Protocol: binary OFFICIAL SEND vs WAIT; 0.01 lot; 1 trade max; no discretionary; he still enters manually in broker.
+- Protocol: binary OFFICIAL SEND vs WAIT; 0.01 lot; no discretionary; he still enters manually in broker.
+- **Training-test override:** up to **3** sequential official tickets Mon (gate must re-open; no stack); circuit-break ~−€25.
 - Pre-London / London / overlap timers already armed to push phoneStatus + chart picture.
 
 ## Next drills

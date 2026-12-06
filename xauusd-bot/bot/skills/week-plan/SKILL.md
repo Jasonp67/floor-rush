@@ -13,13 +13,16 @@ Paper/manual XAUUSD only. Official BUY/SELL only when the **edge gate** is open.
 
 ### Full-reliance protocol (Jason — Mon 7 Dec)
 
-Jason will follow bot signals only. That means:
+Jason will follow bot signals only **and wants multiple trades Monday to stress-test training** (override of default 1/day study rule for this test day).
+
 1. **SEND only** when `officialOk` / phoneStatus is BUY or SELL — never invent discretionary entries.
 2. **WAIT means flat** — no “close enough” chases or early entries at old levels.
-3. Ticket always includes **Entry · SL · TP · 0.01 lot (€8–12 risk)** — he copies broker marks, not Yahoo.
-4. **Max 1 official trade Monday**; if SL hits, stop for the day.
-5. Bot still does **not** place broker orders — he must tap the ticket in his app.
-6. Into doubt: prefer WAIT. Survival of €80 &gt; forcing a trade.
+3. Ticket always includes **Entry · SL · TP · 0.01 lot (~€8–12 risk)** — broker marks, not Yahoo.
+4. **Monday test cap: up to 3 official tickets** if the edge gate re-opens after the prior trade is fully closed.
+5. **No stacking** — one position at a time. No revenge re-entry in the same 15m after an SL.
+6. **Daily circuit breaker:** stop new official risk if day is down ~**€25** (~3 full SLs) — training test ends; account survives.
+7. Bot still does **not** place broker orders — he must tap the ticket in his app.
+8. Into doubt: prefer WAIT. Do not lower the gate just to “get more trades.”
 
 ## Backtest lock (what we trade)
 
@@ -89,7 +92,7 @@ Jason wants faster growth and is willing to be riskier. Still: **high lots on go
 **Monday micro rules (locked)**
 - Equity ~**€80**. Riskier mode = risk about **€8–12 per official ticket** (~10–15%), **not** max leverage.
 - Prefer **0.01 lot** (or broker minimum). Do **not** jump to 0.05/0.1 — that can wipe on one SL.
-- **Max 1 official trade per day** (study: 1/day lifted expectancy vs stacking). Stop after a loss — no revenge size-up.
+- **Default:** max 1 official/day (study). **Mon 7 test override:** up to **3** sequential official tickets (0.01 lot), circuit-break at ~−€25. No stacking / no revenge same-15m.
 - Honor full SL; plan TP 2.5R. Do not default BE at +1R.
 - **Flat into Wed FOMC / Thu CPI** with this balance — calendar spikes are account killers at micro size.
 - Broker marks for SL — not Yahoo. Margin: if free margin &lt; ~40% after entry, size is too big — cut lot.

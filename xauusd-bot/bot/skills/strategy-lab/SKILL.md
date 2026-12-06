@@ -167,6 +167,13 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - Still not certainty — FOMC week + Yahoo≠broker. Morning report will re-run scorecard and state confidence honestly.
 - Jason Monday test (up to 3 trades) now matches the OOS-best variant.
 
+### 2026-12-06 ~21:30 Europe/Dublin — overnight lab pass
+- Re-ran overnight-lab + confidence-scorecard + chart render.
+- Confidence still **8.1/10** (meets ≥8). Promoted unchanged: `lonOL_2.8R_max3`.
+- Locked-baseline W/L report: 22W/28L @2.5R label; live TP remains B2.8/A3.0.
+- Chart: HTF short · mark ~3783 · EMA12 watch ~3804.6 (still through — WAIT). No official SEND.
+- Next overnight re-run armed before Monday morning delivery.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

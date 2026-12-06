@@ -1,6 +1,6 @@
 {
   "schema": "xauusd-bot.confidence-scorecard.v1",
-  "asOf": "2026-12-06T19:00:19.102Z",
+  "asOf": "2026-12-06T21:30:50.210Z",
   "targetAsked": 8,
   "confidenceOverall": 8.1,
   "confidenceProcess": 8.7,
@@ -170,8 +170,8 @@
   ],
   "morningScript": "Confidence 8.1/10 — target MET on evidence scorecard for lonOL_2.8R_max3. Still probability not certainty (FOMC week).",
   "coverage": {
-    "m5": 5109,
-    "from": "2026-11-06T19:00:00.000Z",
+    "m5": 5079,
+    "from": "2026-11-06T21:30:00.000Z",
     "to": "2026-12-04T21:59:58.000Z"
   }
 }

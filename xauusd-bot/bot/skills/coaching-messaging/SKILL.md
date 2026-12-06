@@ -40,12 +40,19 @@ Entry ~ X | SL Y | TP Z   (omit if none)
 - After a win: do not size-up from euphoria; every moment is unique.
 - Into FOMC/CPI: stand aside is correct risk acceptance, not “missing out.”
 
+## Micro account (~€80) — riskier growth without ruin
+
+- User may want high lots / faster growth. Coach **aggressive but survivable**: ~10–15% risk per official ticket (€8–12), usually **0.01 lot**.
+- High lots (0.05+) on XAUUSD with €80 ≈ one-stop wipe — refuse that framing; offer the micro ticket instead.
+- Max **one** official idea; stop the day after a full SL. No revenge size-up.
+- Skip new risk into FOMC/CPI — micro accounts don’t get to “trade the print.”
+
 ## Open trade management
 
 1. Stops are the cost of finding out if the edge works — **honor them**.
 2. Do **not** default BE at +1R (backtest expectancy collapsed). Protect/reduce into HIGH prints only.
 3. Pay yourself at plan TP (2.5–2.8R); don’t scalp winners out of fear.
-4. Don’t add size on a small account when margin is already heavy.
+4. Don’t add size when free margin is already thin.
 5. Manage off **broker marks**, not Yahoo GC=F (feeds differ).
 
 ## Weekly rhythm

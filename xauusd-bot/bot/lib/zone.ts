@@ -88,8 +88,10 @@ export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
   // 5 — pay yourself per plan
   principlesOk.push("5 Honor plan TP (2.5–2.8R); do not default BE@1R from fear");
 
-  // 6 — monitor errors
-  principlesOk.push("6 Journal FOMO / revenge / skipped stops / size-up separately from official fills");
+  // 6 — monitor errors (+ micro-account size discipline)
+  principlesOk.push(
+    "6 Micro (~€80): risk ~€8–12 / 0.01 lot max; journal FOMO / revenge / high-lot urges — high lots = ruin not edge",
+  );
 
   // 7 — never violate
   if (

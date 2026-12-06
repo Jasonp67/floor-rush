@@ -72,13 +72,17 @@ Medium: Tue ADP ~13:15 · Fri Fed speeches — size down / prefer no new risk in
 - Fed speeches medium — prefer manage over add.
 - No revenge trading. Week review: count official vs discretionary, R multiple.
 
-## Risk for Jason’s small live account
+## Risk for Jason’s live account (~€80 — micro)
 
-- Prefer **manage** existing risk per plan over adding (honor SL; plan TP).
-- Do not default BE at +1R; protect/flatten into FOMC/CPI only.
-- Max one official idea at a time; no stacking into FOMC/CPI.
-- Broker marks for SL — not Yahoo.
-- After a stop: next Lon/OL pullback is still one of the sample — no revenge size.
+Jason wants faster growth and is willing to be riskier. Still: **high lots on gold with €80 is ruin**, not edge. One wide stop or FOMC spike can zero the account.
+
+**Monday micro rules (locked)**
+- Equity ~**€80**. Riskier mode = risk about **€8–12 per official ticket** (~10–15%), **not** max leverage.
+- Prefer **0.01 lot** (or broker minimum). Do **not** jump to 0.05/0.1 — that can wipe on one SL.
+- **Max 1 official trade Monday**. Stop after a loss — no revenge size-up.
+- Honor full SL; plan TP 2.5R. Do not default BE at +1R.
+- **Flat into Wed FOMC / Thu CPI** with this balance — calendar spikes are account killers at micro size.
+- Broker marks for SL — not Yahoo. Margin: if free margin &lt; ~40% after entry, size is too big — cut lot.
 
 ## Tools
 

@@ -120,6 +120,11 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - Monday opportunity: official **SELL PB** only at EMA return in London/OL; no chase; no Asia/NY.
 - Armed timer check-ins: pre-London, London open, overlap (scan + send phoneStatus when user activates).
 
+### 2026-12-06 ~18:50 Europe/Dublin — €80 micro account
+- Jason live balance ~€80; prefers high lots / faster growth.
+- Coaching lock: **riskier ≠ max lot**. Cap ~€8–12 risk / **0.01 lot**; 1 official Monday ticket; flat FOMC/CPI.
+- High lots on gold at this equity ≈ ruin; edge only compounds if account survives the sample.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

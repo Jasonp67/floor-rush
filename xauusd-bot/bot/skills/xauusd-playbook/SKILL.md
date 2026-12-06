@@ -71,7 +71,7 @@ description: How to run the XAUUSD paper-trading workflow — market brief, size
 - Prefer the brief’s suggested ounces.
 - Cap a single open at 50 oz (tool enforced).
 - Do not open a second position in the same direction without the user asking.
-- For tiny live accounts: treat adds as forbidden unless free margin and risk are clearly comfortable.
+- **Jason live ~€80:** riskier growth mode = ~€8–12 risk / prefer **0.01 lot**; never coach 0.05+ on gold at this equity. One official idea; no adds.
 
 ## Close / reset
 

@@ -79,7 +79,7 @@ Jason wants faster growth and is willing to be riskier. Still: **high lots on go
 **Monday micro rules (locked)**
 - Equity ~**€80**. Riskier mode = risk about **€8–12 per official ticket** (~10–15%), **not** max leverage.
 - Prefer **0.01 lot** (or broker minimum). Do **not** jump to 0.05/0.1 — that can wipe on one SL.
-- **Max 1 official trade Monday**. Stop after a loss — no revenge size-up.
+- **Max 1 official trade per day** (study: 1/day lifted expectancy vs stacking). Stop after a loss — no revenge size-up.
 - Honor full SL; plan TP 2.5R. Do not default BE at +1R.
 - **Flat into Wed FOMC / Thu CPI** with this balance — calendar spikes are account killers at micro size.
 - Broker marks for SL — not Yahoo. Margin: if free margin &lt; ~40% after entry, size is too big — cut lot.

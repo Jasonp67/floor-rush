@@ -125,10 +125,26 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - Coaching lock: **riskier ≠ max lot**. Cap ~€8–12 risk / **0.01 lot**; 1 official Monday ticket; flat FOMC/CPI.
 - High lots on gold at this equity ≈ ruin; edge only compounds if account survives the sample.
 
+### 2026-12-06 ~18:55 Europe/Dublin — study others’ gold strategies
+Public / independent gold tests reviewed + our offline compare (`scripts/backtest-study-others.mjs`):
+
+| Idea | External signal | Our ~1mo GC=F test | Verdict |
+| --- | --- | --- | --- |
+| M5 EMA pullback + HTF (ours) | Mixed long-horizon; many LTF PBs fail after costs | **+0.54R** @ 2.5R; still **+0.43R** after $0.75/oz haircut | **KEEP** |
+| Max 1 official trade / day | Common discipline in serious protocols | **+0.56R** (18 trades) | **KEEP** (esp. €80) |
+| London-only | Liquidity preference | **+0.62R** but n=26 | Prefer London size; keep overlap optional |
+| Soft trail lock +0.5R after 1.5R | “Let winners / protect” blogs | **+0.30R** (dilutes vs locked) | **KILL** for now |
+| London-open SD fade / weekday map | One blog ~0.50R after huge search | **−0.42R** on our sample | **KILL** (curve-fit risk) |
+| VWAP±2–3 SD mean reversion | Buried after costs (ripbacktest) | not needed | **KILL** |
+| Generic ATR trail entries | PF &lt; 1 in several GC audits | not adopted | **KILL** |
+| OR / ICT killzones / grids | Prior lab reject | — | **KILL** |
+
+Lesson: most “other people’s strategies” die after costs or are search-overfit. Our edge survives a cost haircut; **1-trade/day** is the only clear process upgrade to lean into for micro accounts.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)
-- Optional H1 Donchian/trail study mode (slower swing tickets)
+- Longer holdout window when more Yahoo history available
 - Journal paper vs discretionary fills weekly with calendar + process errors
 
 

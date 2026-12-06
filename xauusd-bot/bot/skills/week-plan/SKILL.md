@@ -46,10 +46,13 @@ Medium: Tue ADP ~13:15 · Fri Fed speeches — size down / prefer no new risk in
 
 ## Day-by-day
 
-### Monday 7 Dec
-- London open plan: confirm daily HTF (likely short if still below EMA50/200).
-- Only take **pullback** tickets in London/overlap; prefer London for full size.
-- Targets 2.5R+; no Asia entries. Journal discretionary opens separately.
+### Monday 7 Dec — armed watch (chart study Sun 6 Dec ~18:40 Dublin)
+- **HTF short** (mark ~3783 vs daily EMA50 ~3945 / EMA200 ~4245). Week bounced hard (+~5% off week-open ~3590 after weak NFP) — still counter-trend inside HTF short.
+- **Primary official idea:** SELL pullback only. Watch **M5 EMA12 ~3804.6** · provisional **SL ~3813.6 · TP ~3782** (2.5R). Need M5 short + M1 confirm in **London** (prefer) or overlap.
+- **Now:** mark ~**21–3 ATR through** plan EMA → **WAIT for return** — do not chase the dump/extension (ZONE / mark-through rule).
+- Structure notes: Fri spike high ~**3821.8**; London 4 Dec printed several HTF-aligned short PBs near **3660–3682** (historical sample only). H1 still bullish bounce — wait M15 not opposing the short.
+- Invalidate HTF short only if daily reclaims **EMA50 ~3945** with persistent M5 longs.
+- Targets 2.5R+; no Asia; journal discretionary separately. Signal path verified READY (`get_trade_signal` → phoneStatus/copyPaste).
 
 ### Tuesday 8 Dec
 - ADP medium — avoid entries 12:45–13:45 Dublin if trading small.

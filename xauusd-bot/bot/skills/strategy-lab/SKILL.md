@@ -114,6 +114,12 @@ Tool: `get_strategy_study` for the study card + live grade + gate reason.
 - Coaching shift: accept SL or skip; honor plan TP; no revenge/FOMO; WAIT is valid risk acceptance into FOMC/CPI.
 - Aligns with sweep: BE@1R from fear = Douglas error (“cutting winners / moving stops from threat”).
 
+### 2026-12-06 ~18:45 Europe/Dublin — Monday arming / chart study
+- Ran `scripts/chart-study.mjs` + live `get_trade_signal` dry-run — pipeline **READY**.
+- Daily HTF **short**; week bounce after NFP miss; mark ~3783 vs M5 EMA12 ~3804 (through plan).
+- Monday opportunity: official **SELL PB** only at EMA return in London/OL; no chase; no Asia/NY.
+- Armed timer check-ins: pre-London, London open, overlap (scan + send phoneStatus when user activates).
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

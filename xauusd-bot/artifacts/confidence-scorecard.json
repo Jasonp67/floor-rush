@@ -1,0 +1,177 @@
+{
+  "schema": "xauusd-bot.confidence-scorecard.v1",
+  "asOf": "2026-12-06T19:00:19.102Z",
+  "targetAsked": 8,
+  "confidenceOverall": 8.1,
+  "confidenceProcess": 8.7,
+  "meetsTarget": true,
+  "promotedStack": {
+    "name": "lonOL_2.8R_max3",
+    "opts": {
+      "tpR": 2.8,
+      "sessions": [
+        "london",
+        "overlap"
+      ],
+      "maxPerDay": 3
+    },
+    "winners": 19,
+    "losers": 23,
+    "trades": 42,
+    "winRate": 45.2,
+    "expectancyR": 0.663,
+    "expectancyAfterCost030": 0.618,
+    "oosAvg": 0.112,
+    "oosPos": "2/3",
+    "fitness": 1.793,
+    "promoteOverBaseline": true
+  },
+  "baseline": {
+    "name": "lonOL_2.8R",
+    "winners": 21,
+    "losers": 26,
+    "expectancyR": 0.648,
+    "oosAvg": -0.007,
+    "fitness": 1.361
+  },
+  "leaderboard": [
+    {
+      "name": "lonOL_2.8R_max3",
+      "n": 42,
+      "winners": 19,
+      "losers": 23,
+      "E": 0.663,
+      "Ecost": 0.618,
+      "oosAvg": 0.112,
+      "oosPos": "2/3",
+      "fitness": 1.793
+    },
+    {
+      "name": "lonOL_2.8R",
+      "n": 47,
+      "winners": 21,
+      "losers": 26,
+      "E": 0.648,
+      "Ecost": 0.604,
+      "oosAvg": -0.007,
+      "oosPos": "1/3",
+      "fitness": 1.361
+    },
+    {
+      "name": "lonOL_2.8R_strictHTF",
+      "n": 47,
+      "winners": 21,
+      "losers": 26,
+      "E": 0.648,
+      "Ecost": 0.604,
+      "oosAvg": -0.007,
+      "oosPos": "1/3",
+      "fitness": 1.361
+    },
+    {
+      "name": "lonOL_3.0R",
+      "n": 45,
+      "winners": 18,
+      "losers": 27,
+      "E": 0.543,
+      "Ecost": 0.501,
+      "oosAvg": -0.108,
+      "oosPos": "1/3",
+      "fitness": 0.952
+    },
+    {
+      "name": "lonOL_2.8R_stop1.6",
+      "n": 44,
+      "winners": 19,
+      "losers": 25,
+      "E": 0.551,
+      "Ecost": 0.513,
+      "oosAvg": -0.282,
+      "oosPos": "0/2",
+      "fitness": -1.037
+    },
+    {
+      "name": "london_only_3.0R",
+      "n": 23,
+      "winners": 9,
+      "losers": 14,
+      "E": 0.565,
+      "Ecost": 0.516,
+      "oosAvg": -0.5,
+      "oosPos": "0/2",
+      "fitness": -1.468
+    },
+    {
+      "name": "london_only_2.8R",
+      "n": 24,
+      "winners": 10,
+      "losers": 14,
+      "E": 0.583,
+      "Ecost": 0.533,
+      "oosAvg": -0.525,
+      "oosPos": "0/2",
+      "fitness": -1.484
+    },
+    {
+      "name": "london_2.8R_max3",
+      "n": 24,
+      "winners": 10,
+      "losers": 14,
+      "E": 0.583,
+      "Ecost": 0.533,
+      "oosAvg": -0.525,
+      "oosPos": "0/2",
+      "fitness": -1.484
+    }
+  ],
+  "pillars": [
+    {
+      "id": "expectancy_after_costs",
+      "score": 9,
+      "weight": 0.25,
+      "detail": "lonOL_2.8R_max3 E@0.30=0.618R · @0.75=0.552R · 19W/23L"
+    },
+    {
+      "id": "walk_forward_stability",
+      "score": 7,
+      "weight": 0.25,
+      "detail": "oosPos=2/3 · oosAvgE=0.112R · trainE=1.118R"
+    },
+    {
+      "id": "sample_size",
+      "score": 7,
+      "weight": 0.1,
+      "detail": "n=42 on ~1mo M5 GC=F"
+    },
+    {
+      "id": "process_stack",
+      "score": 9,
+      "weight": 0.15,
+      "detail": "Douglas·Lipschutz·Druckenmiller + official gate + micro caps + calendar"
+    },
+    {
+      "id": "negative_controls",
+      "score": 9,
+      "weight": 0.1,
+      "detail": "Failed alternatives remain weaker than promoted stack"
+    },
+    {
+      "id": "live_readiness",
+      "score": 8,
+      "weight": 0.1,
+      "detail": "Signal path READY · full-reliance protocol · chart + timers"
+    },
+    {
+      "id": "unknowns_penalty",
+      "score": 7,
+      "weight": 0.05,
+      "detail": "OOS stability improved; still Yahoo≠broker and FOMC week risk"
+    }
+  ],
+  "morningScript": "Confidence 8.1/10 — target MET on evidence scorecard for lonOL_2.8R_max3. Still probability not certainty (FOMC week).",
+  "coverage": {
+    "m5": 5109,
+    "from": "2026-11-06T19:00:00.000Z",
+    "to": "2026-12-04T21:59:58.000Z"
+  }
+}

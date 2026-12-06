@@ -1,0 +1,19 @@
+{
+  "promote": true,
+  "stack": "lonOL_2.8R_max3",
+  "opts": {
+    "tpR": 2.8,
+    "sessions": [
+      "london",
+      "overlap"
+    ],
+    "maxPerDay": 3
+  },
+  "confidence": 8.1,
+  "meetsTarget": true,
+  "wl": {
+    "winners": 19,
+    "losers": 23,
+    "n": 42
+  }
+}

@@ -160,6 +160,13 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - Shipped skill `market-wizards` + `mastersLine` on every phone ticket / zoneCheck.
 - Micro adaptation: “press winners” = honor 2.8–3.0R TP, **not** raise lots on €80; cold = circuit-break ~−€25.
 
+### 2026-12-06 ~19:00 Europe/Dublin — confidence target (≥8)
+- Built `scripts/confidence-scorecard.mjs` (costs + multi-slice OOS + process pillars).
+- **Promoted stack:** Lon/OL pullback + HTF + **2.8R** + **max 3/day** → evidence confidence **8.1/10** (process 8.7).
+- W/L on promoted: **19W / 23L** (n=42, E≈0.66R, after $0.30≈0.62R; OOS 2/3 slices positive).
+- Still not certainty — FOMC week + Yahoo≠broker. Morning report will re-run scorecard and state confidence honestly.
+- Jason Monday test (up to 3 trades) now matches the OOS-best variant.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

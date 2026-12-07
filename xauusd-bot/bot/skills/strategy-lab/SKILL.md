@@ -180,6 +180,11 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - Live gate: no official SEND (outside London official window / quality). WAIT.
 - Week-plan levels refreshed for Monday open.
 
+### 2026-12-07 ~03:30 Europe/Dublin — final pre-morning lab
+- Confidence **8.1/10** held · promoted **19W/23L** unchanged.
+- Levels: mark ~**3803** · EMA12 ~**3799** · SL~3807 · TP~3779.
+- No official SEND pre-London. Pre-London timer will deliver morning report to Jason.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

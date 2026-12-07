@@ -59,12 +59,12 @@ Medium: Tue ADP ~13:15 · Fri Fed speeches — size down / prefer no new risk in
 
 ## Day-by-day
 
-### Monday 7 Dec — armed watch (refreshed Mon 7 ~00:30 Dublin)
-- **HTF short** (mark ~3843 vs daily EMA50 ~3945 / EMA200 ~4245). Bounce continued overnight — still below EMA50, HTF short intact.
-- **Primary official idea:** SELL pullback only. Watch **M5 EMA12 ~3837** · provisional **SL ~3847 · TP ~3813** (~2.8R). Need M5 short + M1 confirm in **London** (prefer) or overlap.
-- Overnight sample: mark near/above EMA12 — still **no Asia official**; wait London gate (A/B · pullback · score≥58).
+### Monday 7 Dec — armed watch (refreshed Mon 7 ~03:30 Dublin)
+- **HTF short** (mark ~3803 vs daily EMA50 ~3945 / EMA200 ~4245). Still below EMA50.
+- **Primary official idea:** SELL pullback only. Watch **M5 EMA12 ~3799** · provisional **SL ~3807 · TP ~3779** (~2.8R). Need M5 short + M1 confirm in **London** (prefer) or overlap.
+- Pre-London: mark near EMA (~0.7 ATR) — still **no official until London gate** (A/B · pullback · score≥58).
 - Invalidate HTF short only if daily reclaims **EMA50 ~3945** with persistent M5 longs.
-- Targets 2.8–3.0R; up to **3** sequential official tickets for training test; 0.01 lot; circuit-break ~−€25.
+- Targets 2.8–3.0R; up to **3** sequential official tickets; 0.01 lot; circuit-break ~−€25. Confidence scorecard **8.1/10**.
 
 ### Tuesday 8 Dec
 - ADP medium — avoid entries 12:45–13:45 Dublin if trading small.

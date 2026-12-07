@@ -1,6 +1,6 @@
 # Overnight backtest W/L report
 
-As of: 2026-12-07T00:31:16.818Z
+As of: 2026-12-07T03:31:51.980Z
 
 ## Headline for Jason (official M5 stack)
 
@@ -22,7 +22,7 @@ As of: 2026-12-07T00:31:16.818Z
 
 ## Coverage
 
-M5 5088 bars · 2026-11-08T23:10:00.000Z → 2026-12-07T00:21:06.000Z
+M5 5124 bars · 2026-11-08T23:10:00.000Z → 2026-12-07T03:21:44.000Z
 
 ## Leaderboard (top 12)
 

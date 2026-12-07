@@ -59,12 +59,12 @@ Medium: Tue ADP ~13:15 · Fri Fed speeches — size down / prefer no new risk in
 
 ## Day-by-day
 
-### Monday 7 Dec — London open status (~07:05 Dublin)
-- **Confidence 8.1/10** · promoted backtest **19W / 23L** (n=42).
-- **OFFICIAL WAIT** — QA short stack but style=**continuation** (need EMA pullback). Edge 68 held by pullback rule.
-- Watch **Entry ~3791 · SL ~3798 · TP ~3771** (~2.8R) · size **0.01 lot** when SEND.
-- Stack: H1 bull / M15–M1 bear · HTF short · London · vol calm · news caution (Fed week).
-- Invalidate HTF short if daily reclaims **EMA50 ~3945**. Up to 3 sequential official tickets; circuit-break ~−€25.
+### Monday 7 Dec — overlap status (~12:05 Dublin)
+- **Confidence 8.1/10** · promoted **19W / 23L**.
+- **OFFICIAL WAIT** — HTF/M5 short but mark **through EMA** (~3788 vs EMA12 ~3793) = **chase**. Do not sell the dump.
+- Watch return to **EMA12 ~3793** · SL ~3798 · TP ~3779 · **0.01 lot** on SEND only.
+- Next caution: **Tue ADP ~13:15** Dublin. Wed FOMC still the big stand-aside.
+- Invalidate HTF short if daily reclaims **EMA50 ~3939**.
 
 ### Tuesday 8 Dec
 - ADP medium — avoid entries 12:45–13:45 Dublin if trading small.

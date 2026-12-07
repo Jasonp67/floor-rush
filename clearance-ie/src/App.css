@@ -113,18 +113,9 @@ input {
   position: absolute;
   z-index: 960;
   right: 0.75rem;
-  bottom: calc(7.5rem + var(--safe-bottom));
+  top: calc(4.75rem + var(--safe-top));
   display: grid;
   gap: 0.55rem;
-  transition: bottom 280ms ease;
-}
-
-.app.sheet-half .map-actions {
-  bottom: calc(42dvh + 0.75rem);
-}
-
-.app.sheet-full .map-actions {
-  bottom: calc(78dvh + 0.5rem);
 }
 
 .fab {

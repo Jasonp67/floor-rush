@@ -139,7 +139,7 @@ export default function App() {
       setFromText('Current location')
       setRoute(null)
       setCarRoute(null)
-      setSheet('half')
+      setSheet((s) => (s === 'peek' ? 'half' : s))
     } catch (err) {
       setLocationError(
         err instanceof Error ? err.message : 'Could not read location',

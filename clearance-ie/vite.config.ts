@@ -3,6 +3,17 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    // Phone tunnels (Cloudflare / localtunnel) send a foreign Host header
+    allowedHosts: true,
+  },
+  preview: {
+    host: '127.0.0.1',
+    port: 4173,
+    allowedHosts: true,
+  },
   plugins: [
     react(),
     VitePWA({

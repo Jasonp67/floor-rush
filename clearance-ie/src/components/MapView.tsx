@@ -53,11 +53,11 @@ function FitRoute({
     if (route?.coordinates.length) pts.push(...route.coordinates)
     if (from) pts.push([from.lat, from.lon])
     if (to) pts.push([to.lat, to.lon])
-    const wide = window.matchMedia('(min-width: 721px)').matches
+    const wide = window.matchMedia('(min-width: 860px)').matches
     if (pts.length >= 2) {
       map.fitBounds(L.latLngBounds(pts), {
-        paddingTopLeft: wide ? [440, 56] : [28, 28],
-        paddingBottomRight: wide ? [56, 56] : [28, 220],
+        paddingTopLeft: wide ? [440, 72] : [24, 96],
+        paddingBottomRight: wide ? [72, 56] : [24, 180],
         maxZoom: 14,
       })
     } else if (pts.length === 1) {

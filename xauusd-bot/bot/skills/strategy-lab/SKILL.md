@@ -174,6 +174,12 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - Chart: HTF short · mark ~3783 · EMA12 watch ~3804.6 (still through — WAIT). No official SEND.
 - Next overnight re-run armed before Monday morning delivery.
 
+### 2026-12-07 ~00:30 Europe/Dublin — overnight lab pass 2
+- Confidence **8.1/10** held. Promoted W/L **19W/23L** (n=42, E≈0.66R).
+- Price bounced: mark ~**3843** · EMA12 watch ~**3837** · SL~3847 · TP~3813.
+- Live gate: no official SEND (outside London official window / quality). WAIT.
+- Week-plan levels refreshed for Monday open.
+
 ## Next drills
 
 - Pullback-first alerts (ping when style flips chase→pullback)

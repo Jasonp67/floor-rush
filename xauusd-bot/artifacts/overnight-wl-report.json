@@ -1,13 +1,13 @@
 {
   "schema": "xauusd-bot.overnight-wl-report.v1",
-  "asOf": "2026-12-06T21:30:49.736Z",
+  "asOf": "2026-12-07T00:31:16.818Z",
   "timezoneNote": "Europe/Dublin for Jason delivery",
   "coverage": {
-    "m5": 5079,
-    "from": "2026-11-06T21:30:00.000Z",
-    "to": "2026-12-04T21:59:58.000Z",
-    "daily": 502,
-    "m15": 1700
+    "m5": 5088,
+    "from": "2026-11-08T23:10:00.000Z",
+    "to": "2026-12-07T00:21:06.000Z",
+    "daily": 503,
+    "m15": 1704
   },
   "headline": {
     "label": "Official live stack (M5 locked) — W/L count for Jason",

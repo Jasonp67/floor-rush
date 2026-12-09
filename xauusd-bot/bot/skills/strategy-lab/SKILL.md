@@ -202,3 +202,10 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - Gap: “No live setup” was generic and dropped provisional levels even when daily HTF had a side.
 - Shipped: HTF-aware upcoming when M5 is flat — watch BUY/SELL with daily bias + provisional SL/TP; phoneStatus says `need M5 trigger (HTF …)`.
 - Lesson: overnight Asia often shows M1 noise without M5 — coach the HTF watch, don’t invent an entry.
+
+### 2026-12-09 ~18:50 Europe/Dublin — STRATEGY FLIP (user: 0 SEND / 2 days)
+- Problem: locked daily-HTF Lon/OL 2.8R produced **0 official SEND** Mon–Wed (chase/QC/session/FOMC).
+- Lab: `scripts/backtest-momentum-swing.mjs` — only higher-freq positive after cost: **swing_h1_pbOnly_lonOL_1.8R** (67t 29W/38L E~0.09R, both ways). Continuation / NY / no-bias KILL.
+- **Promoted live:** H1 support required · pullback only · Lon/OL · TP B1.8/A2.0 · edge≥52 · Q A/B/C · daily soft.
+- Still blocked: chase, continuation, Asia, NY, quiet, FOMC/CPI stand-aside.
+- Expect more tickets but weaker E than archive stack — trade-off for frequency + both directions.

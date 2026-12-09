@@ -253,8 +253,8 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
           strategy.entryStyle === "chase" || stretched
             ? `Chase/stretch ${candidate === "long" ? "BUY" : "SELL"} — wait EMA pullback`
             : `Filtered ${candidate === "long" ? "BUY" : "SELL"} — wait higher quality`,
-        watchFor: `Pullback toward M5 EMA12 (~${emaPullback}) with M1 confirm; RSI cool; quality≥B`,
-        invalidateIf: `M5 flips away from ${candidate} or daily HTF flips hard against`,
+        watchFor: `Pullback toward M5 EMA12 (~${emaPullback}) with M1 confirm; RSI cool; H1 support`,
+        invalidateIf: `M5 flips away from ${candidate} or H1 flips hard against`,
         provisionalEntry: lv.entry,
         provisionalStop: lv.stop,
         provisionalTakeProfit: lv.takeProfit,
@@ -288,7 +288,8 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
       };
     }
   } else if (side === "flat" && m5.snap.side === "flat") {
-    const htfWatch = strategy.htfBias;
+    // Prefer H1 swing bias for watch; fall back to daily context.
+    const htfWatch = biasSide !== "flat" ? biasSide : strategy.htfBias;
     if (htfWatch !== "flat") {
       const lv = levelsFor(htfWatch, emaPullback, "pullback");
       const throughLong = htfWatch === "long" && price > emaPullback + atr * 0.5;
@@ -298,12 +299,12 @@ export async function computeMultiTimeframeSetup(): Promise<MtfSetup> {
         ready: false,
         side: htfWatch,
         label: through
-          ? `HTF ${htfWatch === "long" ? "BUY" : "SELL"} — mark through EMA; wait pullback`
-          : `No M5 trigger — watch ${htfWatch === "long" ? "BUY" : "SELL"} with daily HTF`,
+          ? `H1 ${htfWatch === "long" ? "BUY" : "SELL"} — mark through EMA; wait pullback`
+          : `No M5 trigger — watch ${htfWatch === "long" ? "BUY" : "SELL"} with H1 bias`,
         watchFor: through
           ? `Price already past EMA12 — wait return to ~${emaPullback}, then M5 ${htfWatch} + M1 confirm (${strategy.sessionLabel})`
           : `M5 flip ${htfWatch} → M1 confirm; enter near EMA12 (~${emaPullback}); ${strategy.sessionLabel}`,
-        invalidateIf: `Daily HTF flips away from ${htfWatch}`,
+        invalidateIf: `H1 flips away from ${htfWatch}`,
         provisionalEntry: lv.entry,
         provisionalStop: lv.stop,
         provisionalTakeProfit: lv.takeProfit,

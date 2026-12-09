@@ -154,24 +154,25 @@ export function classifyEntryStyle(args: {
   }
   const dist = (price - emaFast) / atr14;
   const abs = Math.abs(dist);
+  // Slightly wider pullback band vs locked gate — more EMA-return tickets both ways.
   if (side === "long") {
-    if (dist <= 0.15 && dist >= -0.85 && rsi14 <= 62) {
+    if (dist <= 0.25 && dist >= -0.95 && rsi14 <= 64) {
       return { style: "pullback", pullbackAtr: round(dist) };
     }
-    if (dist > 1.1 || rsi14 >= 70) {
+    if (dist > 1.15 || rsi14 >= 72) {
       return { style: "chase", pullbackAtr: round(dist) };
     }
-    if (abs <= 1.1) return { style: "continuation", pullbackAtr: round(dist) };
+    if (abs <= 1.15) return { style: "continuation", pullbackAtr: round(dist) };
     return { style: "chase", pullbackAtr: round(dist) };
   }
   // short
-  if (dist >= -0.15 && dist <= 0.85 && rsi14 >= 38) {
+  if (dist >= -0.25 && dist <= 0.95 && rsi14 >= 36) {
     return { style: "pullback", pullbackAtr: round(dist) };
   }
-  if (dist < -1.1 || rsi14 <= 30) {
+  if (dist < -1.15 || rsi14 <= 28) {
     return { style: "chase", pullbackAtr: round(dist) };
   }
-  if (abs <= 1.1) return { style: "continuation", pullbackAtr: round(dist) };
+  if (abs <= 1.15) return { style: "continuation", pullbackAtr: round(dist) };
   return { style: "chase", pullbackAtr: round(dist) };
 }
 
@@ -183,9 +184,9 @@ function qualityLabel(q: number): StrategyContext["qualityLabel"] {
 }
 
 const STUDY_BLURB =
-  "Study stack: HTF trend (daily EMA50/200) + M5/M1 pullback — not M1 scalps or OR breakouts. " +
-  "Research repeatedly shows LTF gold scalps and many killzone templates lose after spread/slippage; " +
-  "trend-following / pullbacks / daily structure fare better. No strategy is guaranteed profitable.";
+  "Momentum-swing stack (promoted): H1 EMA bias + M5/M1 pullback both ways — not chase/continuation. " +
+  "Faster TP (~1.8–2.0R) to bank swings; London/overlap only. Daily EMA is context, not a hard block when H1 agrees. " +
+  "No strategy is guaranteed profitable.";
 
 /** Recent H1 swing high/low for structure stops (last N bars). */
 export function recentSwingLevels(
@@ -218,10 +219,10 @@ export function computeRiskLevels(args: {
   const { side, price, atr14, qualityLabel: q, entryStyle, swingHigh, swingLow } = args;
   if (side === "flat" || atr14 <= 0) return null;
 
-  const atrMult = entryStyle === "pullback" ? 1.4 : 1.6;
-  // Overnight lab: B@2.8R with $0.30 cost still beat older 2.5R baseline.
-  // A keeps a slight premium; C unused for official tickets.
-  const rMult = q === "A" ? 3.0 : q === "B" ? 2.8 : 2.0;
+  const atrMult = entryStyle === "pullback" ? 1.35 : 1.55;
+  // Momentum-swing promote: faster TP so winners bank more often (1.8–2.0R).
+  // Continuation/chase still not official; C only when H1-aligned pullback.
+  const rMult = q === "A" ? 2.0 : q === "B" ? 1.8 : 1.6;
   let stopDist = atr14 * atrMult;
   let method = `M5 ATR×${atrMult}`;
 
@@ -262,9 +263,10 @@ export function computeRiskLevels(args: {
 }
 
 /**
- * Official signal gate — backtest-locked (M5 ~1mo GC=F):
- * pullback + HTF align + London/overlap only beat NY/Asia/continuation.
- * Expectancy ~+0.35R when skipping Asia+NY and requiring pullback+HTF.
+ * Official signal gate — momentum-swing promote (M5 ~1mo GC=F + cost):
+ * H1-aligned pullbacks both ways in London/overlap, faster TP.
+ * Continuation / NY / Asia still kill expectancy — keep blocked.
+ * Daily HTF is soft context when H1 supports (so we can catch up OR down).
  */
 export function evaluateOfficialGate(args: {
   technicalSide: SignalSide;
@@ -291,10 +293,10 @@ export function evaluateOfficialGate(args: {
   if (technicalSide === "flat") {
     return { officialOk: false, edgeScore: Math.min(edge, 30), blockReason: "No technical side." };
   }
-  if (q === "C" || q === "F") {
-    return { officialOk: false, edgeScore: edge, blockReason: `Quality ${q} below B gate.` };
+  if (q === "F") {
+    return { officialOk: false, edgeScore: edge, blockReason: "Quality F — no official ticket." };
   }
-  // Pullback-only official entries (continuation diluted expectancy in backtest).
+  // Pullback-only: continuation diluted E below 0 in momentum sweep.
   if (entryStyle !== "pullback") {
     return {
       officialOk: false,
@@ -302,14 +304,18 @@ export function evaluateOfficialGate(args: {
       blockReason: "Official tickets require EMA pullback (no continuation/chase).",
     };
   }
+  // H1 is the swing bias. Counter-daily OK only when H1 supports the ticket.
+  if (!h1Supports) {
+    return {
+      officialOk: false,
+      edgeScore: edge - 12,
+      blockReason: "Need H1 momentum support for swing tickets (both directions).",
+    };
+  }
   if (htfBias !== "flat" && technicalSide !== htfBias) {
-    return { officialOk: false, edgeScore: edge - 15, blockReason: "Counter daily HTF bias." };
+    edge -= 5; // soft — daily context only
   }
-  if (htfBias === "flat") {
-    edge -= 8;
-    if (!h1Supports) edge -= 4;
-  }
-  // Session lock: London + overlap only (NY/Asia/quiet cut expectancy).
+  // Session lock: London + overlap only.
   if (session === "quiet") {
     return { officialOk: false, edgeScore: edge - 20, blockReason: "Quiet/rollover session." };
   }
@@ -326,15 +332,18 @@ export function evaluateOfficialGate(args: {
     return { officialOk: false, edgeScore: edge - 10, blockReason: "Extreme vol without A-grade." };
   }
   if (entryStyle === "pullback") edge += 8;
-  if (h1Supports) edge += 5;
+  if (h1Supports) edge += 10;
   if (session === "london") edge += 4;
+  if (q === "C") edge -= 6;
 
   edge = Math.max(0, Math.min(100, Math.round(edge)));
-  const officialOk = edge >= 58 && (q === "A" || q === "B");
+  // A/B at 52; C allowed only with H1+pullback already enforced above.
+  const okGrade = q === "A" || q === "B" || q === "C";
+  const officialOk = edge >= 52 && okGrade;
   return {
     officialOk,
     edgeScore: edge,
-    blockReason: officialOk ? null : `Edge ${edge} below send threshold (58).`,
+    blockReason: officialOk ? null : `Edge ${edge} below send threshold (52).`,
   };
 }
 
@@ -417,19 +426,29 @@ export async function buildStrategyContext(args: {
   if (args.technicalSide === "flat") {
     quality -= 12;
     rules.push("MTF not fully aligned yet (−).");
+  } else if (args.h1Supports) {
+    quality += 20;
+    rules.push("H1 momentum supports swing (+).");
+    if (htfBias !== "flat" && args.technicalSide === htfBias) {
+      quality += 8;
+      rules.push("Also aligned with daily trend (+).");
+    } else if (htfBias !== "flat" && args.technicalSide !== htfBias) {
+      quality -= 4;
+      rules.push("Counter daily but H1 swing OK (− soft).");
+    }
   } else if (htfBias !== "flat" && args.technicalSide === htfBias) {
-    quality += 22;
-    rules.push("Aligned with daily trend (+).");
+    quality += 12;
+    rules.push("Daily trend aligned but H1 not confirming yet.");
   } else if (htfBias !== "flat" && args.technicalSide !== htfBias) {
-    quality -= 18;
-    rules.push("Counter daily trend (−).");
+    quality -= 16;
+    rules.push("Counter daily trend without H1 support (−).");
   }
 
   if (entryStyle === "pullback") {
     quality += 24;
     rules.push("Pullback to M5 EMA preferred (+).");
   } else if (entryStyle === "continuation") {
-    quality += 8;
+    quality += 4;
   } else if (entryStyle === "chase") {
     quality -= 28;
     rules.push("Chase / extension (−) — wait for pullback.");

@@ -7,45 +7,45 @@ description: Monday–Friday XAUUSD trading plan for the current week (sessions,
 
 ## Mission
 
-Paper/manual XAUUSD only. Official BUY/SELL only when the **edge gate** is open. Otherwise coach WAIT with HTF/EMA watch levels.
+Paper/manual XAUUSD only. Official BUY/SELL only when the **edge gate** is open. Otherwise coach WAIT with H1/EMA watch levels.
 
 **Process (Douglas):** this week is judged on adherence over ≥20-trade sample thinking — not on “winning FOMC.” Accept risk or stand aside; no revenge after prints.
 
-### Full-reliance protocol (Jason — Mon 7 Dec)
+### Full-reliance protocol (Jason)
 
-Jason will follow bot signals only **and wants multiple trades Monday to stress-test training** (override of default 1/day study rule for this test day).
+Jason will follow bot signals only and wants **actionable up/down tickets** (not multi-day droughts).
 
 1. **SEND only** when `officialOk` / phoneStatus is BUY or SELL — never invent discretionary entries.
 2. **WAIT means flat** — no “close enough” chases or early entries at old levels.
 3. Ticket always includes **Entry · SL · TP · 0.01 lot (~€8–12 risk)** — broker marks, not Yahoo.
-4. **Monday test cap: up to 3 official tickets** if the edge gate re-opens after the prior trade is fully closed.
+4. **Day cap: up to 3 official tickets** if the edge gate re-opens after the prior trade is fully closed.
 5. **No stacking** — one position at a time. No revenge re-entry in the same 15m after an SL.
 6. **Daily circuit breaker:** stop new official risk if day is down ~**€25** (~3 full SLs) — training test ends; account survives.
 7. Bot still does **not** place broker orders — he must tap the ticket in his app.
-8. Into doubt: prefer WAIT. Do not lower the gate just to “get more trades.”
+8. Into doubt: prefer WAIT. Do not invent tickets outside Lon/OL or during calendar stand-aside.
 
-## Backtest lock (what we trade)
+## Promoted stack (Wed 9 Dec — momentum-swing)
 
-From ~1 month GC=F M5 offline tests (`scripts/backtest-edge.mjs` + `scripts/backtest-sweep.mjs`):
+Prior daily-HTF lock produced **0 SEND Mon–Wed** (too strict for live frequency). Momentum sweep (`scripts/backtest-momentum-swing.mjs`) kept **E>0 after 0.12R cost** only on:
 
-| Variant | Trades | Win% | Expectancy |
-| --- | ---: | ---: | ---: |
-| Pullback + HTF + Lon/OL @ **2.5R TP** | 55 | 42% | **+0.46R** |
-| Pullback + HTF + **London only** | 29 | 45% | +0.43R |
-| Same + news-window skip | 55 | 44% | +0.40R |
-| Pullback + HTF + Lon/OL @ 2.2R TP | 57 | 42% | +0.35R |
-| Pullback **without** HTF | 135 | 35% | +0.11R |
-| BE stop @ 1R | — | — | **Kills edge** — do not default |
+| Variant | Trades | W/L | Expectancy (cost) | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| **swing_h1_pbOnly_lonOL_1.8R** | 67 | 29/38 | **~+0.09R** | **PROMOTE** (both ways) |
+| LOCKED_pb_daily_lonOL_2.8R | 49 | — | ~+0.47R | KEEP archive — **longs=0**, drought live |
+| H1 + continuation allowed | — | — | **&lt;0** | KILL |
+| H1 + NY sessions | — | — | **&lt;0** | KILL |
+| No bias / chase | — | — | **&lt;0** | KILL |
 
-**Locked rules for official tickets**
-1. Daily HTF aligned (EMA50/200)
+**Locked rules for official tickets (now)**
+1. **H1 EMA bias supports** the side (long **or** short — catch moves both ways)
 2. M5 trigger + M1 confirm; M15 not opposing
 3. **Pullback to M5 EMA12 only** (no chase / no continuation)
 4. **London or London/NY overlap only** (no Asia / NY / quiet official entries)
 5. News not in hard conflict; ±45m stand-aside on FOMC/CPI/NFP/PCE
-6. Quality A/B and edge score ≥ 58
-7. Targets: **B ≈ 2.5R · A ≈ 2.8R** (stop ~1.4×ATR pullback). Prefer **London full size**, overlap half/standard.
-8. Do **not** auto BE at +1R — let winners run to plan TP unless news forces protect.
+6. Quality A/B/C and edge score ≥ **52** (H1+pullback already required)
+7. Targets: **B ≈ 1.8R · A ≈ 2.0R** (stop ~1.35×ATR) — bank the swing and get out
+8. Daily EMA is **context** (soft), not a hard block when H1 agrees
+9. Do **not** auto BE at +1R — honor plan TP unless news forces protect
 
 ## Calendar (HIGH)
 
@@ -53,32 +53,21 @@ From ~1 month GC=F M5 offline tests (`scripts/backtest-edge.mjs` + `scripts/back
 | --- | --- | --- |
 | **Wed 9 Dec 19:00** | FOMC decision + projections | Flat new risk ±45–60m; protect opens before |
 | **Wed 9 Dec 19:30** | FOMC press | Same — trade only after M5/M1 reset post-print |
-| **Thu 10 Dec 13:30** | CPI + jobless claims | Stand aside ±45m; then pullback with HTF only |
+| **Thu 10 Dec 13:30** | CPI + jobless claims | Stand aside ±45m; then H1-aligned pullback |
 
 Medium: Tue ADP ~13:15 · Fri Fed speeches — size down / prefer no new risk into speeches.
 
 ## Day-by-day
 
-### Monday 7 Dec — overlap status (~12:05 Dublin)
-- **Confidence 8.1/10** · promoted **19W / 23L**.
-- **OFFICIAL WAIT** — HTF/M5 short but mark **through EMA** (~3788 vs EMA12 ~3793) = **chase**. Do not sell the dump.
-- Watch return to **EMA12 ~3793** · SL ~3798 · TP ~3779 · **0.01 lot** on SEND only.
-- Next caution: **Tue ADP ~13:15** Dublin. Wed FOMC still the big stand-aside.
-- Invalidate HTF short if daily reclaims **EMA50 ~3939**.
-
-### Tuesday 8 Dec
-- ADP medium — avoid entries 12:45–13:45 Dublin if trading small.
-- Same edge gate. Build toward Wed: reduce overnight size into FOMC.
-
-### Wednesday 9 Dec (FOMC)
-- Morning London: A/B pullbacks OK if HTF clear and not within stand-aside yet.
-- **By 18:00 Dublin**: protect or flatten discretionary risk before FOMC.
-- **19:00–20:30**: no new official tickets (calendar stand-aside).
-- After press: wait M5+M1+pullback in HTF direction — do not chase the spike.
+### Wednesday 9 Dec (FOMC) — strategy flip day
+- **New gate live:** H1 pullback both ways, Lon/OL, ~1.8R TP.
+- **19:00–20:30 Dublin**: no new official tickets (calendar stand-aside) — FOMC still stands.
+- After press: wait M5+M1 **pullback** with H1 support — do not chase the spike.
 
 ### Thursday 10 Dec (CPI)
+- First full London under new gate (unless CPI window).
 - **13:30 Dublin CPI**: stand aside ±45m.
-- Post-CPI: only London/overlap pullbacks with HTF; expect elevated ATR → prefer A-grade or skip.
+- Post-CPI: Lon/OL H1 pullbacks; elevated ATR → prefer A/B or skip C.
 
 ### Friday 11 Dec
 - Fed speeches medium — prefer manage over add.
@@ -86,19 +75,19 @@ Medium: Tue ADP ~13:15 · Fri Fed speeches — size down / prefer no new risk in
 
 ## Risk for Jason’s live account (~€80 — micro)
 
-Jason wants faster growth and is willing to be riskier. Still: **high lots on gold with €80 is ruin**, not edge. One wide stop or FOMC spike can zero the account.
+Jason wants faster growth and is willing to be riskier. Still: **high lots on gold with €80 is ruin**, not edge.
 
-**Monday micro rules (locked)**
+**Micro rules (locked)**
 - Equity ~**€80**. Riskier mode = risk about **€8–12 per official ticket** (~10–15%), **not** max leverage.
-- Prefer **0.01 lot** (or broker minimum). Do **not** jump to 0.05/0.1 — that can wipe on one SL.
-- **Default:** max 1 official/day (study). **Mon 7 test override:** up to **3** sequential official tickets (0.01 lot), circuit-break at ~−€25. No stacking / no revenge same-15m.
-- Honor full SL; plan TP 2.5R. Do not default BE at +1R.
-- **Flat into Wed FOMC / Thu CPI** with this balance — calendar spikes are account killers at micro size.
-- Broker marks for SL — not Yahoo. Margin: if free margin &lt; ~40% after entry, size is too big — cut lot.
+- Prefer **0.01 lot** (or broker minimum).
+- Up to **3** sequential official tickets/day (0.01 lot), circuit-break at ~−€25. No stacking / no revenge same-15m.
+- Honor full SL; plan TP **1.8–2.0R**. Do not default BE at +1R.
+- **Flat into FOMC / CPI** with this balance — calendar spikes are account killers at micro size.
+- Broker marks for SL — not Yahoo.
 
 ## Tools
 
 - `get_week_calendar` — board + plan text
 - `get_strategy_study` — live edge grade
 - `get_trade_signal` — ticket / phoneStatus
-- `node scripts/backtest-edge.mjs` — re-run offline test when rules change
+- `node scripts/backtest-momentum-swing.mjs` — re-run when rules change

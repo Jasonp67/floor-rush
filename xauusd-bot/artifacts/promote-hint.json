@@ -1,19 +1,19 @@
 {
-  "promote": true,
-  "stack": "lonOL_2.8R_max3",
-  "opts": {
-    "tpR": 2.8,
-    "sessions": [
-      "london",
-      "overlap"
-    ],
-    "maxPerDay": 3
+  "promotedAt": "2026-12-09T18:50:00Z",
+  "stack": "swing_h1_pbOnly_lonOL_1.8R",
+  "reason": "Prior daily-HTF Lon/OL 2.8R produced 0 live SEND Mon–Wed. Momentum sweep kept E>0 after cost only on H1 pullback both ways @1.8R Lon/OL (67 trades, 29W/38L, E~0.09R). Continuation/NY/no-bias KILL.",
+  "rules": {
+    "bias": "h1",
+    "entryStyle": ["pullback"],
+    "sessions": ["london", "london_ny_overlap"],
+    "tpR": { "A": 2.0, "B": 1.8, "C": 1.6 },
+    "stopAtr": 1.35,
+    "edgeMin": 52,
+    "quality": ["A", "B", "C"],
+    "dailyHtf": "soft_context"
   },
-  "confidence": 8.1,
-  "meetsTarget": true,
-  "wl": {
-    "winners": 19,
-    "losers": 23,
-    "n": 42
-  }
+  "stillBlocked": ["continuation", "chase", "asia", "new_york", "quiet", "fomc_standaside"],
+  "costAssumptionR": 0.12,
+  "expectancyAfterCost": 0.092,
+  "disclaimer": "Offline GC=F M5 ~1mo — not a guarantee. Paper/training only."
 }

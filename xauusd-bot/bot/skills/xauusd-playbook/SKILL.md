@@ -9,16 +9,16 @@ description: How to run the XAUUSD paper-trading workflow — market brief, size
 
 - **Daily EMA50/200** = HTF regime (prefer with-trend only)  
 - **M5** = trigger · **M1** = confirm · **M15** must not oppose · **H1** = bias  
-- **Pullback only** for official tickets — no chase / no continuation  
+- **H1-supported pullback only** for official tickets (both long and short) — no chase / no continuation  
 - **Session lock** — London / London-NY overlap only (Asia + NY blocked for official)  
-- **Quality grade A/B/C/F** — only A/B + edge≥58; else WAIT  
-- SL/TP from **M5 ATR** (~1.4x pullback stop / ~2.5–2.8R target — sweep-locked)  
+- **Quality grade A/B/C/F** — A/B/C + edge≥52 with H1 pullback; else WAIT  
+- SL/TP from **M5 ATR** (~1.35× pullback stop / ~1.8–2.0R target — momentum-swing)  
 - Study card: `get_strategy_study`
 
 ## Hard coaching rules (from live sessions + Douglas)
 
 - Tagging a **previous entry price is not a new signal**.
-- Prefer **manage** open risk per plan over adding size (honor SL; plan TP 2.5–2.8R).
+- Prefer **manage** open risk per plan over adding size (honor SL; plan TP 1.8–2.0R).
 - Do **not** default BE at +1R — that killed expectancy; protect into HIGH prints only.
 - Accept the full SL before SEND, or skip. After a loss: next edge still counts (sample size ≥20).
 - On a small account: do not stack lots when margin is already heavy.

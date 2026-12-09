@@ -23,7 +23,7 @@ export const ZONE_PRINCIPLES = [
 
 /** Lipschutz / Druckenmiller operational maxims (adapted for micro XAUUSD). */
 export const MASTERS_MAXIMS = [
-  "Lipschutz: know the € you will lose before you click; structure ≥~3R upside vs downside.",
+  "Lipschutz: know the € you will lose before you click; structure ~1.8–2.0R swing TP.",
   "Lipschutz: no gut entries — if wrong, the exit is already defined.",
   "Lipschutz: right idea + wrong structure still loses (pullback > chase).",
   "Druckenmiller: not right/wrong — make more when right than you lose when wrong.",
@@ -101,7 +101,7 @@ export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
 
   // 5 — pay yourself / press asymmetry (Douglas + Druckenmiller)
   principlesOk.push(
-    "5 Honor plan TP (2.8–3.0R); Druckenmiller: press winners by not cutting early — not by max lots",
+    "5 Honor plan TP (1.8–2.0R); Druckenmiller: press winners by not cutting early — not by max lots",
   );
 
   // 6 — monitor errors (+ micro-account size discipline)
@@ -114,7 +114,6 @@ export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
     input.preferWait ||
     !input.officialOk ||
     input.calendarStandAside ||
-    input.qualityLabel === "C" ||
     input.qualityLabel === "F"
   ) {
     principlesOk.push("7 Principles held — WAIT over violation");
@@ -139,7 +138,7 @@ export function buildZoneCheck(input: ZoneCheckInput): ZoneCheck {
     coachLine =
       "ZONE: Edge defined + risk predefined. Accept the SL or skip. Act without hesitation — one of ≥20.";
     mastersLine =
-      "MASTERS: Lipschutz structure ≥2.8R · Druckenmiller pay when right > lose when wrong · 0.01 lot.";
+      "MASTERS: Lipschutz structure ~1.8–2.0R swing · Druckenmiller pay when right > lose when wrong · 0.01 lot.";
   } else if (input.entryStyle === "chase") {
     coachLine =
       "ZONE: Chase is FOMO. Every moment is unique — wait for the pullback edge, don't need the next tick.";

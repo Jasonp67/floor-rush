@@ -12,7 +12,7 @@ Educational process framework for paper/manual XAUUSD. Not a market prediction s
 1. **Anything can happen** — one counterparty can invalidate any edge. Unknown forces always exist.
 2. **You don’t need to know what happens next to make money** — edge is a probability game, not a crystal ball.
 3. **Wins and losses for a defined edge are randomly distributed** — a loser does not mean the edge is broken; a winner does not mean you “knew.”
-4. **An edge is only a higher probability of one outcome over another** — our edge = HTF + pullback + Lon/OL + A/B ≥58. Not certainty.
+4. **An edge is only a higher probability of one outcome over another** — our edge = H1 + pullback + Lon/OL + score≥52. Not certainty.
 5. **Every moment in the market is unique** — do not assume this setup will pay because the last similar one did (or fail because the last one failed).
 
 ## Seven principles of consistency (operational)
@@ -23,7 +23,7 @@ Educational process framework for paper/manual XAUUSD. Not a market prediction s
 | 2 | Predefine risk every trade | Always publish Entry / SL / TP before SEND; no naked tickets |
 | 3 | Accept the risk or let the trade go | If not willing to take the full SL, stay flat — no “hope” entries |
 | 4 | Act on edges without hesitation | When officialOk, coach execute; don’t invent after the fact |
-| 5 | Pay yourself as money becomes available | Honor plan TP (2.5–2.8R); don’t scalp winners out of fear |
+| 5 | Pay yourself as money becomes available | Honor plan TP (1.8–2.0R); don’t scalp winners out of fear |
 | 6 | Monitor susceptibility to errors | Journal FOMO / revenge / size-up / skipped stops |
 | 7 | Never violate these principles | Hard rules beat “this time feels different” |
 

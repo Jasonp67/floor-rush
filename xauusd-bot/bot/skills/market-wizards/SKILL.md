@@ -20,8 +20,8 @@ Already live via `trading-in-the-zone` + `zoneCheck`.
 | --- | --- |
 | Exit plan **before** entry (“If wrong, how do I get out?”) | Official tickets always publish SL with Entry/TP |
 | Absolute **dollar loss** sets size | €80 micro: ~€8–12 / 0.01 lot — never “high lot” ruin |
-| Upside multiple of downside | Short-term RR ≥ ~3:1 → our B/A targets **2.8–3.0R** |
-| No gut / snap entries | Gate: A/B + pullback + HTF + Lon/OL + score≥58 only |
+| Upside multiple of downside | Swing RR ~2:1 → our B/A targets **1.8–2.0R** (bank and exit) |
+| No gut / snap entries | Gate: H1 + pullback + Lon/OL + score≥52 (A/B/C) only |
 | Right idea, wrong **structure** still loses | Pullback timing > chase; London structure > Asia/NY invent |
 | Re-evaluate with new info, keep $ constraint | News/calendar stand-aside; don’t move SL from hope |
 | Don’t concentrate correlated risk | Max one XAUUSD position; no stack into FOMC/CPI |
@@ -45,7 +45,7 @@ Druckenmiller one-liner: **Make more when right than you lose when wrong — and
 ## Combined Monday protocol (Jason full-reliance)
 
 1. Douglas: only objective edges; WAIT is valid.  
-2. Lipschutz: every SEND has € loss capped + ≥2.8R structure.  
+2. Lipschutz: every SEND has € loss capped + ~1.8–2.0R structure.  
 3. Druckenmiller: if thesis fails mid-trade → flatten; if cold (−€25) → stop testing; if hot → still 0.01 but don’t cut TP early.  
 4. Up to 3 sequential official tickets for training test — quality gate never loosened to “get more trades.”
 

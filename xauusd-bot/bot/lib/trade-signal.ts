@@ -50,11 +50,10 @@ export type TradeSignalTicket = {
 };
 
 const STRATEGY_BLURB =
-  "Strategy stack (XAUUSD study): daily EMA50/200 bias + M5/M1 pullback (not chase). " +
-  "M5 trigger + M1 confirm; M15 must not oppose; prefer London/overlap; skip RSI stretch & quiet hours. " +
-  "SL/TP from M5 ATR (~1.4x pullback / ~2.8–3.0R overnight-lab). News/calendar must not fight. " +
-  "Micro live (~€80): riskier growth = ~€8–12 risk / prefer 0.01 lot — not max leverage. " +
-  "Evidence favors HTF trend/pullbacks over M1 scalps, OR breakouts, grids, martingale.";
+  "Momentum-swing (promoted): H1 EMA bias + M5/M1 pullback both ways (not chase/continuation). " +
+  "M5 trigger + M1 confirm; M15 must not oppose; London/overlap only; skip RSI stretch & quiet/Asia/NY. " +
+  "Faster TP (~1.8–2.0R) / stop ~1.35×ATR so winners bank sooner. Daily is context when H1 agrees. " +
+  "Micro (~€80): ~€8–12 risk / 0.01 lot. News/calendar must not fight. No guarantee.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {
   if (side === "long") return "bullish";

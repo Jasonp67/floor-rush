@@ -12,7 +12,7 @@ description: How to coach Jason on phone while trading — message cadence, open
 - Default quiet mode: user asks, or a scheduled brief (morning / pre-high-impact).
 - When quiet, keep answers short: **action · stack · Entry|SL|TP** (if levels exist).
 - **Full-reliance days:** lead with a binary line — `OFFICIAL SELL/BUY — take this` or `OFFICIAL WAIT — stay flat`. Then phoneStatus + micro size (0.01). No ambiguous “maybe”.
-- **Monday training-test:** allow up to **3** sequential official sends if gate re-opens after flat; never stack; stop if ~−€25 on the day. Do not loosen A/B·pullback·Lon/OL just to force more tickets.
+- Allow up to **3** sequential official sends if gate re-opens after flat; never stack; stop if ~−€25 on the day. Gate is H1·pullback·Lon/OL (~1.8R) — do not invent outside that.
 
 ## Status line shape
 
@@ -37,7 +37,7 @@ Entry ~ X | SL Y | TP Z   (omit if none)
 ## Zone + masters mindset (Douglas · Lipschutz · Druckenmiller)
 
 - Douglas: anything can happen; edge = probability; judge **≥20 official trades**.
-- Lipschutz: know the € loss before click; structure ≥~2.8–3R; no gut entries; wrong structure still loses.
+- Lipschutz: know the € loss before click; structure ~1.8–2.0R; no gut entries; wrong structure still loses.
 - Druckenmiller: make more when right than you lose when wrong; flat when thesis fails; when cold → smaller/stop; when hot → let TP run (not max lots on €80).
 - After a loss: next valid pullback still valid — no revenge size-up.
 - Into FOMC/CPI: stand aside is correct risk acceptance, not “missing out.”
@@ -53,7 +53,7 @@ Entry ~ X | SL Y | TP Z   (omit if none)
 
 1. Stops are the cost of finding out if the edge works — **honor them**.
 2. Do **not** default BE at +1R (backtest expectancy collapsed). Protect/reduce into HIGH prints only.
-3. Pay yourself at plan TP (2.5–2.8R); don’t scalp winners out of fear.
+3. Pay yourself at plan TP (1.8–2.0R); don’t scalp winners out of fear.
 4. Don’t add size when free margin is already thin.
 5. Manage off **broker marks**, not Yahoo GC=F (feeds differ).
 

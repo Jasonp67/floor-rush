@@ -1,0 +1,432 @@
+{
+  "asOf": "2026-12-11T20:19:58.996Z",
+  "thesis": "Study Alex Gonzalez (HTF AOI set-forget), TJR (sweep+BOS), MentFx (ICI), gold-SMC (sweep+POI). Promote only if beats baseline after cost. Influencer WR claims are not evidence.",
+  "coverage": {
+    "m5": 5623,
+    "from": "2026-11-11T20:20:00.000Z",
+    "to": "2026-12-11T20:09:55.000Z",
+    "costR": 0.12
+  },
+  "livePaperSample": {
+    "note": "Thu 10 Dec official tickets under live gate",
+    "tickets": [
+      {
+        "side": "SELL",
+        "resultR": -1,
+        "exit": "SL"
+      },
+      {
+        "side": "SELL",
+        "resultR": 2,
+        "exit": "TP"
+      }
+    ],
+    "netR": 1
+  },
+  "baseline": {
+    "name": "BASELINE_swing_h1_pbOnly_lonOL_1.8R",
+    "source": "live",
+    "n": 58,
+    "W": 21,
+    "L": 37,
+    "winRate": 36.2,
+    "expectancyR": -0.106,
+    "totalR": -6.16,
+    "tpHits": 21,
+    "longs": 25,
+    "shorts": 33,
+    "grade": "KILL"
+  },
+  "bestVsBase": {
+    "name": "ALEX_aoi_engulf_h1_2.0R",
+    "source": "alex_gonzalez",
+    "n": 18,
+    "W": 11,
+    "L": 7,
+    "winRate": 61.1,
+    "expectancyR": 0.713,
+    "totalR": 12.84,
+    "tpHits": 11,
+    "longs": 8,
+    "shorts": 10,
+    "grade": "HOLD"
+  },
+  "promoteable": [
+    {
+      "name": "ALEX_aoi_engulf_h1_2.0R",
+      "source": "alex_gonzalez",
+      "n": 18,
+      "W": 11,
+      "L": 7,
+      "winRate": 61.1,
+      "expectancyR": 0.713,
+      "totalR": 12.84,
+      "tpHits": 11,
+      "longs": 8,
+      "shorts": 10,
+      "grade": "HOLD"
+    },
+    {
+      "name": "STRICT_pb_h1_max1_2.0R",
+      "source": "process",
+      "n": 21,
+      "W": 10,
+      "L": 11,
+      "winRate": 47.6,
+      "expectancyR": 0.256,
+      "totalR": 5.37,
+      "tpHits": 9,
+      "longs": 9,
+      "shorts": 12,
+      "grade": "HOLD"
+    },
+    {
+      "name": "ALEX_aoi_pb_h1_2.0R_max2",
+      "source": "alex_gonzalez",
+      "n": 41,
+      "W": 18,
+      "L": 23,
+      "winRate": 43.9,
+      "expectancyR": 0.157,
+      "totalR": 6.43,
+      "tpHits": 16,
+      "longs": 18,
+      "shorts": 23,
+      "grade": "HOLD"
+    },
+    {
+      "name": "ALEX_aoi_dailyAgree_2.0R",
+      "source": "alex_gonzalez",
+      "n": 23,
+      "W": 10,
+      "L": 13,
+      "winRate": 43.5,
+      "expectancyR": 0.135,
+      "totalR": 3.09,
+      "tpHits": 9,
+      "longs": 0,
+      "shorts": 23,
+      "grade": "WEAK"
+    }
+  ],
+  "leaderboard": [
+    {
+      "name": "ALEX_aoi_engulf_h1_2.0R",
+      "source": "alex_gonzalez",
+      "n": 18,
+      "W": 11,
+      "L": 7,
+      "winRate": 61.1,
+      "expectancyR": 0.713,
+      "totalR": 12.84,
+      "tpHits": 11,
+      "longs": 8,
+      "shorts": 10,
+      "grade": "HOLD"
+    },
+    {
+      "name": "STRICT_pb_h1_max1_2.0R",
+      "source": "process",
+      "n": 21,
+      "W": 10,
+      "L": 11,
+      "winRate": 47.6,
+      "expectancyR": 0.256,
+      "totalR": 5.37,
+      "tpHits": 9,
+      "longs": 9,
+      "shorts": 12,
+      "grade": "HOLD"
+    },
+    {
+      "name": "ALEX_aoi_pb_h1_2.0R_max2",
+      "source": "alex_gonzalez",
+      "n": 41,
+      "W": 18,
+      "L": 23,
+      "winRate": 43.9,
+      "expectancyR": 0.157,
+      "totalR": 6.43,
+      "tpHits": 16,
+      "longs": 18,
+      "shorts": 23,
+      "grade": "HOLD"
+    },
+    {
+      "name": "ALEX_aoi_dailyAgree_2.0R",
+      "source": "alex_gonzalez",
+      "n": 23,
+      "W": 10,
+      "L": 13,
+      "winRate": 43.5,
+      "expectancyR": 0.135,
+      "totalR": 3.09,
+      "tpHits": 9,
+      "longs": 0,
+      "shorts": 23,
+      "grade": "WEAK"
+    },
+    {
+      "name": "TJR_sweep_pb_h1_1.8R",
+      "source": "tjr",
+      "n": 0,
+      "expectancyR": 0,
+      "winRate": 0,
+      "totalR": 0,
+      "grade": "KILL"
+    },
+    {
+      "name": "TJR_sweep_pb_lonOLNY_1.8R",
+      "source": "tjr",
+      "n": 0,
+      "expectancyR": 0,
+      "winRate": 0,
+      "totalR": 0,
+      "grade": "KILL"
+    },
+    {
+      "name": "TJR_sweep_engulf_2.0R",
+      "source": "tjr",
+      "n": 0,
+      "expectancyR": 0,
+      "winRate": 0,
+      "totalR": 0,
+      "grade": "KILL"
+    },
+    {
+      "name": "SMC_sweep_aoi_pb_2.0R",
+      "source": "gold_smc",
+      "n": 0,
+      "expectancyR": 0,
+      "winRate": 0,
+      "totalR": 0,
+      "grade": "KILL"
+    },
+    {
+      "name": "MENTFX_ici_pb_h1_2.0R",
+      "source": "mentfx",
+      "n": 37,
+      "W": 14,
+      "L": 23,
+      "winRate": 37.8,
+      "expectancyR": -0.015,
+      "totalR": -0.55,
+      "tpHits": 13,
+      "longs": 18,
+      "shorts": 19,
+      "grade": "KILL"
+    },
+    {
+      "name": "STRICT_pb_h1_londonOnly_2.0R",
+      "source": "process",
+      "n": 29,
+      "W": 11,
+      "L": 18,
+      "winRate": 37.9,
+      "expectancyR": -0.02,
+      "totalR": -0.59,
+      "tpHits": 10,
+      "longs": 13,
+      "shorts": 16,
+      "grade": "KILL"
+    },
+    {
+      "name": "MENTFX_ici_pb_BE1R_KILLTEST",
+      "source": "mentfx",
+      "n": 38,
+      "W": 11,
+      "L": 27,
+      "winRate": 28.9,
+      "expectancyR": -0.094,
+      "totalR": -3.56,
+      "tpHits": 11,
+      "longs": 18,
+      "shorts": 20,
+      "grade": "KILL"
+    },
+    {
+      "name": "BASELINE_swing_h1_pbOnly_lonOL_1.8R",
+      "source": "live",
+      "n": 58,
+      "W": 21,
+      "L": 37,
+      "winRate": 36.2,
+      "expectancyR": -0.106,
+      "totalR": -6.16,
+      "tpHits": 21,
+      "longs": 25,
+      "shorts": 33,
+      "grade": "KILL"
+    }
+  ],
+  "bySource": {
+    "alex_gonzalez": [
+      {
+        "name": "ALEX_aoi_engulf_h1_2.0R",
+        "source": "alex_gonzalez",
+        "n": 18,
+        "W": 11,
+        "L": 7,
+        "winRate": 61.1,
+        "expectancyR": 0.713,
+        "totalR": 12.84,
+        "tpHits": 11,
+        "longs": 8,
+        "shorts": 10,
+        "grade": "HOLD"
+      },
+      {
+        "name": "ALEX_aoi_pb_h1_2.0R_max2",
+        "source": "alex_gonzalez",
+        "n": 41,
+        "W": 18,
+        "L": 23,
+        "winRate": 43.9,
+        "expectancyR": 0.157,
+        "totalR": 6.43,
+        "tpHits": 16,
+        "longs": 18,
+        "shorts": 23,
+        "grade": "HOLD"
+      },
+      {
+        "name": "ALEX_aoi_dailyAgree_2.0R",
+        "source": "alex_gonzalez",
+        "n": 23,
+        "W": 10,
+        "L": 13,
+        "winRate": 43.5,
+        "expectancyR": 0.135,
+        "totalR": 3.09,
+        "tpHits": 9,
+        "longs": 0,
+        "shorts": 23,
+        "grade": "WEAK"
+      }
+    ],
+    "process": [
+      {
+        "name": "STRICT_pb_h1_max1_2.0R",
+        "source": "process",
+        "n": 21,
+        "W": 10,
+        "L": 11,
+        "winRate": 47.6,
+        "expectancyR": 0.256,
+        "totalR": 5.37,
+        "tpHits": 9,
+        "longs": 9,
+        "shorts": 12,
+        "grade": "HOLD"
+      },
+      {
+        "name": "STRICT_pb_h1_londonOnly_2.0R",
+        "source": "process",
+        "n": 29,
+        "W": 11,
+        "L": 18,
+        "winRate": 37.9,
+        "expectancyR": -0.02,
+        "totalR": -0.59,
+        "tpHits": 10,
+        "longs": 13,
+        "shorts": 16,
+        "grade": "KILL"
+      }
+    ],
+    "tjr": [
+      {
+        "name": "TJR_sweep_pb_h1_1.8R",
+        "source": "tjr",
+        "n": 0,
+        "expectancyR": 0,
+        "winRate": 0,
+        "totalR": 0,
+        "grade": "KILL"
+      },
+      {
+        "name": "TJR_sweep_pb_lonOLNY_1.8R",
+        "source": "tjr",
+        "n": 0,
+        "expectancyR": 0,
+        "winRate": 0,
+        "totalR": 0,
+        "grade": "KILL"
+      },
+      {
+        "name": "TJR_sweep_engulf_2.0R",
+        "source": "tjr",
+        "n": 0,
+        "expectancyR": 0,
+        "winRate": 0,
+        "totalR": 0,
+        "grade": "KILL"
+      }
+    ],
+    "gold_smc": [
+      {
+        "name": "SMC_sweep_aoi_pb_2.0R",
+        "source": "gold_smc",
+        "n": 0,
+        "expectancyR": 0,
+        "winRate": 0,
+        "totalR": 0,
+        "grade": "KILL"
+      }
+    ],
+    "mentfx": [
+      {
+        "name": "MENTFX_ici_pb_h1_2.0R",
+        "source": "mentfx",
+        "n": 37,
+        "W": 14,
+        "L": 23,
+        "winRate": 37.8,
+        "expectancyR": -0.015,
+        "totalR": -0.55,
+        "tpHits": 13,
+        "longs": 18,
+        "shorts": 19,
+        "grade": "KILL"
+      },
+      {
+        "name": "MENTFX_ici_pb_BE1R_KILLTEST",
+        "source": "mentfx",
+        "n": 38,
+        "W": 11,
+        "L": 27,
+        "winRate": 28.9,
+        "expectancyR": -0.094,
+        "totalR": -3.56,
+        "tpHits": 11,
+        "longs": 18,
+        "shorts": 20,
+        "grade": "KILL"
+      }
+    ],
+    "live": [
+      {
+        "name": "BASELINE_swing_h1_pbOnly_lonOL_1.8R",
+        "source": "live",
+        "n": 58,
+        "W": 21,
+        "L": 37,
+        "winRate": 36.2,
+        "expectancyR": -0.106,
+        "totalR": -6.16,
+        "tpHits": 21,
+        "longs": 25,
+        "shorts": 33,
+        "grade": "KILL"
+      }
+    ]
+  },
+  "verdictNotes": [
+    "ALEX_aoi_engulf_h1_2.0R: AOI filter beat baseline offline — candidate for soft confluence bump.",
+    "ALEX_aoi_pb_h1_2.0R_max2: AOI filter beat baseline offline — candidate for soft confluence bump.",
+    "ALEX_aoi_dailyAgree_2.0R: AOI filter beat baseline offline — candidate for soft confluence bump.",
+    "TJR_sweep_pb_h1_1.8R: mechanical sweep filter KILL/thin on this window.",
+    "TJR_sweep_pb_lonOLNY_1.8R: mechanical sweep filter KILL/thin on this window.",
+    "TJR_sweep_engulf_2.0R: mechanical sweep filter KILL/thin on this window."
+  ]
+}

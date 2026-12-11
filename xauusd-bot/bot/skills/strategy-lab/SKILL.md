@@ -209,3 +209,15 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - **Promoted live:** H1 support required · pullback only · Lon/OL · TP B1.8/A2.0 · edge≥52 · Q A/B/C · daily soft.
 - Still blocked: chase, continuation, Asia, NY, quiet, FOMC/CPI stand-aside.
 - Expect more tickets but weaker E than archive stack — trade-off for frequency + both directions.
+
+### 2026-12-10 live paper (momentum-swing)
+- Ticket1 SELL 3791.4 → SL −1R · Ticket2 SELL 3798.9 → TP +~2R · **day net ~+1R**.
+- Soft headline caution was hard-blocking SENDs — fixed (caution sizes, doesn’t veto officialOk).
+
+### 2026-12-11 ~20:20 Europe/Dublin — trader study (Alex / TJR / MentFx / SMC)
+- User: stop signals; keep studying / self-develop edge.
+- Built `scripts/backtest-trader-study.mjs` + skill `trader-study`.
+- Rolling baseline H1-pb drifted **negative** offline; **Alex AOI / AOI+engulf HOLD** (best E≈+0.71 n=18; AOI-only E≈+0.16 n=41). STRICT max1/day also HOLD.
+- TJR mechanical sweeps → 0 trades KILL. MentFx ICI≈flat; BE@1R worse — keep set-forget.
+- **Soft promote:** `swing_h1_pb_aoiSoft_2.0R` — AOI bump; C needs AOI; edge 52 w/ AOI else 58; TP B2.0/A2.2.
+- Signals remain **stopped** until Jason restarts; overnight lab continues.

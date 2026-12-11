@@ -12,7 +12,7 @@ description: How to coach Jason on phone while trading — message cadence, open
 - Default quiet mode: user asks, or a scheduled brief (morning / pre-high-impact).
 - When quiet, keep answers short: **action · stack · Entry|SL|TP** (if levels exist).
 - **Full-reliance days:** lead with a binary line — `OFFICIAL SELL/BUY — take this` or `OFFICIAL WAIT — stay flat`. Then phoneStatus + micro size (0.01). No ambiguous “maybe”.
-- Allow up to **3** sequential official sends if gate re-opens after flat; never stack; stop if ~−€25 on the day. Gate is H1·pullback·Lon/OL (~1.8R) — do not invent outside that.
+- Prefer **≤2** official sends/day (Alex sniper study); hard cap 3; never stack; stop if ~−€25 on the day. Gate is H1·pullback·Lon/OL + soft AOI (~2.0R) — do not invent outside that.
 
 ## Status line shape
 

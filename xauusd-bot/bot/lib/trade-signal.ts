@@ -50,10 +50,9 @@ export type TradeSignalTicket = {
 };
 
 const STRATEGY_BLURB =
-  "Momentum-swing (promoted): H1 EMA bias + M5/M1 pullback both ways (not chase/continuation). " +
-  "M5 trigger + M1 confirm; M15 must not oppose; London/overlap only; skip RSI stretch & quiet/Asia/NY. " +
-  "Faster TP (~1.8–2.0R) / stop ~1.35×ATR so winners bank sooner. Daily is context when H1 agrees. " +
-  "Micro (~€80): ~€8–12 risk / 0.01 lot. News/calendar must not fight. No guarantee.";
+  "Momentum-swing + trader-study: H1 bias + M5/M1 pullback both ways; prefer Alex multi-touch AOI + engulf. " +
+  "M5+M1 confirm; M15 not opposing; Lon/OL only. Set-forget TP ~2.0–2.2R (no BE@1R). " +
+  "TJR mechanical sweeps / MentFx BE@1R failed offline. Micro: 0.01 lot. No guarantee.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {
   if (side === "long") return "bullish";
@@ -197,6 +196,8 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
   const st = stEarly;
   const studyCard =
     `Edge ${st.edgeScore} · Q${st.qualityLabel} · ${st.entryStyle} · HTF ${st.htfBias} · ${st.sessionLabel} · vol ${st.volRegime}` +
+    (st.aoiNear ? " · AOI" : "") +
+    (st.engulfConfirm ? " · ENG" : "") +
     (st.officialOk ? " · SEND" : " · HOLD");
 
   const zoneCheck = buildZoneCheck({

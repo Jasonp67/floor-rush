@@ -56,6 +56,10 @@ export type StrategyContext = {
   officialBlockReason: string | null;
   swingHigh: number | null;
   swingLow: number | null;
+  /** Alex-style multi-touch area of interest near price. */
+  aoiNear: boolean;
+  /** Engulfing confirmation on last M5 bar. */
+  engulfConfirm: boolean;
   preferWait: boolean;
   rulesApplied: string[];
   studyBlurb: string;
@@ -184,9 +188,9 @@ function qualityLabel(q: number): StrategyContext["qualityLabel"] {
 }
 
 const STUDY_BLURB =
-  "Momentum-swing stack (promoted): H1 EMA bias + M5/M1 pullback both ways — not chase/continuation. " +
-  "Faster TP (~1.8–2.0R) to bank swings; London/overlap only. Daily EMA is context, not a hard block when H1 agrees. " +
-  "No strategy is guaranteed profitable.";
+  "Momentum-swing + trader-study: H1 bias + M5/M1 pullback both ways; prefer Alex-style multi-touch AOI + engulf. " +
+  "Set-and-forget TP ~2.0R (no BE@1R). TJR mechanical sweeps / MentFx BE@1R failed offline on GC=F. " +
+  "London/overlap only. No strategy is guaranteed profitable.";
 
 /** Recent H1 swing high/low for structure stops (last N bars). */
 export function recentSwingLevels(
@@ -220,9 +224,9 @@ export function computeRiskLevels(args: {
   if (side === "flat" || atr14 <= 0) return null;
 
   const atrMult = entryStyle === "pullback" ? 1.35 : 1.55;
-  // Momentum-swing promote: faster TP so winners bank more often (1.8–2.0R).
+  // Trader-study (Alex set-forget + Thu live TP): bank ~2.0R; avoid BE@1R.
   // Continuation/chase still not official; C only when H1-aligned pullback.
-  const rMult = q === "A" ? 2.0 : q === "B" ? 1.8 : 1.6;
+  const rMult = q === "A" ? 2.2 : q === "B" ? 2.0 : 1.8;
   let stopDist = atr14 * atrMult;
   let method = `M5 ATR×${atrMult}`;
 
@@ -263,10 +267,10 @@ export function computeRiskLevels(args: {
 }
 
 /**
- * Official signal gate — momentum-swing promote (M5 ~1mo GC=F + cost):
- * H1-aligned pullbacks both ways in London/overlap, faster TP.
- * Continuation / NY / Asia still kill expectancy — keep blocked.
- * Daily HTF is soft context when H1 supports (so we can catch up OR down).
+ * Official signal gate — momentum-swing + trader-study (Alex AOI soft promote):
+ * H1-aligned pullbacks both ways in London/overlap.
+ * AOI / engulf raise conviction (Alex set-forget lab); without AOI need higher edge.
+ * TJR mechanical sweeps / MentFx BE@1R failed offline — not required.
  */
 export function evaluateOfficialGate(args: {
   technicalSide: SignalSide;
@@ -277,6 +281,8 @@ export function evaluateOfficialGate(args: {
   quality: number;
   session: SessionId;
   volRegime: VolRegime;
+  aoiNear?: boolean;
+  engulfConfirm?: boolean;
 }): { officialOk: boolean; edgeScore: number; blockReason: string | null } {
   const {
     technicalSide,
@@ -287,6 +293,8 @@ export function evaluateOfficialGate(args: {
     quality,
     session,
     volRegime,
+    aoiNear = false,
+    engulfConfirm = false,
   } = args;
 
   let edge = quality;
@@ -334,17 +342,89 @@ export function evaluateOfficialGate(args: {
   if (entryStyle === "pullback") edge += 8;
   if (h1Supports) edge += 10;
   if (session === "london") edge += 4;
+  if (aoiNear) edge += 8;
+  if (engulfConfirm) edge += 6;
   if (q === "C") edge -= 6;
 
+  // C-grade needs AOI (Alex confluence) — sniper, not machine gun.
+  if (q === "C" && !aoiNear) {
+    return {
+      officialOk: false,
+      edgeScore: edge,
+      blockReason: "Quality C needs multi-touch AOI confluence (Alex study).",
+    };
+  }
+
   edge = Math.max(0, Math.min(100, Math.round(edge)));
-  // A/B at 52; C allowed only with H1+pullback already enforced above.
+  // With AOI: threshold 52. Without AOI: 58 (stricter — study lab).
+  const threshold = aoiNear ? 52 : 58;
   const okGrade = q === "A" || q === "B" || q === "C";
-  const officialOk = edge >= 52 && okGrade;
+  const officialOk = edge >= threshold && okGrade;
   return {
     officialOk,
     edgeScore: edge,
-    blockReason: officialOk ? null : `Edge ${edge} below send threshold (52).`,
+    blockReason: officialOk ? null : `Edge ${edge} below send threshold (${threshold}${aoiNear ? "" : ", no AOI"}).`,
   };
+}
+
+/** Alex-style AOI proxy: ≥3 touches of a swing level within ~0.55 ATR of price. */
+export function nearMultiTouchAoi(
+  bars: Bar[],
+  price: number,
+  atr14: number,
+  side: SignalSide,
+): boolean {
+  if (bars.length < 40 || atr14 <= 0 || side === "flat") return false;
+  const look = bars.slice(-60);
+  const band = atr14 * 0.35;
+  const levels: number[] = [];
+  for (let i = 2; i < look.length - 2; i++) {
+    const b = look[i]!;
+    if (
+      b.high >= look[i - 1]!.high &&
+      b.high >= look[i + 1]!.high &&
+      b.high >= look[i - 2]!.high &&
+      b.high >= look[i + 2]!.high
+    ) {
+      levels.push(b.high);
+    }
+    if (
+      b.low <= look[i - 1]!.low &&
+      b.low <= look[i + 1]!.low &&
+      b.low <= look[i - 2]!.low &&
+      b.low <= look[i + 2]!.low
+    ) {
+      levels.push(b.low);
+    }
+  }
+  for (const lvl of levels) {
+    let touches = 0;
+    for (const b of look) {
+      if (
+        Math.abs(b.high - lvl) <= band ||
+        Math.abs(b.low - lvl) <= band ||
+        Math.abs(b.close - lvl) <= band
+      ) {
+        touches++;
+      }
+    }
+    if (touches < 3) continue;
+    if (Math.abs(price - lvl) > atr14 * 0.55) continue;
+    if (side === "long" && price >= lvl - band) return true;
+    if (side === "short" && price <= lvl + band) return true;
+  }
+  return false;
+}
+
+/** Engulfing confirmation on last completed-ish M5 bar (Alex entry candle proxy). */
+export function engulfingConfirm(bars: Bar[], side: SignalSide): boolean {
+  if (bars.length < 2 || side === "flat") return false;
+  const a = bars[bars.length - 2]!;
+  const b = bars[bars.length - 1]!;
+  if (side === "long") {
+    return b.close > b.open && b.close >= a.open && b.open <= a.close && b.close >= a.high * 0.999;
+  }
+  return b.close < b.open && b.close <= a.open && b.open >= a.close && b.close <= a.low * 1.001;
 }
 
 export async function buildStrategyContext(args: {
@@ -482,6 +562,19 @@ export async function buildStrategyContext(args: {
     rules.push(`Near weekly open ${round(weeklyOpen)} (retest context).`);
   }
 
+  const aoiSide: SignalSide =
+    args.technicalSide !== "flat" ? args.technicalSide : styleSide;
+  const aoiNear = nearMultiTouchAoi(args.m5Bars, args.price, args.m5Atr, aoiSide);
+  const engulfConfirm = engulfingConfirm(args.m5Bars, aoiSide);
+  if (aoiNear) {
+    quality += 12;
+    rules.push("Multi-touch AOI near price (Alex set-forget confluence +).");
+  }
+  if (engulfConfirm) {
+    quality += 8;
+    rules.push("M5 engulfing confirm (+).");
+  }
+
   quality = Math.max(0, Math.min(100, Math.round(quality)));
   const qLabel = qualityLabel(quality);
   const swings = args.h1Bars
@@ -497,6 +590,8 @@ export async function buildStrategyContext(args: {
     quality,
     session: sess.session,
     volRegime,
+    aoiNear,
+    engulfConfirm,
   });
   if (gate.blockReason) rules.push(`Edge gate: ${gate.blockReason}`);
   else rules.push(`Edge gate OPEN · score ${gate.edgeScore}.`);
@@ -532,6 +627,8 @@ export async function buildStrategyContext(args: {
     officialBlockReason: gate.blockReason,
     swingHigh: swings.swingHigh,
     swingLow: swings.swingLow,
+    aoiNear,
+    engulfConfirm,
     preferWait,
     rulesApplied: rules,
     studyBlurb: STUDY_BLURB,

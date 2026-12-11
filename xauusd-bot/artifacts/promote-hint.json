@@ -1,19 +1,28 @@
 {
-  "promotedAt": "2026-12-09T18:50:00Z",
-  "stack": "swing_h1_pbOnly_lonOL_1.8R",
-  "reason": "Prior daily-HTF Lon/OL 2.8R produced 0 live SEND Mon–Wed. Momentum sweep kept E>0 after cost only on H1 pullback both ways @1.8R Lon/OL (67 trades, 29W/38L, E~0.09R). Continuation/NY/no-bias KILL.",
+  "promotedAt": "2026-12-11T20:25:00Z",
+  "stack": "swing_h1_pb_aoiSoft_2.0R",
+  "previousStack": "swing_h1_pbOnly_lonOL_1.8R",
+  "reason": "Trader-study lab (Alex/TJR/MentFx/SMC). Baseline H1-pb drifted negative on rolling 1mo. Alex AOI(+engulf) HOLD E~+0.15–0.71 after cost; STRICT max1/day also HOLD. TJR mechanical sweeps = 0 trades/KILL. MentFx ICI + BE@1R KILL. Soft-promote AOI confluence + set-forget ~2.0R.",
   "rules": {
     "bias": "h1",
     "entryStyle": ["pullback"],
     "sessions": ["london", "london_ny_overlap"],
-    "tpR": { "A": 2.0, "B": 1.8, "C": 1.6 },
+    "tpR": { "A": 2.2, "B": 2.0, "C": 1.8 },
     "stopAtr": 1.35,
-    "edgeMin": 52,
-    "quality": ["A", "B", "C"],
-    "dailyHtf": "soft_context"
+    "edgeMinWithAoi": 52,
+    "edgeMinWithoutAoi": 58,
+    "quality": ["A", "B", "C_with_aoi"],
+    "aoi": "soft_required_for_C_boosts_A_B",
+    "engulf": "quality_bump",
+    "dailyHtf": "soft_context",
+    "beAt1R": false
   },
-  "stillBlocked": ["continuation", "chase", "asia", "new_york", "quiet", "fomc_standaside"],
-  "costAssumptionR": 0.12,
-  "expectancyAfterCost": 0.092,
-  "disclaimer": "Offline GC=F M5 ~1mo — not a guarantee. Paper/training only."
+  "stillBlocked": ["continuation", "chase", "asia", "new_york", "quiet", "calendar_standaside", "tjr_raw_sweep_required", "mentfx_be1r"],
+  "livePaperSample": {
+    "date": "2026-12-10",
+    "tickets": ["SELL -1R SL", "SELL +~2R TP"],
+    "netR": 1.0
+  },
+  "labFile": "artifacts/trader-study-lab.json",
+  "disclaimer": "Offline GC=F M5 ~1mo + tiny live sample — not a guarantee. Paper/training only."
 }

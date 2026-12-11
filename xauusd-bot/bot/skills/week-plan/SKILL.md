@@ -24,17 +24,18 @@ Jason will follow bot signals only and wants **actionable up/down tickets** (not
 7. Bot still does **not** place broker orders — he must tap the ticket in his app.
 8. Into doubt: prefer WAIT. Do not invent tickets outside Lon/OL or during calendar stand-aside.
 
-## Promoted stack (Wed 9 Dec — momentum-swing)
+## Promoted stack (Fri 11 Dec — momentum-swing + Alex AOI soft)
 
-Prior daily-HTF lock produced **0 SEND Mon–Wed** (too strict for live frequency). Momentum sweep (`scripts/backtest-momentum-swing.mjs`) kept **E>0 after 0.12R cost** only on:
+Live Thu sample under H1-pb: **−1R then +~2R → net ~+1R**. Trader-study lab then soft-promoted Alex AOI:
 
-| Variant | Trades | W/L | Expectancy (cost) | Verdict |
-| --- | ---: | ---: | ---: | --- |
-| **swing_h1_pbOnly_lonOL_1.8R** | 67 | 29/38 | **~+0.09R** | **PROMOTE** (both ways) |
-| LOCKED_pb_daily_lonOL_2.8R | 49 | — | ~+0.47R | KEEP archive — **longs=0**, drought live |
-| H1 + continuation allowed | — | — | **&lt;0** | KILL |
-| H1 + NY sessions | — | — | **&lt;0** | KILL |
-| No bias / chase | — | — | **&lt;0** | KILL |
+| Variant | Trades | Expectancy (cost) | Verdict |
+| --- | ---: | ---: | --- |
+| **ALEX_aoi_engulf_h1_2.0R** | 18 | **~+0.71R** | **SOFT PROMOTE** |
+| **ALEX_aoi_pb_h1_2.0R_max2** | 41 | **~+0.16R** | **SOFT PROMOTE** |
+| STRICT max1/day 2.0R | 21 | ~+0.26R | Process keep |
+| Baseline H1-pb only (rolling) | 58 | ~−0.11R | Tighten with AOI |
+| TJR mechanical sweep | 0 | — | KILL |
+| MentFx ICI / BE@1R | — | ≤0 | KILL |
 
 **Locked rules for official tickets (now)**
 1. **H1 EMA bias supports** the side (long **or** short — catch moves both ways)
@@ -43,9 +44,10 @@ Prior daily-HTF lock produced **0 SEND Mon–Wed** (too strict for live frequenc
 4. **London or London/NY overlap only** (no Asia / NY / quiet official entries)
 5. News not in hard conflict; ±45m stand-aside on FOMC/CPI/NFP/PCE
 6. Quality A/B/C and edge score ≥ **52** (H1+pullback already required)
-7. Targets: **B ≈ 1.8R · A ≈ 2.0R** (stop ~1.35×ATR) — bank the swing and get out
-8. Daily EMA is **context** (soft), not a hard block when H1 agrees
-9. Do **not** auto BE at +1R — honor plan TP unless news forces protect
+7. Targets: **B ≈ 2.0R · A ≈ 2.2R** (stop ~1.35×ATR) — Alex set-forget bank
+8. Soft **AOI** confluence (trader-study): C needs AOI; without AOI edge≥58
+9. Daily EMA is **context** (soft), not a hard block when H1 agrees
+10. Do **not** auto BE at +1R — honor plan TP unless news forces protect
 
 ## Calendar (HIGH)
 

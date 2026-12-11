@@ -50,9 +50,8 @@ export type TradeSignalTicket = {
 };
 
 const STRATEGY_BLURB =
-  "Momentum-swing + trader-study: H1 bias + M5/M1 pullback both ways; prefer Alex multi-touch AOI + engulf. " +
-  "M5+M1 confirm; M15 not opposing; Lon/OL only. Set-forget TP ~2.0–2.2R (no BE@1R). " +
-  "TJR mechanical sweeps / MentFx BE@1R failed offline. Micro: 0.01 lot. No guarantee.";
+  "Self-dev HARD: H1 pullback + AOI + M5 engulf (60d KEEP E≈0.30 OOS≈0.27). Lon/OL · TP ~2.0–2.2R · no BE@1R. " +
+  "Autonomy: edge > dilutive asks. Micro 0.01 lot. No guarantee.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {
   if (side === "long") return "bullish";

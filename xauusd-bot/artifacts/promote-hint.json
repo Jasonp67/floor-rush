@@ -1,28 +1,28 @@
 {
-  "promotedAt": "2026-12-11T20:25:00Z",
-  "stack": "swing_h1_pb_aoiSoft_2.0R",
-  "previousStack": "swing_h1_pbOnly_lonOL_1.8R",
-  "reason": "Trader-study lab (Alex/TJR/MentFx/SMC). Baseline H1-pb drifted negative on rolling 1mo. Alex AOI(+engulf) HOLD E~+0.15–0.71 after cost; STRICT max1/day also HOLD. TJR mechanical sweeps = 0 trades/KILL. MentFx ICI + BE@1R KILL. Soft-promote AOI confluence + set-forget ~2.0R.",
+  "promotedAt": "2026-12-11T20:36:00Z",
+  "stack": "aoiEngulf_2.0R_max2",
+  "previousStack": "swing_h1_pb_aoiSoft_2.0R",
+  "reason": "selfdev-hard.mjs 60d M5 walk-forward: aoiEngulf KEEP_CANDIDATE E=0.301 n=38 oosAvg=0.273 @0.12R; also survives @0.25R. Autonomy: harden gate even if fewer tickets.",
+  "evidence": {
+    "file": "artifacts/selfdev-hard.json",
+    "W": 18,
+    "L": 20,
+    "longs": 15,
+    "shorts": 23,
+    "oosPositiveSlices": "2/3"
+  },
   "rules": {
     "bias": "h1",
     "entryStyle": ["pullback"],
+    "requireAoi": true,
+    "requireEngulf": true,
     "sessions": ["london", "london_ny_overlap"],
     "tpR": { "A": 2.2, "B": 2.0, "C": 1.8 },
     "stopAtr": 1.35,
-    "edgeMinWithAoi": 52,
-    "edgeMinWithoutAoi": 58,
-    "quality": ["A", "B", "C_with_aoi"],
-    "aoi": "soft_required_for_C_boosts_A_B",
-    "engulf": "quality_bump",
-    "dailyHtf": "soft_context",
+    "edgeMin": 52,
+    "maxPerDayPrefer": 2,
     "beAt1R": false
   },
-  "stillBlocked": ["continuation", "chase", "asia", "new_york", "quiet", "calendar_standaside", "tjr_raw_sweep_required", "mentfx_be1r"],
-  "livePaperSample": {
-    "date": "2026-12-10",
-    "tickets": ["SELL -1R SL", "SELL +~2R TP"],
-    "netR": 1.0
-  },
-  "labFile": "artifacts/trader-study-lab.json",
-  "disclaimer": "Offline GC=F M5 ~1mo + tiny live sample — not a guarantee. Paper/training only."
+  "autonomy": "Edge development overrides dilutive user requests; never force trades; Jason paper-watches until sample confident.",
+  "disclaimer": "Offline GC=F 60d — not a guarantee. Paper/training only."
 }

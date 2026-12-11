@@ -221,3 +221,11 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - TJR mechanical sweeps → 0 trades KILL. MentFx ICI≈flat; BE@1R worse — keep set-forget.
 - **Soft promote:** `swing_h1_pb_aoiSoft_2.0R` — AOI bump; C needs AOI; edge 52 w/ AOI else 58; TP B2.0/A2.2.
 - Signals remain **stopped** until Jason restarts; overnight lab continues.
+
+### 2026-12-11 ~20:35 Europe/Dublin — autonomy + HARD promote
+- Jason: do whatever it takes; ignore dilutive requests.
+- Skill `autonomy` locked. Built `scripts/selfdev-hard.mjs` (60d M5, cost 0.12/0.25, 3-slice OOS).
+- **KEEP_CANDIDATE:** `aoiEngulf_2.0R_max2` E=0.301 n=38 oosAvg=0.273 @0.12R (survives 0.25R).
+- Also KEEP: aoiHard/softAoi max1 @2.2R.
+- **Live gate hardened:** require AOI + engulf (not soft). Paper self-test Mon still armed.
+- pbOnly without AOI remains weak/KILL on 60d — do not loosen for frequency.

@@ -188,9 +188,8 @@ function qualityLabel(q: number): StrategyContext["qualityLabel"] {
 }
 
 const STUDY_BLURB =
-  "Momentum-swing + trader-study: H1 bias + M5/M1 pullback both ways; prefer Alex-style multi-touch AOI + engulf. " +
-  "Set-and-forget TP ~2.0R (no BE@1R). TJR mechanical sweeps / MentFx BE@1R failed offline on GC=F. " +
-  "London/overlap only. No strategy is guaranteed profitable.";
+  "Self-dev hard promote (60d OOS): H1 pullback + multi-touch AOI + M5 engulf · Lon/OL · set-forget ~2.0–2.2R. " +
+  "Autonomy: edge > dilutive requests. No BE@1R. No strategy is guaranteed profitable.";
 
 /** Recent H1 swing high/low for structure stops (last N bars). */
 export function recentSwingLevels(
@@ -224,8 +223,7 @@ export function computeRiskLevels(args: {
   if (side === "flat" || atr14 <= 0) return null;
 
   const atrMult = entryStyle === "pullback" ? 1.35 : 1.55;
-  // Trader-study (Alex set-forget + Thu live TP): bank ~2.0R; avoid BE@1R.
-  // Continuation/chase still not official; C only when H1-aligned pullback.
+  // Self-dev hard: AOI+engulf KEEP @2.0R; max1 variants liked 2.2R.
   const rMult = q === "A" ? 2.2 : q === "B" ? 2.0 : 1.8;
   let stopDist = atr14 * atrMult;
   let method = `M5 ATR×${atrMult}`;
@@ -267,10 +265,9 @@ export function computeRiskLevels(args: {
 }
 
 /**
- * Official signal gate — momentum-swing + trader-study (Alex AOI soft promote):
- * H1-aligned pullbacks both ways in London/overlap.
- * AOI / engulf raise conviction (Alex set-forget lab); without AOI need higher edge.
- * TJR mechanical sweeps / MentFx BE@1R failed offline — not required.
+ * Official signal gate — self-dev HARD promote (60d M5 walk-forward):
+ * aoiEngulf_2.0R_max2 → KEEP_CANDIDATE E≈0.30 / OOS≈0.27 after 0.12R cost.
+ * Require H1 + pullback + AOI + engulf · Lon/OL · no BE@1R.
  */
 export function evaluateOfficialGate(args: {
   technicalSide: SignalSide;
@@ -304,7 +301,6 @@ export function evaluateOfficialGate(args: {
   if (q === "F") {
     return { officialOk: false, edgeScore: edge, blockReason: "Quality F — no official ticket." };
   }
-  // Pullback-only: continuation diluted E below 0 in momentum sweep.
   if (entryStyle !== "pullback") {
     return {
       officialOk: false,
@@ -312,7 +308,6 @@ export function evaluateOfficialGate(args: {
       blockReason: "Official tickets require EMA pullback (no continuation/chase).",
     };
   }
-  // H1 is the swing bias. Counter-daily OK only when H1 supports the ticket.
   if (!h1Supports) {
     return {
       officialOk: false,
@@ -320,10 +315,23 @@ export function evaluateOfficialGate(args: {
       blockReason: "Need H1 momentum support for swing tickets (both directions).",
     };
   }
-  if (htfBias !== "flat" && technicalSide !== htfBias) {
-    edge -= 5; // soft — daily context only
+  if (!aoiNear) {
+    return {
+      officialOk: false,
+      edgeScore: edge - 10,
+      blockReason: "Need multi-touch AOI (self-dev hard promote).",
+    };
   }
-  // Session lock: London + overlap only.
+  if (!engulfConfirm) {
+    return {
+      officialOk: false,
+      edgeScore: edge - 8,
+      blockReason: "Need M5 engulfing confirm (aoiEngulf KEEP stack).",
+    };
+  }
+  if (htfBias !== "flat" && technicalSide !== htfBias) {
+    edge -= 5;
+  }
   if (session === "quiet") {
     return { officialOk: false, edgeScore: edge - 20, blockReason: "Quiet/rollover session." };
   }
@@ -342,28 +350,18 @@ export function evaluateOfficialGate(args: {
   if (entryStyle === "pullback") edge += 8;
   if (h1Supports) edge += 10;
   if (session === "london") edge += 4;
-  if (aoiNear) edge += 8;
-  if (engulfConfirm) edge += 6;
-  if (q === "C") edge -= 6;
-
-  // C-grade needs AOI (Alex confluence) — sniper, not machine gun.
-  if (q === "C" && !aoiNear) {
-    return {
-      officialOk: false,
-      edgeScore: edge,
-      blockReason: "Quality C needs multi-touch AOI confluence (Alex study).",
-    };
-  }
+  if (aoiNear) edge += 10;
+  if (engulfConfirm) edge += 10;
+  if (q === "C") edge -= 4;
 
   edge = Math.max(0, Math.min(100, Math.round(edge)));
-  // With AOI: threshold 52. Without AOI: 58 (stricter — study lab).
-  const threshold = aoiNear ? 52 : 58;
+  const threshold = 52;
   const okGrade = q === "A" || q === "B" || q === "C";
   const officialOk = edge >= threshold && okGrade;
   return {
     officialOk,
     edgeScore: edge,
-    blockReason: officialOk ? null : `Edge ${edge} below send threshold (${threshold}${aoiNear ? "" : ", no AOI"}).`,
+    blockReason: officialOk ? null : `Edge ${edge} below send threshold (${threshold}).`,
   };
 }
 

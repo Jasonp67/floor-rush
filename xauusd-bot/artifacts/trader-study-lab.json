@@ -1,10 +1,10 @@
 {
-  "asOf": "2026-12-11T20:19:58.996Z",
+  "asOf": "2026-12-11T20:24:12.039Z",
   "thesis": "Study Alex Gonzalez (HTF AOI set-forget), TJR (sweep+BOS), MentFx (ICI), gold-SMC (sweep+POI). Promote only if beats baseline after cost. Influencer WR claims are not evidence.",
   "coverage": {
-    "m5": 5623,
+    "m5": 5624,
     "from": "2026-11-11T20:20:00.000Z",
-    "to": "2026-12-11T20:09:55.000Z",
+    "to": "2026-12-11T20:14:01.000Z",
     "costR": 0.12
   },
   "livePaperSample": {

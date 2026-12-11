@@ -40,6 +40,17 @@ Under prior H1-pb gate: SELL −1R (SL) then SELL +~2R (TP) → **net ~+1R**. Th
 - Log notes in `strategy-lab` skill after each overnight pass
 - Next drills: softer sweep proxy, H4 AOI (Alex weekly/daily closer), OOS slices, cost stress $0.75/oz
 
+## Paper self-test (Jason watches; bot papers)
+
+Jason is **not** trading live until confidence improves. Bot runs **paper** official tickets when forex/gold is open:
+
+1. SEND only `officialOk` under `swing_h1_pb_aoiSoft_2.0R`
+2. Target **>1 trade** when real setups appear — **never force**
+3. Prefer ≤2 / hard max 3 per day · 0.01 lot · no stacking
+4. Every paper fill → Entry/SL/TP to Jason + journal `/cursor/stores/self/xauusd-paper-journal.json`
+5. Manage set-forget to TP/SL; report running sample R
+6. Circuit-break day ~−3R then stop new paper risk
+
 ## Do not promote
 
 - Raw ICT killzones / Judas as sole trigger  

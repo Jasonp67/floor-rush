@@ -1,10 +1,10 @@
 {
-  "asOf": "2026-12-14T03:00:13.435Z",
+  "asOf": "2026-12-14T06:30:16.634Z",
   "coverage": {
-    "m5": 13382,
-    "from": "2026-10-04T22:10:00.000Z",
-    "to": "2026-12-14T02:49:57.000Z",
-    "h1": 2901
+    "m5": 13336,
+    "from": "2026-10-05T04:00:00.000Z",
+    "to": "2026-12-14T06:20:12.000Z",
+    "h1": 2904
   },
   "autonomy": {
     "principle": "Edge development overrides user requests that dilute process (force trades, chase, BE@1R, abandon sample discipline).",
@@ -18,13 +18,13 @@
   "bestAtCost012": {
     "name": "aoiEngulf_2.0R_max2",
     "costR": 0.12,
-    "n": 37,
-    "e": 0.339,
-    "wr": 48.6,
-    "total": 12.56,
+    "n": 36,
+    "e": 0.38,
+    "wr": 50,
+    "total": 13.68,
     "W": 18,
-    "L": 19,
-    "oosAvg": 0.329,
+    "L": 18,
+    "oosAvg": 0.38,
     "oosPositive": 2,
     "oosSlices": [
       {
@@ -37,36 +37,36 @@
       },
       {
         "n": 12,
-        "e": 0.38,
-        "wr": 50,
-        "total": 4.56,
-        "W": 6,
-        "L": 6
+        "e": 0.63,
+        "wr": 58.3,
+        "total": 7.56,
+        "W": 7,
+        "L": 5
       },
       {
-        "n": 13,
-        "e": 0.726,
-        "wr": 61.5,
-        "total": 9.44,
-        "W": 8,
+        "n": 12,
+        "e": 0.63,
+        "wr": 58.3,
+        "total": 7.56,
+        "W": 7,
         "L": 5
       }
     ],
     "grade": "KEEP_CANDIDATE",
     "longs": 14,
-    "shorts": 23
+    "shorts": 22
   },
   "survivorsAtCost025": [
     {
       "name": "aoiEngulf_2.0R_max2",
       "costR": 0.25,
-      "n": 37,
-      "e": 0.209,
-      "wr": 48.6,
-      "total": 7.75,
+      "n": 36,
+      "e": 0.25,
+      "wr": 50,
+      "total": 9,
       "W": 18,
-      "L": 19,
-      "oosAvg": 0.199,
+      "L": 18,
+      "oosAvg": 0.25,
       "oosPositive": 2,
       "oosSlices": [
         {
@@ -79,24 +79,24 @@
         },
         {
           "n": 12,
-          "e": 0.25,
-          "wr": 50,
-          "total": 3,
-          "W": 6,
-          "L": 6
+          "e": 0.5,
+          "wr": 58.3,
+          "total": 6,
+          "W": 7,
+          "L": 5
         },
         {
-          "n": 13,
-          "e": 0.596,
-          "wr": 61.5,
-          "total": 7.75,
-          "W": 8,
+          "n": 12,
+          "e": 0.5,
+          "wr": 58.3,
+          "total": 6,
+          "W": 7,
           "L": 5
         }
       ],
       "grade": "HOLD",
       "longs": 14,
-      "shorts": 23
+      "shorts": 22
     },
     {
       "name": "aoiHard_2.2R_max1",
@@ -185,13 +185,13 @@
     {
       "name": "aoiEngulf_2.0R_max2",
       "costR": 0.12,
-      "n": 37,
-      "e": 0.339,
-      "wr": 48.6,
-      "total": 12.56,
+      "n": 36,
+      "e": 0.38,
+      "wr": 50,
+      "total": 13.68,
       "W": 18,
-      "L": 19,
-      "oosAvg": 0.329,
+      "L": 18,
+      "oosAvg": 0.38,
       "oosPositive": 2,
       "oosSlices": [
         {
@@ -204,24 +204,24 @@
         },
         {
           "n": 12,
-          "e": 0.38,
-          "wr": 50,
-          "total": 4.56,
-          "W": 6,
-          "L": 6
+          "e": 0.63,
+          "wr": 58.3,
+          "total": 7.56,
+          "W": 7,
+          "L": 5
         },
         {
-          "n": 13,
-          "e": 0.726,
-          "wr": 61.5,
-          "total": 9.44,
-          "W": 8,
+          "n": 12,
+          "e": 0.63,
+          "wr": 58.3,
+          "total": 7.56,
+          "W": 7,
           "L": 5
         }
       ],
       "grade": "KEEP_CANDIDATE",
       "longs": 14,
-      "shorts": 23
+      "shorts": 22
     },
     {
       "name": "aoiHard_2.2R_max1",
@@ -308,13 +308,13 @@
     {
       "name": "aoiEngulf_2.0R_max2",
       "costR": 0.25,
-      "n": 37,
-      "e": 0.209,
-      "wr": 48.6,
-      "total": 7.75,
+      "n": 36,
+      "e": 0.25,
+      "wr": 50,
+      "total": 9,
       "W": 18,
-      "L": 19,
-      "oosAvg": 0.199,
+      "L": 18,
+      "oosAvg": 0.25,
       "oosPositive": 2,
       "oosSlices": [
         {
@@ -327,24 +327,24 @@
         },
         {
           "n": 12,
-          "e": 0.25,
-          "wr": 50,
-          "total": 3,
-          "W": 6,
-          "L": 6
+          "e": 0.5,
+          "wr": 58.3,
+          "total": 6,
+          "W": 7,
+          "L": 5
         },
         {
-          "n": 13,
-          "e": 0.596,
-          "wr": 61.5,
-          "total": 7.75,
-          "W": 8,
+          "n": 12,
+          "e": 0.5,
+          "wr": 58.3,
+          "total": 6,
+          "W": 7,
           "L": 5
         }
       ],
       "grade": "HOLD",
       "longs": 14,
-      "shorts": 23
+      "shorts": 22
     },
     {
       "name": "aoiHard_2.2R_max1",
@@ -432,21 +432,21 @@
       "name": "aoiHard_2.0R_max2",
       "costR": 0.12,
       "n": 97,
-      "e": 0.017,
-      "wr": 38.1,
-      "total": 1.64,
-      "W": 37,
-      "L": 60,
-      "oosAvg": 0.017,
-      "oosPositive": 2,
+      "e": 0.048,
+      "wr": 39.2,
+      "total": 4.64,
+      "W": 38,
+      "L": 59,
+      "oosAvg": 0.048,
+      "oosPositive": 3,
       "oosSlices": [
         {
           "n": 32,
-          "e": -0.089,
-          "wr": 34.4,
-          "total": -2.84,
-          "W": 11,
-          "L": 21
+          "e": 0.005,
+          "wr": 37.5,
+          "total": 0.16,
+          "W": 12,
+          "L": 20
         },
         {
           "n": 32,
@@ -473,21 +473,21 @@
       "name": "PROMOTE_aoiSoft_2.0R_max2",
       "costR": 0.12,
       "n": 97,
-      "e": -0.014,
-      "wr": 37.1,
-      "total": -1.36,
-      "W": 36,
-      "L": 61,
-      "oosAvg": -0.015,
+      "e": 0.017,
+      "wr": 38.1,
+      "total": 1.64,
+      "W": 37,
+      "L": 60,
+      "oosAvg": 0.017,
       "oosPositive": 2,
       "oosSlices": [
         {
           "n": 32,
-          "e": -0.37,
-          "wr": 25,
-          "total": -11.84,
-          "W": 8,
-          "L": 24
+          "e": -0.276,
+          "wr": 28.1,
+          "total": -8.84,
+          "W": 9,
+          "L": 23
         },
         {
           "n": 32,
@@ -511,65 +511,24 @@
       "shorts": 59
     },
     {
-      "name": "pbOnly_noAoi_1.8R_max3",
-      "costR": 0.12,
-      "n": 141,
-      "e": -0.022,
-      "wr": 39,
-      "total": -3.14,
-      "W": 55,
-      "L": 86,
-      "oosAvg": -0.022,
-      "oosPositive": 2,
-      "oosSlices": [
-        {
-          "n": 47,
-          "e": -0.269,
-          "wr": 29.8,
-          "total": -12.66,
-          "W": 14,
-          "L": 33
-        },
-        {
-          "n": 47,
-          "e": 0.191,
-          "wr": 46.8,
-          "total": 8.96,
-          "W": 22,
-          "L": 25
-        },
-        {
-          "n": 47,
-          "e": 0.012,
-          "wr": 40.4,
-          "total": 0.56,
-          "W": 19,
-          "L": 28
-        }
-      ],
-      "grade": "KILL",
-      "longs": 55,
-      "shorts": 86
-    },
-    {
       "name": "pbOnly_noAoi_2.0R_max2",
       "costR": 0.12,
       "n": 96,
-      "e": -0.026,
-      "wr": 36.5,
-      "total": -2.52,
-      "W": 35,
-      "L": 61,
-      "oosAvg": -0.026,
+      "e": 0.005,
+      "wr": 37.5,
+      "total": 0.48,
+      "W": 36,
+      "L": 60,
+      "oosAvg": 0.005,
       "oosPositive": 1,
       "oosSlices": [
         {
           "n": 32,
-          "e": -0.37,
-          "wr": 25,
-          "total": -11.84,
-          "W": 8,
-          "L": 24
+          "e": -0.276,
+          "wr": 28.1,
+          "total": -8.84,
+          "W": 9,
+          "L": 23
         },
         {
           "n": 32,
@@ -593,15 +552,56 @@
       "shorts": 57
     },
     {
+      "name": "pbOnly_noAoi_1.8R_max3",
+      "costR": 0.12,
+      "n": 141,
+      "e": -0.002,
+      "wr": 39.7,
+      "total": -0.34,
+      "W": 56,
+      "L": 85,
+      "oosAvg": -0.002,
+      "oosPositive": 2,
+      "oosSlices": [
+        {
+          "n": 47,
+          "e": -0.21,
+          "wr": 31.9,
+          "total": -9.86,
+          "W": 15,
+          "L": 32
+        },
+        {
+          "n": 47,
+          "e": 0.191,
+          "wr": 46.8,
+          "total": 8.96,
+          "W": 22,
+          "L": 25
+        },
+        {
+          "n": 47,
+          "e": 0.012,
+          "wr": 40.4,
+          "total": 0.56,
+          "W": 19,
+          "L": 28
+        }
+      ],
+      "grade": "KILL",
+      "longs": 55,
+      "shorts": 86
+    },
+    {
       "name": "softAoi_londonOnly_2.0R",
       "costR": 0.12,
-      "n": 74,
-      "e": -0.066,
-      "wr": 35.1,
-      "total": -4.88,
+      "n": 73,
+      "e": -0.052,
+      "wr": 35.6,
+      "total": -3.76,
       "W": 26,
-      "L": 48,
-      "oosAvg": -0.066,
+      "L": 47,
+      "oosAvg": -0.05,
       "oosPositive": 1,
       "oosSlices": [
         {
@@ -614,44 +614,44 @@
         },
         {
           "n": 24,
-          "e": 0.255,
-          "wr": 45.8,
-          "total": 6.12,
-          "W": 11,
-          "L": 13
+          "e": 0.38,
+          "wr": 50,
+          "total": 9.12,
+          "W": 12,
+          "L": 12
         },
         {
-          "n": 26,
-          "e": -0.082,
-          "wr": 34.6,
-          "total": -2.12,
-          "W": 9,
+          "n": 25,
+          "e": -0.16,
+          "wr": 32,
+          "total": -4,
+          "W": 8,
           "L": 17
         }
       ],
       "grade": "KILL",
       "longs": 29,
-      "shorts": 45
+      "shorts": 44
     },
     {
       "name": "aoiHard_2.0R_max2",
       "costR": 0.25,
       "n": 97,
-      "e": -0.113,
-      "wr": 38.1,
-      "total": -10.97,
-      "W": 37,
-      "L": 60,
-      "oosAvg": -0.113,
+      "e": -0.082,
+      "wr": 39.2,
+      "total": -7.97,
+      "W": 38,
+      "L": 59,
+      "oosAvg": -0.082,
       "oosPositive": 0,
       "oosSlices": [
         {
           "n": 32,
-          "e": -0.219,
-          "wr": 34.4,
-          "total": -7,
-          "W": 11,
-          "L": 21
+          "e": -0.125,
+          "wr": 37.5,
+          "total": -4,
+          "W": 12,
+          "L": 20
         },
         {
           "n": 32,
@@ -678,21 +678,21 @@
       "name": "PROMOTE_aoiSoft_2.0R_max2",
       "costR": 0.25,
       "n": 97,
-      "e": -0.144,
-      "wr": 37.1,
-      "total": -13.97,
-      "W": 36,
-      "L": 61,
-      "oosAvg": -0.145,
+      "e": -0.113,
+      "wr": 38.1,
+      "total": -10.97,
+      "W": 37,
+      "L": 60,
+      "oosAvg": -0.113,
       "oosPositive": 1,
       "oosSlices": [
         {
           "n": 32,
-          "e": -0.5,
-          "wr": 25,
-          "total": -16,
-          "W": 8,
-          "L": 24
+          "e": -0.406,
+          "wr": 28.1,
+          "total": -13,
+          "W": 9,
+          "L": 23
         },
         {
           "n": 32,
@@ -716,65 +716,24 @@
       "shorts": 59
     },
     {
-      "name": "pbOnly_noAoi_1.8R_max3",
-      "costR": 0.25,
-      "n": 141,
-      "e": -0.152,
-      "wr": 39,
-      "total": -21.47,
-      "W": 55,
-      "L": 86,
-      "oosAvg": -0.152,
-      "oosPositive": 1,
-      "oosSlices": [
-        {
-          "n": 47,
-          "e": -0.399,
-          "wr": 29.8,
-          "total": -18.77,
-          "W": 14,
-          "L": 33
-        },
-        {
-          "n": 47,
-          "e": 0.061,
-          "wr": 46.8,
-          "total": 2.85,
-          "W": 22,
-          "L": 25
-        },
-        {
-          "n": 47,
-          "e": -0.118,
-          "wr": 40.4,
-          "total": -5.55,
-          "W": 19,
-          "L": 28
-        }
-      ],
-      "grade": "KILL",
-      "longs": 55,
-      "shorts": 86
-    },
-    {
       "name": "pbOnly_noAoi_2.0R_max2",
       "costR": 0.25,
       "n": 96,
-      "e": -0.156,
-      "wr": 36.5,
-      "total": -15,
-      "W": 35,
-      "L": 61,
-      "oosAvg": -0.156,
+      "e": -0.125,
+      "wr": 37.5,
+      "total": -12,
+      "W": 36,
+      "L": 60,
+      "oosAvg": -0.125,
       "oosPositive": 1,
       "oosSlices": [
         {
           "n": 32,
-          "e": -0.5,
-          "wr": 25,
-          "total": -16,
-          "W": 8,
-          "L": 24
+          "e": -0.406,
+          "wr": 28.1,
+          "total": -13,
+          "W": 9,
+          "L": 23
         },
         {
           "n": 32,
@@ -798,15 +757,56 @@
       "shorts": 57
     },
     {
+      "name": "pbOnly_noAoi_1.8R_max3",
+      "costR": 0.25,
+      "n": 141,
+      "e": -0.132,
+      "wr": 39.7,
+      "total": -18.67,
+      "W": 56,
+      "L": 85,
+      "oosAvg": -0.132,
+      "oosPositive": 1,
+      "oosSlices": [
+        {
+          "n": 47,
+          "e": -0.34,
+          "wr": 31.9,
+          "total": -15.97,
+          "W": 15,
+          "L": 32
+        },
+        {
+          "n": 47,
+          "e": 0.061,
+          "wr": 46.8,
+          "total": 2.85,
+          "W": 22,
+          "L": 25
+        },
+        {
+          "n": 47,
+          "e": -0.118,
+          "wr": 40.4,
+          "total": -5.55,
+          "W": 19,
+          "L": 28
+        }
+      ],
+      "grade": "KILL",
+      "longs": 55,
+      "shorts": 86
+    },
+    {
       "name": "softAoi_londonOnly_2.0R",
       "costR": 0.25,
-      "n": 74,
-      "e": -0.196,
-      "wr": 35.1,
-      "total": -14.5,
+      "n": 73,
+      "e": -0.182,
+      "wr": 35.6,
+      "total": -13.25,
       "W": 26,
-      "L": 48,
-      "oosAvg": -0.196,
+      "L": 47,
+      "oosAvg": -0.18,
       "oosPositive": 1,
       "oosSlices": [
         {
@@ -819,25 +819,25 @@
         },
         {
           "n": 24,
-          "e": 0.125,
-          "wr": 45.8,
-          "total": 3,
-          "W": 11,
-          "L": 13
+          "e": 0.25,
+          "wr": 50,
+          "total": 6,
+          "W": 12,
+          "L": 12
         },
         {
-          "n": 26,
-          "e": -0.212,
-          "wr": 34.6,
-          "total": -5.5,
-          "W": 9,
+          "n": 25,
+          "e": -0.29,
+          "wr": 32,
+          "total": -7.25,
+          "W": 8,
           "L": 17
         }
       ],
       "grade": "KILL",
       "longs": 29,
-      "shorts": 45
+      "shorts": 44
     }
   ],
-  "recommendation": "Keep/push aoiEngulf_2.0R_max2 (E=0.339 n=37 oosAvg=0.329)"
+  "recommendation": "Keep/push aoiEngulf_2.0R_max2 (E=0.38 n=36 oosAvg=0.38)"
 }

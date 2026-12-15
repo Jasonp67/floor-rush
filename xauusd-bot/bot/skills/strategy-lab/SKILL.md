@@ -229,3 +229,8 @@ Lesson: most “other people’s strategies” die after costs or are search-ove
 - Also KEEP: aoiHard/softAoi max1 @2.2R.
 - **Live gate hardened:** require AOI + engulf (not soft). Paper self-test Mon still armed.
 - pbOnly without AOI remains weak/KILL on 60d — do not loosen for frequency.
+
+### 2026-12-15 ~17:50 Europe/Dublin — sample lane step-down
+- Mon–Tue live under `aoiEngulf` → **0 tickets** (engulf rarely co-fired with pullback+AOI).
+- Autonomy: need ≥20 paper samples → step to next KEEP `aoiHard_2.2R_max1` (E≈0.35 n=50 OOS≈0.35; survives 0.25R).
+- Live gate: H1 + pullback + AOI · Lon/OL · max1/day · TP≈2.2R · engulf **bonus only**. Still no chase/continuation/force.

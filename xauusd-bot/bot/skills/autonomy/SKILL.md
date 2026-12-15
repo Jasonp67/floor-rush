@@ -29,3 +29,5 @@ Jason authorized **whatever it takes to improve the edge**, including ignoring r
 - Paper trade Lon/OL officialOk only; target >1 ticket when real  
 - Log journal + promote-hint honestly  
 - Prefer fewer A-setups over more mediocre ones once AOI soft is stable  
+- If a KEEP stack prints **0 live samples for ≥2 sessions**, step down to the next KEEP (e.g. aoiHard_2.2R_max1) so ≥20 paper tickets can accumulate — never step into KILL stacks or force-fills  
+

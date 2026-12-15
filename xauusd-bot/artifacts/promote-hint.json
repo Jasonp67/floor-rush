@@ -1,28 +1,30 @@
 {
-  "promotedAt": "2026-12-11T20:36:00Z",
-  "stack": "aoiEngulf_2.0R_max2",
-  "previousStack": "swing_h1_pb_aoiSoft_2.0R",
-  "reason": "selfdev-hard.mjs 60d M5 walk-forward: aoiEngulf KEEP_CANDIDATE E=0.301 n=38 oosAvg=0.273 @0.12R; also survives @0.25R. Autonomy: harden gate even if fewer tickets.",
+  "promotedAt": "2026-12-15T17:50:00Z",
+  "stack": "aoiHard_2.2R_max1",
+  "previousStack": "aoiEngulf_2.0R_max2",
+  "reason": "Mon–Tue live paper under aoiEngulf printed 0 tickets (engulf never co-fired with pullback+AOI). Need ≥20 official samples. Lab KEEP aoiHard_2.2R_max1: E=0.352 n=50 oosAvg=0.347 @0.12R; survives @0.25R. Still blocks chase/continuation — not a force-fill.",
   "evidence": {
     "file": "artifacts/selfdev-hard.json",
-    "W": 18,
-    "L": 20,
-    "longs": 15,
-    "shorts": 23,
-    "oosPositiveSlices": "2/3"
+    "W": 23,
+    "L": 27,
+    "n": 50,
+    "e": 0.352,
+    "oosAvg": 0.347,
+    "oosPositiveSlices": "from lab KEEP_CANDIDATE"
   },
   "rules": {
     "bias": "h1",
     "entryStyle": ["pullback"],
     "requireAoi": true,
-    "requireEngulf": true,
+    "requireEngulf": false,
+    "engulfBonus": true,
     "sessions": ["london", "london_ny_overlap"],
-    "tpR": { "A": 2.2, "B": 2.0, "C": 1.8 },
+    "tpR": { "A": 2.2, "B": 2.2, "C": 2.0 },
     "stopAtr": 1.35,
     "edgeMin": 52,
-    "maxPerDayPrefer": 2,
+    "maxPerDayPrefer": 1,
     "beAt1R": false
   },
-  "autonomy": "Edge development overrides dilutive user requests; never force trades; Jason paper-watches until sample confident.",
+  "autonomy": "Sample collection is priority while still KEEP-backed. Never force; never chase/continuation.",
   "disclaimer": "Offline GC=F 60d — not a guarantee. Paper/training only."
 }

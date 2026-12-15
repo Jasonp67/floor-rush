@@ -188,7 +188,7 @@ function qualityLabel(q: number): StrategyContext["qualityLabel"] {
 }
 
 const STUDY_BLURB =
-  "Self-dev hard promote (60d OOS): H1 pullback + multi-touch AOI + M5 engulf · Lon/OL · set-forget ~2.0–2.2R. " +
+  "Sample lane (60d OOS KEEP): H1 pullback + multi-touch AOI · Lon/OL · set-forget ~2.2R · max1/day · engulf bonus only. " +
   "Autonomy: edge > dilutive requests. No BE@1R. No strategy is guaranteed profitable.";
 
 /** Recent H1 swing high/low for structure stops (last N bars). */
@@ -223,8 +223,8 @@ export function computeRiskLevels(args: {
   if (side === "flat" || atr14 <= 0) return null;
 
   const atrMult = entryStyle === "pullback" ? 1.35 : 1.55;
-  // Self-dev hard: AOI+engulf KEEP @2.0R; max1 variants liked 2.2R.
-  const rMult = q === "A" ? 2.2 : q === "B" ? 2.0 : 1.8;
+  // Sample lane: aoiHard_2.2R_max1 KEEP — prefer 2.2R (C gets 2.0R).
+  const rMult = q === "C" ? 2.0 : 2.2;
   let stopDist = atr14 * atrMult;
   let method = `M5 ATR×${atrMult}`;
 
@@ -265,9 +265,10 @@ export function computeRiskLevels(args: {
 }
 
 /**
- * Official signal gate — self-dev HARD promote (60d M5 walk-forward):
- * aoiEngulf_2.0R_max2 → KEEP_CANDIDATE E≈0.30 / OOS≈0.27 after 0.12R cost.
- * Require H1 + pullback + AOI + engulf · Lon/OL · no BE@1R.
+ * Official signal gate — sample lane (60d M5 walk-forward):
+ * aoiHard_2.2R_max1 → KEEP_CANDIDATE E≈0.35 / OOS≈0.35 after 0.12R cost (also survives 0.25R).
+ * Require H1 + pullback + AOI · Lon/OL · max1/day · engulf is a bonus (not required).
+ * Still blocks chase/continuation — never force-fills.
  */
 export function evaluateOfficialGate(args: {
   technicalSide: SignalSide;
@@ -319,16 +320,10 @@ export function evaluateOfficialGate(args: {
     return {
       officialOk: false,
       edgeScore: edge - 10,
-      blockReason: "Need multi-touch AOI (self-dev hard promote).",
+      blockReason: "Need multi-touch AOI (aoiHard sample lane).",
     };
   }
-  if (!engulfConfirm) {
-    return {
-      officialOk: false,
-      edgeScore: edge - 8,
-      blockReason: "Need M5 engulfing confirm (aoiEngulf KEEP stack).",
-    };
-  }
+  // Engulf optional: aoiEngulf was too rare for live sample (≥20). Lab KEEP aoiHard drops it.
   if (htfBias !== "flat" && technicalSide !== htfBias) {
     edge -= 5;
   }
@@ -351,7 +346,7 @@ export function evaluateOfficialGate(args: {
   if (h1Supports) edge += 10;
   if (session === "london") edge += 4;
   if (aoiNear) edge += 10;
-  if (engulfConfirm) edge += 10;
+  if (engulfConfirm) edge += 10; // bonus only
   if (q === "C") edge -= 4;
 
   edge = Math.max(0, Math.min(100, Math.round(edge)));

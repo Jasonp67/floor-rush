@@ -50,7 +50,7 @@ export type TradeSignalTicket = {
 };
 
 const STRATEGY_BLURB =
-  "Self-dev HARD: H1 pullback + AOI + M5 engulf (60d KEEP E≈0.30 OOS≈0.27). Lon/OL · TP ~2.0–2.2R · no BE@1R. " +
+  "Sample lane: H1 pullback + AOI (aoiHard_2.2R_max1 KEEP E≈0.35). Lon/OL · TP ~2.2R · max1/day · engulf bonus · no BE@1R. " +
   "Autonomy: edge > dilutive asks. Micro 0.01 lot. No guarantee.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {

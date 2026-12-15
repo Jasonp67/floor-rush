@@ -1,4 +1,5 @@
 import { buildMarketBrief, type MarketBrief } from "./brief.js";
+import { buildZoneCheck, zonePhoneLine, type ZoneCheck } from "./zone.js";
 
 /** Broker / phone-app friendly order ticket (not a live order). */
 export type TradeSignalTicket = {
@@ -32,6 +33,14 @@ export type TradeSignalTicket = {
   upcomingSetup: string | null;
   /** Always-on levels line for live monitor (even when news blocks the official BUY/SELL). */
   levelsLine: string | null;
+  /** Ultra-short phone status (action · stack · levels). Prefer this over spammy walls of text. */
+  phoneStatus: string;
+  /** Strategy study snapshot: edge score, session, HTF, entry style, quality grade. */
+  studyCard: string;
+  edgeScore: number;
+  officialOk: boolean;
+  /** Mark Douglas process check — probabilities / consistency. */
+  zoneCheck: ZoneCheck;
   caution: string | null;
   rationale: string[];
   headlines: string[];
@@ -41,9 +50,8 @@ export type TradeSignalTicket = {
 };
 
 const STRATEGY_BLURB =
-  "Strategy (live entry): M5 trigger + M1 confirm to get in; M15 must not oppose; H1 is bias context. " +
-  "EMA12/EMA26 + RSI14 on each TF; SL/TP from M5 ATR (~1.5x / ~2.2x) for tighter live entries. " +
-  "News (Fed/USD/inflation/jobs/geopolitics) must not fight the side.";
+  "Sample lane: H1 pullback + AOI (aoiHard_2.2R_max1 KEEP E≈0.35). Lon/OL · TP ~2.2R · max1/day · engulf bonus · no BE@1R. " +
+  "Autonomy: edge > dilutive asks. Micro 0.01 lot. No guarantee.";
 
 function techBiasFrom(side: MarketBrief["signal"]["side"]): TradeSignalTicket["techBias"] {
   if (side === "long") return "bullish";
@@ -145,6 +153,86 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
       .join(" | ");
   }
 
+  const actionWord =
+    orderType === "BUY" || orderType === "SELL"
+      ? orderType
+      : brief.action === "wait"
+        ? "WAIT"
+        : "FLAT";
+  const stEarly = brief.mtf.strategy;
+  const reasonBit =
+    orderType !== "FLAT"
+      ? brief.alignmentNote
+      : brief.calendarStandAside
+        ? "calendar stand-aside (HIGH print)"
+        : upcomingSetup?.includes("mark through EMA")
+          ? `HTF ${stEarly.htfBias} · mark through plan — wait EMA return`
+          : upcomingSetup?.includes("No M5 trigger")
+          ? `need M5 trigger (HTF ${stEarly.htfBias})`
+          : stEarly.officialBlockReason === "No technical side."
+            ? stEarly.htfBias !== "flat"
+              ? `need M5 trigger (HTF ${stEarly.htfBias})`
+              : "no technical side"
+            : stEarly.officialBlockReason
+              ? stEarly.officialBlockReason.replace(/\.$/, "")
+              : upcomingSetup?.includes("Chase") || upcomingSetup?.includes("stretch")
+                ? "stretched/chase — wait EMA pullback"
+                : upcomingSetup?.includes("Tech")
+                  ? "tech ready · official WAIT"
+                  : upcomingSetup?.includes("Upcoming")
+                    ? "need M1 confirm"
+                    : upcomingSetup?.includes("No live")
+                      ? "no live setup"
+                      : brief.alignmentNote;
+
+  const dublinClock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Dublin",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(brief.asOf));
+
+  const st = stEarly;
+  const studyCard =
+    `Edge ${st.edgeScore} · Q${st.qualityLabel} · ${st.entryStyle} · HTF ${st.htfBias} · ${st.sessionLabel} · vol ${st.volRegime}` +
+    (st.aoiNear ? " · AOI" : "") +
+    (st.engulfConfirm ? " · ENG" : "") +
+    (st.officialOk ? " · SEND" : " · HOLD");
+
+  const zoneCheck = buildZoneCheck({
+    officialOk: st.officialOk,
+    officialBlockReason: st.officialBlockReason,
+    hasPredefinedRisk: entry != null && stopLoss != null && takeProfit != null,
+    calendarStandAside: Boolean(brief.calendarStandAside),
+    entryStyle: st.entryStyle,
+    qualityLabel: st.qualityLabel,
+    sessionLabel: st.sessionLabel,
+    preferWait: st.preferWait,
+  });
+
+  // How far the live mark sits from the planned pullback/entry (coaching).
+  const mark = brief.quote.price;
+  const markGap =
+    entry != null && orderType === "FLAT"
+      ? Math.round((mark - entry) * 100) / 100
+      : null;
+  const markGapLine =
+    markGap != null && Math.abs(markGap) >= 0.3
+      ? `Mark ${mark} · Δ${markGap > 0 ? "+" : ""}${markGap} vs plan entry`
+      : null;
+
+  const phoneStatus = [
+    `${actionWord} — ${reasonBit}`,
+    brief.mtf.stackLine,
+    studyCard,
+    zonePhoneLine(zoneCheck),
+    levelsLine,
+    markGapLine,
+    `(${dublinClock} Europe/Dublin)`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   const lines = [
     `XAUUSD ${orderType}`,
     levelsLine ?? "No entry levels yet",
@@ -154,6 +242,16 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     "",
     `MTF: ${brief.mtf.stackLine}`,
     frameLines,
+    "",
+    `STUDY: ${studyCard}`,
+    st.sessionNote,
+    `Weekly open ${st.weeklyOpen} (price ${st.priceVsWeeklyOpen >= 0 ? "+" : ""}${st.priceVsWeeklyOpen})`,
+    "",
+    "ZONE / MASTERS (Douglas · Lipschutz · Druckenmiller)",
+    zoneCheck.coachLine,
+    zoneCheck.mastersLine,
+    zoneCheck.sampleSizeNote,
+    ...zoneCheck.principlesWarn.map((w) => `! ${w}`),
     "",
     upcomingSetup ? "UPCOMING / LEVELS" : null,
     upcomingSetup,
@@ -191,6 +289,11 @@ export function toTradeSignal(brief: MarketBrief): TradeSignalTicket {
     mtfStack: brief.mtf.stackLine,
     upcomingSetup,
     levelsLine,
+    phoneStatus,
+    studyCard,
+    edgeScore: st.edgeScore,
+    officialOk: st.officialOk,
+    zoneCheck,
     caution: brief.news.caution,
     rationale: brief.mtf.rationale,
     headlines: brief.news.items.slice(0, 3).map((i) => i.title),

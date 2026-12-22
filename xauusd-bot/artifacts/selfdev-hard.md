@@ -1,26 +1,26 @@
 # Self-dev hard lab
 
-- As of: 2026-12-21T03:01:05.987Z
-- Coverage: M5 13382 bars (2026-10-11T22:10:00.000Z → 2026-12-21T02:51:04.000Z)
-- Best @0.12R: **softAoi_2.2R_max1** · E=0.382 · n=49 · OOS=0.39 · KEEP_CANDIDATE
-- Survive @0.25R: softAoi_2.2R_max1, aoiEngulf_2.0R_max2, aoiHard_2.2R_max1
-- Rec: Keep/push softAoi_2.2R_max1 (E=0.382 n=49 oosAvg=0.39)
+- As of: 2026-12-22T03:00:16.295Z
+- Coverage: M5 13588 bars (2026-10-12T04:00:00.000Z → 2026-12-22T02:50:13.000Z)
+- Best @0.12R: **softAoi_2.2R_max1** · E=0.352 · n=50 · OOS=0.361 · KEEP_CANDIDATE
+- Survive @0.25R: aoiEngulf_2.0R_max2, softAoi_2.2R_max1, aoiHard_2.2R_max1
+- Rec: Keep/push softAoi_2.2R_max1 (E=0.352 n=50 oosAvg=0.361)
 
 | Variant | Cost | n | E | OOS | Grade |
 | --- | ---: | ---: | ---: | ---: | --- |
-| softAoi_2.2R_max1 | 0.12 | 49 | 0.382 | 0.39 | KEEP_CANDIDATE |
-| aoiHard_2.2R_max1 | 0.12 | 49 | 0.317 | 0.323 | KEEP_CANDIDATE |
-| aoiEngulf_2.0R_max2 | 0.12 | 38 | 0.301 | 0.297 | KEEP_CANDIDATE |
-| softAoi_2.2R_max1 | 0.25 | 49 | 0.252 | 0.26 | HOLD |
-| aoiEngulf_2.0R_max2 | 0.25 | 38 | 0.171 | 0.167 | HOLD |
-| aoiHard_2.2R_max1 | 0.25 | 49 | 0.187 | 0.193 | FRAGILE |
-| PROMOTE_aoiSoft_2.0R_max2 | 0.12 | 97 | 0.017 | 0.02 | KILL |
-| pbOnly_noAoi_1.8R_max3 | 0.12 | 140 | 0.006 | 0.008 | KILL |
-| pbOnly_noAoi_2.0R_max2 | 0.12 | 96 | 0.005 | 0.005 | KILL |
-| softAoi_londonOnly_2.0R | 0.12 | 75 | -0.04 | -0.04 | KILL |
-| aoiHard_2.0R_max2 | 0.12 | 97 | -0.045 | -0.043 | KILL |
-| PROMOTE_aoiSoft_2.0R_max2 | 0.25 | 97 | -0.113 | -0.11 | KILL |
-| pbOnly_noAoi_1.8R_max3 | 0.25 | 140 | -0.124 | -0.122 | KILL |
-| pbOnly_noAoi_2.0R_max2 | 0.25 | 96 | -0.125 | -0.125 | KILL |
-| softAoi_londonOnly_2.0R | 0.25 | 75 | -0.17 | -0.17 | KILL |
-| aoiHard_2.0R_max2 | 0.25 | 97 | -0.175 | -0.173 | KILL |
+| softAoi_2.2R_max1 | 0.12 | 50 | 0.352 | 0.361 | KEEP_CANDIDATE |
+| aoiEngulf_2.0R_max2 | 0.12 | 39 | 0.342 | 0.342 | KEEP_CANDIDATE |
+| aoiHard_2.2R_max1 | 0.12 | 50 | 0.288 | 0.295 | KEEP_CANDIDATE |
+| aoiEngulf_2.0R_max2 | 0.25 | 39 | 0.212 | 0.212 | HOLD |
+| softAoi_2.2R_max1 | 0.25 | 50 | 0.222 | 0.231 | FRAGILE |
+| aoiHard_2.2R_max1 | 0.25 | 50 | 0.158 | 0.165 | FRAGILE |
+| PROMOTE_aoiSoft_2.0R_max2 | 0.12 | 99 | -0.006 | -0.006 | KILL |
+| pbOnly_noAoi_1.8R_max3 | 0.12 | 142 | -0.01 | -0.009 | KILL |
+| pbOnly_noAoi_2.0R_max2 | 0.12 | 98 | -0.018 | -0.013 | KILL |
+| softAoi_londonOnly_2.0R | 0.12 | 77 | -0.029 | -0.024 | KILL |
+| aoiHard_2.0R_max2 | 0.12 | 99 | -0.067 | -0.067 | KILL |
+| PROMOTE_aoiSoft_2.0R_max2 | 0.25 | 99 | -0.136 | -0.136 | KILL |
+| pbOnly_noAoi_1.8R_max3 | 0.25 | 142 | -0.14 | -0.139 | KILL |
+| pbOnly_noAoi_2.0R_max2 | 0.25 | 98 | -0.148 | -0.143 | KILL |
+| softAoi_londonOnly_2.0R | 0.25 | 77 | -0.159 | -0.154 | KILL |
+| aoiHard_2.0R_max2 | 0.25 | 99 | -0.197 | -0.197 | KILL |

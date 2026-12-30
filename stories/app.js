@@ -14,6 +14,11 @@
   const canvas = document.getElementById("scene-canvas");
   const castEl = document.getElementById("cast");
   const captionEl = document.getElementById("caption");
+  const speakerEl = document.getElementById("speaker");
+  const spokenLineEl = document.getElementById("spoken-line");
+  const changeForm = document.getElementById("change-form");
+  const changeIdea = document.getElementById("change-idea");
+  const changeError = document.getElementById("change-error");
   const progressFill = document.getElementById("progress-fill");
   const sceneCount = document.getElementById("scene-count");
   const playerTitle = document.getElementById("player-title");
@@ -36,6 +41,95 @@
     raf: 0,
     spoken: false,
     speakToken: 0,
+    lineTimer: 0,
+  };
+
+  const VOICE_STYLE = {
+    narrator: { pitch: 1, rate: 0.94 },
+    child: { pitch: 1.38, rate: 1.02 },
+    keeper: { pitch: 0.7, rate: 0.88 },
+    robot: { pitch: 1.18, rate: 1.08 },
+    fox: { pitch: 1.28, rate: 1.06 },
+    cat: { pitch: 1.34, rate: 1.0 },
+    rabbit: { pitch: 1.46, rate: 1.08 },
+    bird: { pitch: 1.58, rate: 1.14 },
+    kite: { pitch: 1.5, rate: 0.9 },
+    whale: { pitch: 0.58, rate: 0.82 },
+    boat: { pitch: 0.92, rate: 0.96 },
+    sailor: { pitch: 0.84, rate: 0.96 },
+  };
+
+  const sound = {
+    ctx: null,
+    master: null,
+    nodes: [],
+    ensure: function () {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return false;
+      if (!this.ctx) {
+        this.ctx = new Ctx();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.07;
+        this.master.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      return true;
+    },
+    stop: function () {
+      this.nodes.forEach(function (node) {
+        try {
+          node.stop();
+        } catch (err) {
+          /* already stopped */
+        }
+        try {
+          node.disconnect();
+        } catch (err) {
+          /* already disconnected */
+        }
+      });
+      this.nodes = [];
+    },
+    play: function (setting) {
+      this.stop();
+      if (!state.voice || !this.ensure()) return;
+      const storm = /storm|sea/.test(setting);
+      const night = /night|moon|harbor/.test(setting);
+      if (storm || /hill|forest|meadow|town/.test(setting)) this.noise(storm ? 900 : 420, storm ? 0.9 : 0.45);
+      if (night) this.tone(storm ? 92 : 146, 0.035);
+      if (/town/.test(setting) && state.story && /piano|music/.test(state.story.idea || "")) {
+        this.tone(392, 0.02);
+      }
+    },
+    noise: function (cutoff, level) {
+      const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = cutoff;
+      const gain = this.ctx.createGain();
+      gain.gain.value = level;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.master);
+      src.start();
+      this.nodes.push(src);
+    },
+    tone: function (freq, level) {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.value = level;
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start();
+      this.nodes.push(osc);
+    },
   };
 
   const ACTORS = {
@@ -287,9 +381,40 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  function sceneLines(scene) {
+    const lines =
+      scene.lines && scene.lines.length
+        ? scene.lines
+        : [{ speaker: "narrator", name: "Narrator", text: scene.caption }];
+    const spoken = lines.filter(function (line) {
+      return line.speaker && line.speaker !== "narrator";
+    });
+    const narration = lines.filter(function (line) {
+      return !line.speaker || line.speaker === "narrator";
+    });
+    return spoken.concat(narration);
+  }
+
   function sceneDuration(scene) {
-    const words = scene.caption.trim().split(/\s+/).length;
-    return Math.max(6200, Math.min(12000, words * 380));
+    const words = sceneLines(scene).reduce(function (count, line) {
+      return count + line.text.trim().split(/\s+/).length;
+    }, 0);
+    return Math.max(7600, Math.min(20000, words * 430));
+  }
+
+  function showLine(line) {
+    if (!line) {
+      speakerEl.hidden = true;
+      spokenLineEl.hidden = true;
+      speakerEl.textContent = "";
+      spokenLineEl.textContent = "";
+      return;
+    }
+    speakerEl.hidden = false;
+    speakerEl.textContent = line.name || "Narrator";
+    const characterSpeaking = line.speaker && line.speaker !== "narrator";
+    spokenLineEl.hidden = !characterSpeaking;
+    spokenLineEl.textContent = characterSpeaking ? line.text : "";
   }
 
   function startStory(story) {
@@ -297,7 +422,10 @@
     state.index = 0;
     state.playing = true;
     state.voice = btnVoice.getAttribute("aria-pressed") !== "false";
+    if (state.voice) sound.ensure();
     playerTitle.textContent = story.title;
+    changeIdea.value = "";
+    changeError.hidden = true;
     endCard.hidden = true;
     playBlock.hidden = false;
     endTitle.textContent = story.title;
@@ -319,8 +447,33 @@
     progressFill.style.width = "0%";
     renderCast(scene);
     btnPlay.textContent = state.playing ? "Pause" : "Play";
-    if (state.playing && state.voice) speak(scene.caption);
+    showLine(null);
+    if (state.playing) performScene(scene);
     loop();
+  }
+
+  function performScene(scene) {
+    sound.stop();
+    if (state.voice) sound.play(scene.setting);
+    const lines = sceneLines(scene);
+    if (state.voice && window.speechSynthesis) speakLines(lines);
+    else showLinesQuietly(lines);
+  }
+
+  function showLinesQuietly(lines) {
+    window.clearTimeout(state.lineTimer);
+    let index = 0;
+    const step = Math.max(1600, Math.floor(state.sceneDuration / Math.max(lines.length, 1)));
+    function next() {
+      if (index >= lines.length) {
+        state.spoken = true;
+        return;
+      }
+      showLine(lines[index]);
+      index += 1;
+      state.lineTimer = window.setTimeout(next, step);
+    }
+    next();
   }
 
   function renderCast(scene) {
@@ -574,7 +727,7 @@
     const elapsed = t - state.sceneStarted;
     const heldLongEnough = elapsed >= state.sceneDuration;
     const speechReady = !state.voice || state.spoken;
-    const timedOut = elapsed >= state.sceneDuration + 4000;
+    const timedOut = elapsed >= state.sceneDuration + 8000;
     const progress = Math.min(1, elapsed / state.sceneDuration);
     progressFill.style.width = progress * 100 + "%";
     if ((heldLongEnough && speechReady) || timedOut) advance(1);
@@ -594,6 +747,8 @@
   function finishStory() {
     state.playing = false;
     stopSpeech();
+    sound.stop();
+    showLine(null);
     btnPlay.textContent = "Play";
     progressFill.style.width = "100%";
     playBlock.hidden = true;
@@ -601,40 +756,72 @@
     captionEl.textContent = "The end.";
   }
 
-  function speak(text) {
+  function pickVoice() {
+    if (!window.speechSynthesis) return null;
+    const voices = window.speechSynthesis.getVoices();
+    return (
+      voices.find((item) => /en(-|_)?(IE|GB|US)/i.test(item.lang)) ||
+      voices.find((item) => /^en/i.test(item.lang)) ||
+      null
+    );
+  }
+
+  function speakLines(lines) {
     const token = ++state.speakToken;
     if (!window.speechSynthesis) {
-      state.spoken = true;
+      showLinesQuietly(lines);
       return;
     }
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = 0.96;
-    utter.pitch = 1;
-    const voices = window.speechSynthesis.getVoices();
-    const voice =
-      voices.find((item) => /en(-|_)?(IE|GB|US)/i.test(item.lang)) ||
-      voices.find((item) => /^en/i.test(item.lang));
-    if (voice) utter.voice = voice;
-    utter.onend = () => {
-      if (token === state.speakToken) state.spoken = true;
-    };
-    utter.onerror = () => {
-      if (token === state.speakToken) state.spoken = true;
-    };
+    let index = 0;
+    const startedAt = performance.now();
+    function next() {
+      if (token !== state.speakToken) return;
+      if (index >= lines.length) {
+        state.spoken = true;
+        return;
+      }
+      const line = lines[index];
+      index += 1;
+      showLine(line);
+      const utter = new SpeechSynthesisUtterance(line.text);
+      const style = VOICE_STYLE[line.speaker] || VOICE_STYLE.narrator;
+      utter.pitch = style.pitch;
+      utter.rate = style.rate;
+      const voice = pickVoice();
+      if (voice) utter.voice = voice;
+      utter.onend = function () {
+        if (token !== state.speakToken) return;
+        if (index === 1 && performance.now() - startedAt < 400) {
+          stopSpeech();
+          showLinesQuietly(lines);
+          return;
+        }
+        next();
+      };
+      utter.onerror = function () {
+        if (token !== state.speakToken) return;
+        const remaining = lines.slice(Math.max(0, index - 1));
+        stopSpeech();
+        showLinesQuietly(remaining);
+      };
+      window.speechSynthesis.speak(utter);
+    }
     if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
       window.speechSynthesis.cancel();
     }
-    window.speechSynthesis.speak(utter);
+    next();
   }
 
   function stopSpeech() {
     state.speakToken += 1;
+    window.clearTimeout(state.lineTimer);
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
 
   function pausePlayback() {
     state.playing = false;
     stopSpeech();
+    sound.stop();
     btnPlay.textContent = "Play";
   }
 
@@ -648,28 +835,41 @@
     state.sceneStarted = performance.now();
     state.spoken = false;
     btnPlay.textContent = "Pause";
-    if (state.voice) speak(state.story.scenes[state.index].caption);
+    performScene(state.story.scenes[state.index]);
+  }
+
+  function applyPrompt(raw, errorEl) {
+    const story = state.story && !home.classList.contains("is-active")
+      ? lib.changeStory(raw, state.story)
+      : lib.weaveStory(raw);
+    if (!story) {
+      errorEl.hidden = false;
+      errorEl.textContent = "Type a prompt first, even a short one.";
+      return;
+    }
+    errorEl.hidden = true;
+    renderLibrary(story);
+    startStory(story);
   }
 
   weaver.addEventListener("submit", (event) => {
     event.preventDefault();
-    const story = lib.weaveStory(ideaInput.value);
-    if (!story) {
-      weaverError.hidden = false;
-      weaverError.textContent = "Type an idea first, even a short one.";
-      return;
-    }
-    weaverError.hidden = true;
-    renderLibrary(story);
-    startStory(story);
+    applyPrompt(ideaInput.value, weaverError);
+  });
+
+  changeForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applyPrompt(changeIdea.value, changeError);
   });
 
   document.getElementById("btn-back").addEventListener("click", () => {
     pausePlayback();
+    sound.stop();
     show("home");
   });
   document.getElementById("btn-library").addEventListener("click", () => {
     pausePlayback();
+    sound.stop();
     show("home");
   });
   document.getElementById("btn-replay").addEventListener("click", () => {
@@ -690,14 +890,20 @@
   btnVoice.addEventListener("click", () => {
     state.voice = !state.voice;
     btnVoice.setAttribute("aria-pressed", String(state.voice));
-    btnVoice.textContent = state.voice ? "Voice on" : "Voice off";
-    if (!state.voice) stopSpeech();
-    else if (state.playing && state.story && endCard.hidden) speak(state.story.scenes[state.index].caption);
+    btnVoice.textContent = state.voice ? "Sound on" : "Sound off";
+    if (!state.voice) {
+      stopSpeech();
+      sound.stop();
+    } else if (state.playing && state.story && endCard.hidden) {
+      sound.ensure();
+      performScene(state.story.scenes[state.index]);
+    }
   });
 
   window.addEventListener("resize", resizeCanvas);
   window.addEventListener("keydown", (event) => {
     if (player.hidden) return;
+    if (event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA")) return;
     if (event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
       btnPlay.click();

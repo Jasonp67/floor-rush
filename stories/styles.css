@@ -294,12 +294,58 @@ h1 {
   border: 1px solid rgba(246, 239, 227, 0.1);
 }
 
+.speaker {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.spoken-line {
+  margin: 0 0 8px;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(1.05rem, 3vw, 1.35rem);
+  line-height: 1.35;
+}
+
 .caption {
   margin: 0;
-  min-height: 4.6em;
+  min-height: 3.2em;
   font-family: Fraunces, Georgia, serif;
-  font-size: clamp(1.15rem, 3.4vw, 1.55rem);
+  font-size: clamp(1.05rem, 3vw, 1.35rem);
   line-height: 1.35;
+  color: var(--muted);
+}
+
+.change-form {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(246, 239, 227, 0.1);
+}
+
+.change-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.change-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(246, 239, 227, 0.16);
+  border-radius: 14px;
+  background: #100d0b;
+  color: var(--text);
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.change-form input:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
 }
 
 .progress {

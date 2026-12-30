@@ -30,13 +30,13 @@
           <p class="eyebrow">Lantern Stories</p>
           <h1>Short tales, staged and told.</h1>
           <p class="lede">
-            Watch a finished story, or type an idea and the story weaver will
-            build a new animated short from it.
+            Watch a finished story with character voices, or type a prompt to
+            stage a new animated short.
           </p>
         </header>
 
         <form id="weaver" class="weaver" autocomplete="off">
-          <label for="idea">Stage a story from an idea</label>
+          <label for="idea">Change the story with a prompt</label>
           <div class="weaver-row">
             <input
               id="idea"
@@ -63,7 +63,7 @@
             id="btn-voice"
             aria-pressed="true"
           >
-            Voice on
+            Sound on
           </button>
         </div>
 
@@ -77,6 +77,8 @@
 
           <div class="caption-panel">
             <div id="play-block">
+              <p id="speaker" class="speaker" hidden></p>
+              <p id="spoken-line" class="spoken-line" hidden></p>
               <p id="caption" class="caption" aria-live="polite"></p>
               <div class="progress" aria-hidden="true">
                 <span id="progress-fill"></span>
@@ -96,6 +98,20 @@
                 <button type="button" class="btn btn-ghost" id="btn-library">Another story</button>
               </div>
             </div>
+            <form id="change-form" class="change-form" autocomplete="off">
+              <label for="change-idea">Change this story with a prompt</label>
+              <div class="weaver-row">
+                <input
+                  id="change-idea"
+                  name="change-idea"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Make it a rabbit in the forest"
+                />
+                <button type="submit" class="btn btn-primary">Change</button>
+              </div>
+              <p id="change-error" class="form-error" hidden></p>
+            </form>
           </div>
         </div>
       </section>

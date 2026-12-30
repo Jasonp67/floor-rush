@@ -146,6 +146,7 @@
     home.classList.toggle("is-active", onHome);
     player.hidden = onHome;
     player.classList.toggle("is-active", !onHome);
+    window.scrollTo(0, 0);
   }
 
   function renderLibrary(extra) {

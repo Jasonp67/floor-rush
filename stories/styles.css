@@ -543,8 +543,20 @@ h1 {
 
   .caption-panel {
     position: static;
+    display: flex;
+    flex-direction: column;
     overflow: auto;
     max-height: calc(100dvh - 136px - var(--safe-top) - var(--safe-bottom));
+  }
+
+  #play-block {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #play-block .controls {
+    order: -1;
+    margin-bottom: 8px;
   }
 }
 

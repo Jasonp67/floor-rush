@@ -259,6 +259,22 @@ button {
   min-height: 260px;
 }
 
+@media (max-height: 700px) {
+  .hero {
+    margin-top: 0.4rem;
+    padding: 0.7rem 0.9rem;
+  }
+
+  .hero-preview {
+    min-height: 0;
+    margin-top: 0.6rem;
+  }
+
+  .title-stage {
+    min-height: 150px;
+  }
+}
+
 .title-stage canvas,
 .game-stage canvas {
   display: block;

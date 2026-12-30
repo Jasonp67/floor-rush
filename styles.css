@@ -152,6 +152,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  min-height: 44px;
   padding: 0.45rem 0.8rem;
   border-radius: 999px;
   background: rgba(20, 6, 31, 0.72);
@@ -175,6 +176,25 @@ button {
   flex-wrap: wrap;
   gap: 0.65rem;
   margin-top: 1.25rem;
+}
+
+.stories-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(20, 6, 31, 0.88);
+  color: #fff7ea;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.stories-link:focus-visible {
+  outline: 3px solid #14061f;
+  outline-offset: 2px;
 }
 
 .best-line {
@@ -212,7 +232,7 @@ button {
 }
 
 .btn-sm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.5rem 0.95rem;
   font-size: 0.8rem;
 }
@@ -237,6 +257,22 @@ button {
 .title-stage {
   height: 100%;
   min-height: 260px;
+}
+
+@media (max-height: 700px) {
+  .hero {
+    margin-top: 0.4rem;
+    padding: 0.7rem 0.9rem;
+  }
+
+  .hero-preview {
+    min-height: 0;
+    margin-top: 0.6rem;
+  }
+
+  .title-stage {
+    min-height: 150px;
+  }
 }
 
 .title-stage canvas,

@@ -343,7 +343,7 @@
       })
       .catch(function (err) {
         refreshFilmStatus();
-        const message = err && (err.message || err.msg) ? err.message || err.msg : "Puter sign-in did not finish.";
+        const message = err && err.message ? err.message : "Puter sign-in did not finish.";
         if (state.story && !player.hidden) setFilmWait(message, "signin");
         if (filmStatus) filmStatus.textContent = message;
       });

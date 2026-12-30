@@ -26,9 +26,14 @@
       return Promise.reject(new Error("The film service did not load. Check the connection and try again."));
     }
     if (signedIn()) return Promise.resolve();
-    return global.puter.auth.signIn({ attempt_temp_user_creation: true }).then(function () {
-      if (!signedIn()) throw new Error("Puter sign-in did not finish.");
-    });
+    return global.puter.auth
+      .signIn({ attempt_temp_user_creation: true })
+      .then(function () {
+        if (!signedIn()) throw new Error("Puter sign-in did not finish.");
+      })
+      .catch(function (err) {
+        throw new Error(errorText(err));
+      });
   }
 
   function lookPrompt(look) {
@@ -128,7 +133,13 @@
     const code = err && (err.code || (err.error && err.error.code));
     const message = err && (err.message || err.msg || (err.error && err.error.message));
     if (code === "insufficient_funds") return "This Puter account is out of credits for another filmed scene.";
-    if (code === "auth_canceled" || code === "auth_window_closed") return "Puter sign-in was closed before the scene could be filmed.";
+    if (
+      code === "auth_canceled" ||
+      code === "auth_window_closed" ||
+      /authentication window was closed|authentication canceled/i.test(String(message || ""))
+    ) {
+      return "Puter sign-in was closed before the scene could be filmed.";
+    }
     if (code === "popup_blocked") return "The browser blocked the Puter sign-in window. Allow popups and try again.";
     if (code === "moderation_flagged" || (err && err.errorCode === "moderation_flagged")) {
       return "The film service refused this scene. Change the prompt and try again.";

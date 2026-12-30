@@ -49,6 +49,7 @@
     filmToken: 0,
     filmUrl: "",
     filmReady: false,
+    filming: false,
   };
 
   const VOICE_STYLE = {
@@ -258,6 +259,7 @@
   function clearFilm() {
     state.filmToken += 1;
     state.filmReady = false;
+    state.filming = false;
     releaseFilmUrl(state.filmUrl);
     state.filmUrl = "";
     if (filmVideo) {
@@ -298,6 +300,7 @@
       return;
     }
     const token = state.filmToken;
+    state.filming = true;
     setFilmWait("Filming scene " + (state.index + 1) + ". This can take a minute.", "");
     film
       .filmScene(state.story, state.index, state.look, function (text) {
@@ -308,12 +311,14 @@
           releaseFilmUrl(url);
           return;
         }
+        state.filming = false;
         playFilm(url);
         beginFilmedScene();
         prefetchFilm(state.index + 1);
       })
       .catch(function (err) {
         if (token !== state.filmToken) return;
+        state.filming = false;
         setFilmWait(err && err.message ? err.message : "This scene could not be filmed.", "retry");
       });
   }
@@ -391,6 +396,9 @@
     stopSpeech();
     sound.stop();
     if (filmVideo) filmVideo.pause();
+    state.filmToken += 1;
+    state.filming = false;
+    setFilmWait("");
     showLine(null);
     btnPlay.textContent = "Play";
     progressFill.style.width = "100%";
@@ -480,7 +488,7 @@
     state.spoken = false;
     btnPlay.textContent = "Pause";
     if (!state.filmReady) {
-      showFilm();
+      if (!state.filming) showFilm();
       return;
     }
     if (filmVideo && filmVideo.src && !filmVideo.hidden) {
@@ -507,6 +515,7 @@
 
   function setAnimationStyle(style) {
     const next = style === "cel" ? "cel" : "pixar";
+    if (next === state.look) return;
     state.look = next;
     document.querySelectorAll(".style-pick").forEach(function (button) {
       const selected = button.dataset.style === next;

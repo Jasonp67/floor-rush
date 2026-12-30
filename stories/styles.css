@@ -307,6 +307,7 @@ h1 {
   padding: 24px;
   background: rgba(12, 10, 8, 0.72);
   text-align: center;
+  overflow: auto;
 }
 
 .film-wait[hidden] {

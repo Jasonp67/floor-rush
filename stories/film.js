@@ -49,6 +49,7 @@
   const DB_STORE = "clips";
   const pending = new Map();
   const fnIndex = new Map();
+  const remoteClips = new Map();
 
   function filmEnabled() {
     return true;
@@ -271,6 +272,7 @@
     const id = cacheKey(story, index, look);
     const cached = await readClip(id);
     if (cached) return URL.createObjectURL(cached);
+    if (remoteClips.has(id)) return remoteClips.get(id);
     const prompt = scenePrompt(story, story.scenes[index], look);
     let lastError = null;
     for (let i = 0; i < SERVICES.length; i += 1) {
@@ -278,6 +280,7 @@
         const remote = await generate(SERVICES[i], prompt, onStatus);
         const clip = await clipFromUrl(remote);
         if (clip.blob) await writeClip(id, clip.blob);
+        else remoteClips.set(id, clip.url);
         return clip.url;
       } catch (err) {
         lastError = err;

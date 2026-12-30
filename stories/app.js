@@ -12,6 +12,13 @@
   const weaverError = document.getElementById("weaver-error");
   const stage = document.getElementById("stage");
   const canvas = document.getElementById("scene-canvas");
+  const filmVideo = document.getElementById("scene-film");
+  const filmSceneStatus = document.getElementById("film-scene-status");
+  const filmForm = document.getElementById("film-form");
+  const filmKey = document.getElementById("film-key");
+  const filmOn = document.getElementById("film-on");
+  const filmStatus = document.getElementById("film-status");
+  const film = window.LanternFilm;
   const captionEl = document.getElementById("caption");
   const speakerEl = document.getElementById("speaker");
   const spokenLineEl = document.getElementById("spoken-line");
@@ -46,6 +53,10 @@
     spoken: false,
     speakToken: 0,
     lineTimer: 0,
+    look: "pixar",
+    filmToken: 0,
+    filmAbort: null,
+    filmUrl: "",
   };
 
   const VOICE_STYLE = {
@@ -249,8 +260,73 @@
     renderCast(scene);
     btnPlay.textContent = state.playing ? "Pause" : "Play";
     showLine(null);
+    showFilm(scene);
     if (state.playing) performScene(scene);
     loop();
+  }
+
+  function setFilmStatus(text) {
+    if (!filmSceneStatus) return;
+    filmSceneStatus.hidden = !text;
+    filmSceneStatus.textContent = text || "";
+  }
+
+  function clearFilm() {
+    state.filmToken += 1;
+    if (state.filmAbort) state.filmAbort.abort();
+    state.filmAbort = null;
+    if (state.filmUrl) URL.revokeObjectURL(state.filmUrl);
+    state.filmUrl = "";
+    if (filmVideo) {
+      filmVideo.pause();
+      filmVideo.removeAttribute("src");
+      filmVideo.hidden = true;
+    }
+    if (stage) stage.classList.remove("is-filmed");
+    setFilmStatus("");
+  }
+
+  function playFilm(url) {
+    if (!filmVideo) return;
+    if (state.filmUrl && state.filmUrl !== url) URL.revokeObjectURL(state.filmUrl);
+    state.filmUrl = url;
+    filmVideo.src = url;
+    filmVideo.hidden = false;
+    if (stage) stage.classList.add("is-filmed");
+    filmVideo.currentTime = 0;
+    if (state.playing) {
+      const attempt = filmVideo.play();
+      if (attempt && attempt.catch) attempt.catch(function () {});
+    }
+  }
+
+  function showFilm(scene) {
+    clearFilm();
+    if (!film || !film.filmEnabled() || !state.story) return;
+    const token = state.filmToken;
+    const controller = new AbortController();
+    state.filmAbort = controller;
+    setFilmStatus("Filming scene " + (state.index + 1) + " with PixVerse…");
+    film
+      .filmScene(state.story, state.index, state.look, controller.signal)
+      .then(function (url) {
+        if (token !== state.filmToken) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        playFilm(url);
+        setFilmStatus("");
+        prefetchFilm(state.index + 1);
+      })
+      .catch(function (err) {
+        if (token !== state.filmToken || (err && err.name === "AbortError")) return;
+        setFilmStatus(err && err.message ? err.message : "PixVerse could not film this scene.");
+      });
+  }
+
+  function prefetchFilm(index) {
+    if (!film || !film.filmEnabled() || !state.story || index >= state.story.scenes.length) return;
+    film.filmScene(state.story, index, state.look).catch(function () {});
   }
 
   function performScene(scene) {
@@ -317,6 +393,7 @@
     state.playing = false;
     stopSpeech();
     sound.stop();
+    if (filmVideo) filmVideo.pause();
     showLine(null);
     btnPlay.textContent = "Play";
     progressFill.style.width = "100%";
@@ -391,6 +468,7 @@
     state.playing = false;
     stopSpeech();
     sound.stop();
+    if (filmVideo && !filmVideo.hidden) filmVideo.pause();
     btnPlay.textContent = "Play";
   }
 
@@ -404,6 +482,10 @@
     state.sceneStarted = performance.now();
     state.spoken = false;
     btnPlay.textContent = "Pause";
+    if (filmVideo && filmVideo.src && !filmVideo.hidden) {
+      const attempt = filmVideo.play();
+      if (attempt && attempt.catch) attempt.catch(function () {});
+    }
     performScene(state.story.scenes[state.index]);
   }
 
@@ -423,12 +505,45 @@
 
   function setAnimationStyle(style) {
     const next = style === "cel" ? "cel" : "pixar";
+    state.look = next;
     document.querySelectorAll(".style-pick").forEach(function (button) {
       const selected = button.dataset.style === next;
       button.classList.toggle("is-selected", selected);
       button.setAttribute("aria-pressed", String(selected));
     });
     if (stage3d && stage3d.setLook) stage3d.setLook(next);
+    if (state.story && !player.hidden && endCard.hidden) {
+      showFilm(state.story.scenes[state.index]);
+    }
+  }
+
+  function refreshFilmStatus() {
+    if (!film || !filmStatus) return;
+    const saved = !!film.readKey();
+    if (filmOn) filmOn.checked = film.filmEnabled();
+    if (!saved) filmStatus.textContent = "No film key saved. Stories play on the live stage.";
+    else if (film.filmEnabled()) filmStatus.textContent = "PixVerse will film each scene in the selected style.";
+    else filmStatus.textContent = "Key saved. Turn filming on to use PixVerse.";
+  }
+
+  if (filmForm && film) {
+    filmForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const saved = film.writeKey(filmKey.value);
+      filmKey.value = "";
+      if (saved) film.setFilmEnabled(true);
+      refreshFilmStatus();
+    });
+    if (filmOn) {
+      filmOn.addEventListener("change", function () {
+        film.setFilmEnabled(filmOn.checked);
+        refreshFilmStatus();
+        if (state.story && !player.hidden && endCard.hidden) {
+          showFilm(state.story.scenes[state.index]);
+        }
+      });
+    }
+    refreshFilmStatus();
   }
 
   document.querySelectorAll(".style-pick").forEach(function (button) {
@@ -450,11 +565,13 @@
   document.getElementById("btn-back").addEventListener("click", () => {
     pausePlayback();
     sound.stop();
+    clearFilm();
     show("home");
   });
   document.getElementById("btn-library").addEventListener("click", () => {
     pausePlayback();
     sound.stop();
+    clearFilm();
     show("home");
   });
   document.getElementById("btn-replay").addEventListener("click", () => {

@@ -485,6 +485,9 @@
     if (!state.voice) {
       stopSpeech();
       sound.stop();
+      if (state.playing && state.story && endCard.hidden && !state.spoken) {
+        showLinesQuietly(sceneLines(state.story.scenes[state.index]));
+      }
     } else if (state.playing && state.story && endCard.hidden) {
       state.spoken = false;
       sound.ensure();

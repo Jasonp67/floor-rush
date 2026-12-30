@@ -10,13 +10,14 @@
       name="description"
       content="Lantern Stories — short animated tales you can watch, or stage from an idea of your own."
     />
-    <meta name="theme-color" content="#14110e" />
+    <meta name="theme-color" content="#0e1218" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Lantern Stories</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Nunito+Sans:wght@500;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
@@ -27,7 +28,10 @@
     <main>
       <section id="view-home" class="view is-active" aria-label="Story library">
         <header class="hero">
-          <p class="eyebrow">Lantern Stories</p>
+          <div class="hero-top">
+            <p class="eyebrow">Lantern Stories</p>
+            <a class="game-link" href="../">Vice Rush</a>
+          </div>
           <h1>Short tales, filmed and told.</h1>
           <p class="lede">
             Watch a finished story with character voices, or type a prompt to
@@ -37,28 +41,30 @@
 
         <div class="style-picks" role="group" aria-label="Animation style">
           <p class="style-label">Animation style</p>
-          <button type="button" class="style-pick is-selected" data-style="pixar" aria-pressed="true">Pixar 3D</button>
-          <button type="button" class="style-pick" data-style="cel" aria-pressed="false">Cel-shaded 3D</button>
+          <div class="style-switch">
+            <button type="button" class="style-pick is-selected" data-style="pixar" aria-pressed="true">Pixar 3D</button>
+            <button type="button" class="style-pick" data-style="cel" aria-pressed="false">Cel-shaded 3D</button>
+          </div>
         </div>
 
         <div id="film-form" class="film-form">
           <p class="film-copy">
-            Each scene is filmed by an outside animation service:
-            <a href="https://huggingface.co/spaces/Lightricks/ltx-video-distilled" target="_blank" rel="noreferrer">LTX Video</a>
-            for the moving picture. Pixar 3D follows a cinematic animated-film look, and Cel-shaded 3D follows a toon look with clean outlines.
-            No account is needed. A scene can take a minute to film.
+            Each scene is filmed by
+            <a href="https://huggingface.co/spaces/Lightricks/ltx-video-distilled" target="_blank" rel="noreferrer">LTX Video</a>.
+            No account is needed, and a scene can take a minute.
           </p>
           <p id="film-status" class="film-status-line">Open a story and the first scene starts filming.</p>
         </div>
 
         <form id="weaver" class="weaver" autocomplete="off">
-          <label for="idea">Change the story with a prompt</label>
+          <label for="idea">Film a new story</label>
           <div class="weaver-row">
             <input
               id="idea"
               name="idea"
               type="text"
               maxlength="120"
+              enterkeyhint="go"
               placeholder="A fox who wants to learn the piano"
             />
             <button type="submit" class="btn btn-primary">Animate</button>
@@ -83,8 +89,10 @@
           </button>
         </div>
         <div class="style-picks style-picks-player" role="group" aria-label="Animation style">
-          <button type="button" class="style-pick is-selected" data-style="pixar" aria-pressed="true">Pixar 3D</button>
-          <button type="button" class="style-pick" data-style="cel" aria-pressed="false">Cel-shaded 3D</button>
+          <div class="style-switch">
+            <button type="button" class="style-pick is-selected" data-style="pixar" aria-pressed="true">Pixar 3D</button>
+            <button type="button" class="style-pick" data-style="cel" aria-pressed="false">Cel-shaded 3D</button>
+          </div>
         </div>
 
         <div class="stage-wrap">
@@ -122,13 +130,14 @@
               </div>
             </div>
             <form id="change-form" class="change-form" autocomplete="off">
-              <label for="change-idea">Change this story with a prompt</label>
+              <label for="change-idea">Change this story</label>
               <div class="weaver-row">
                 <input
                   id="change-idea"
                   name="change-idea"
                   type="text"
                   maxlength="120"
+                  enterkeyhint="go"
                   placeholder="Make it a rabbit in the forest"
                 />
                 <button type="submit" class="btn btn-primary">Change</button>

@@ -83,6 +83,45 @@ h1 {
   line-height: 1.5;
 }
 
+.style-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 22px 0 0;
+}
+
+.style-picks-player {
+  margin: 0 0 12px;
+}
+
+.style-label {
+  margin: 0 6px 0 0;
+  font-weight: 700;
+}
+
+.style-pick {
+  border: 1px solid rgba(246, 239, 227, 0.16);
+  border-radius: 999px;
+  background: rgba(246, 239, 227, 0.06);
+  color: var(--text);
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.style-pick.is-selected {
+  background: var(--gold);
+  color: #24180c;
+  border-color: var(--gold);
+}
+
+.style-pick:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .weaver {
   margin: 28px 0 22px;
   padding: 16px;
@@ -143,6 +182,7 @@ h1 {
   color: #241c16;
   cursor: pointer;
   box-shadow: var(--shadow);
+  font: inherit;
 }
 
 .story-card:focus-visible {
@@ -232,7 +272,7 @@ h1 {
   position: relative;
   overflow: hidden;
   border-radius: 24px;
-  min-height: min(46dvh, 460px);
+  min-height: min(40dvh, 400px);
   background: #0c0a08;
   box-shadow: var(--shadow);
 }
@@ -402,8 +442,20 @@ h1 {
   }
 
   .stage {
-    min-height: 38dvh;
+    min-height: 28dvh;
     border-radius: 18px;
+  }
+
+  .style-label {
+    width: 100%;
+  }
+
+  .caption {
+    min-height: 0;
+  }
+
+  .caption-panel {
+    padding: 12px;
   }
 
   .actor {

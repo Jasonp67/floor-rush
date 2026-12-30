@@ -35,6 +35,12 @@
           </p>
         </header>
 
+        <div class="style-picks" role="group" aria-label="Animation style">
+          <p class="style-label">Animation style</p>
+          <button type="button" class="style-pick is-selected" data-style="pixar" aria-pressed="true">Pixar 3D</button>
+          <button type="button" class="style-pick" data-style="cel" aria-pressed="false">Cel-shaded 3D</button>
+        </div>
+
         <form id="weaver" class="weaver" autocomplete="off">
           <label for="idea">Change the story with a prompt</label>
           <div class="weaver-row">
@@ -66,11 +72,14 @@
             Sound on
           </button>
         </div>
+        <div class="style-picks style-picks-player" role="group" aria-label="Animation style">
+          <button type="button" class="style-pick is-selected" data-style="pixar" aria-pressed="true">Pixar 3D</button>
+          <button type="button" class="style-pick" data-style="cel" aria-pressed="false">Cel-shaded 3D</button>
+        </div>
 
         <div class="stage-wrap">
           <div id="stage" class="stage" aria-hidden="true">
             <canvas id="scene-canvas"></canvas>
-            <div id="cast" class="cast"></div>
             <div class="grain"></div>
             <div class="vignette"></div>
           </div>
@@ -117,6 +126,8 @@
       </section>
     </main>
 
+    <script src="../vendor/three.min.js"></script>
+    <script src="./stage3d.js"></script>
     <script src="./stories.js"></script>
     <script src="./app.js"></script>
   </body>

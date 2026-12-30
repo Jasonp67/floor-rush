@@ -7,6 +7,8 @@
       title: "The Kite That Remembered",
       blurb: "A red kite slips its string in a storm, and finds the hill again by morning.",
       swatch: "linear-gradient(160deg, #f0b15a, #c4533a 55%, #3d6d8c)",
+      character: { kind: "child", name: "Mira" },
+      place: { setting: "hill-day", night: "hill-dusk", name: "the high hill" },
       scenes: [
         {
           setting: "hill-dusk",
@@ -97,6 +99,8 @@
       title: "Pip's Moon Garden",
       blurb: "A small robot keeps one seed alive through the long lunar night.",
       swatch: "linear-gradient(160deg, #d9e4ef, #7d8ea3 50%, #1c2430)",
+      character: { kind: "robot", name: "Pip" },
+      place: { setting: "moon", night: "moon-night", name: "the quiet moon" },
       scenes: [
         {
           setting: "moon",
@@ -189,6 +193,8 @@
       title: "The Harbor Lantern",
       blurb: "A keeper holds a failing light until a lost boat can share its last match.",
       swatch: "linear-gradient(160deg, #1b3148, #c9843a 62%, #f0d7a2)",
+      character: { kind: "keeper", name: "the keeper" },
+      place: { setting: "sea-storm", night: "harbor-night", name: "the wide sea" },
       scenes: [
         {
           setting: "harbor-night",
@@ -310,9 +316,13 @@
       .slice(0, 120);
   }
 
+  function hasWord(text, key) {
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp("(^|[^a-z])" + escaped + "([^a-z]|$)", "i").test(text);
+  }
+
   function findMatch(list, text) {
-    const lower = text.toLowerCase();
-    return list.find((item) => item.keys.some((key) => lower.includes(key))) || null;
+    return list.find((item) => item.keys.some((key) => hasWord(text, key))) || null;
   }
 
   function titleFromIdea(idea) {
@@ -345,7 +355,7 @@
     const friendName = friendKind === "child" ? "a child" : "a bird";
     const hero = spokenName(character);
     const subject = idea.charAt(0).toLowerCase() + idea.slice(1);
-    const wantsPiano = /piano|music|song|sing/.test(idea.toLowerCase());
+    const wantsPiano = ["piano", "music", "song", "sing", "singing"].some((key) => hasWord(idea, key));
     const piano = wantsPiano ? [{ kind: "piano", x: 68, y: 80, motion: "rest" }] : [];
     const title = opts.title || titleFromIdea(idea);
 
@@ -462,7 +472,10 @@
     const place = findMatch(PLACES, prompt) || current.place || findMatch(PLACES, baseIdea);
     const who = (character && character.name) || "a young traveler";
     const where = (place && place.name) || "the open meadow";
-    const rewritten = who + " beside " + where;
+    const pianoCue = ["piano", "music", "song", "sing", "singing"].some(function (key) {
+      return hasWord(prompt, key) || hasWord(baseIdea, key);
+    });
+    const rewritten = who + " beside " + where + (pianoCue ? " with a piano" : "");
     return weaveStory(rewritten, {
       character: character,
       place: place,

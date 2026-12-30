@@ -211,7 +211,7 @@
     const tail = mesh(new THREE.ConeGeometry(0.28, 0.5, 8), mat("#345f7a", 0.42), -1.15, 0.55, 0);
     tail.rotation.z = Math.PI / 2;
     group.add(body, tail);
-    eye(group, 0.7, 0.62, 0.28, 0.8);
+    eye(group, 0.85, 0.7, 0.62, 0.8);
     group.userData.kind = "whale";
     return group;
   }
@@ -297,9 +297,9 @@
 
   function buildWorld(setting) {
     const world = new THREE.Group();
-    const night = /night|storm|dusk/.test(setting);
-    const sea = /sea|harbor/.test(setting);
     const moon = /moon/.test(setting);
+    const night = moon || /night|storm|dusk/.test(setting);
+    const sea = /sea|harbor/.test(setting);
     const forest = /forest/.test(setting);
     const town = /town/.test(setting);
 
@@ -419,9 +419,29 @@
       camera.updateProjectionMatrix();
     }
 
+    function disposeTree(root) {
+      const geometries = new Set();
+      const materials = new Set();
+      root.traverse(function (node) {
+        if (node.geometry) geometries.add(node.geometry);
+        if (!node.material) return;
+        const list = Array.isArray(node.material) ? node.material : [node.material];
+        list.forEach(function (material) {
+          materials.add(material);
+        });
+      });
+      geometries.forEach(function (geometry) {
+        geometry.dispose();
+      });
+      materials.forEach(function (material) {
+        material.dispose();
+      });
+    }
+
     function clearActors() {
       actors.forEach(function (actor) {
         scene.remove(actor);
+        disposeTree(actor);
       });
       actors = [];
     }
@@ -429,7 +449,10 @@
     function showScene(nextSetting, cast) {
       lastCast = cast || [];
       if (nextSetting !== setting || !world) {
-        if (world) scene.remove(world);
+        if (world) {
+          scene.remove(world);
+          disposeTree(world);
+        }
         world = buildWorld(nextSetting);
         addOutlines(world);
         scene.add(world);
@@ -437,7 +460,7 @@
         const sky = skyColor(nextSetting);
         scene.background = new THREE.Color(sky);
         scene.fog = new THREE.Fog(sky, 10, 28);
-        const night = /night|storm/.test(nextSetting);
+        const night = /moon|night|storm|dusk/.test(nextSetting);
         hemi.intensity = night ? 0.55 : 0.85;
         key.intensity = night ? 0.9 : 1.55;
         key.color.set(night ? "#9eb6d8" : "#ffe6c2");
@@ -445,7 +468,9 @@
       clearActors();
       (cast || []).forEach(function (member, index) {
         const actor = makeActor(member.kind);
-        const flying = member.kind === "kite" || member.kind === "bird" || member.motion === "fly" || member.motion === "drift";
+        const flying =
+          (member.kind === "kite" || member.kind === "bird") &&
+          (member.motion === "fly" || member.motion === "drift");
         const x = (member.x / 100) * 8 - 4;
         const y = flying ? Math.min(2.35, 1.15 + (100 - member.y) * 0.012) : member.kind === "boat" || member.kind === "whale" ? 0.15 : 0;
         const z = flying ? -0.4 : (index % 2) * 0.35;

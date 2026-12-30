@@ -372,10 +372,15 @@
       window.speechSynthesis &&
       (window.speechSynthesis.speaking || window.speechSynthesis.pending);
     const timedOut = elapsed >= Math.max(state.sceneDuration * 3, 30000);
+    const speechStuck = speechReady && speaking && elapsed >= state.sceneDuration + 4000;
     const progress = Math.min(1, elapsed / state.sceneDuration);
     progressFill.style.width = progress * 100 + "%";
-    if (heldLongEnough && speechReady && !speaking) advance(1);
-    else if (timedOut && !speaking) advance(1);
+    if (heldLongEnough && speechReady && (!speaking || speechStuck)) advance(1);
+    else if (timedOut) {
+      stopSpeech();
+      state.spoken = true;
+      advance(1);
+    }
   }
 
   function advance(step) {

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Lantern Stories — short animated tales you can watch, or stage from an idea of your own."
+    />
+    <meta name="theme-color" content="#14110e" />
+    <title>Lantern Stories</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-glow" aria-hidden="true"></div>
+
+    <main>
+      <section id="view-home" class="view is-active" aria-label="Story library">
+        <header class="hero">
+          <p class="eyebrow">Lantern Stories</p>
+          <h1>Short tales, staged and told.</h1>
+          <p class="lede">
+            Watch a finished story, or type an idea and the story weaver will
+            build a new animated short from it.
+          </p>
+        </header>
+
+        <form id="weaver" class="weaver" autocomplete="off">
+          <label for="idea">Stage a story from an idea</label>
+          <div class="weaver-row">
+            <input
+              id="idea"
+              name="idea"
+              type="text"
+              maxlength="120"
+              placeholder="A fox who wants to learn the piano"
+            />
+            <button type="submit" class="btn btn-primary">Animate</button>
+          </div>
+          <p id="weaver-error" class="form-error" hidden></p>
+        </form>
+
+        <div class="story-list" id="story-list"></div>
+      </section>
+
+      <section id="view-player" class="view" aria-label="Story player" hidden>
+        <div class="player-bar">
+          <button type="button" class="btn btn-ghost" id="btn-back">Library</button>
+          <p id="player-title" class="player-title"></p>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="btn-voice"
+            aria-pressed="true"
+          >
+            Voice on
+          </button>
+        </div>
+
+        <div class="stage-wrap">
+          <div id="stage" class="stage" aria-hidden="true">
+            <canvas id="scene-canvas"></canvas>
+            <div id="cast" class="cast"></div>
+            <div class="grain"></div>
+            <div class="vignette"></div>
+          </div>
+
+          <div class="caption-panel">
+            <div id="play-block">
+              <p id="caption" class="caption" aria-live="polite"></p>
+              <div class="progress" aria-hidden="true">
+                <span id="progress-fill"></span>
+              </div>
+              <div class="controls">
+                <button type="button" class="btn btn-ghost" id="btn-prev">Back</button>
+                <button type="button" class="btn btn-primary" id="btn-play">Pause</button>
+                <button type="button" class="btn btn-ghost" id="btn-next">Next</button>
+              </div>
+              <p id="scene-count" class="scene-count"></p>
+            </div>
+            <div id="end-card" class="end-card" hidden>
+              <p class="eyebrow">The end</p>
+              <h2 id="end-title"></h2>
+              <div class="controls">
+                <button type="button" class="btn btn-primary" id="btn-replay">Watch again</button>
+                <button type="button" class="btn btn-ghost" id="btn-library">Another story</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./stories.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

@@ -43,13 +43,12 @@
 
         <div id="film-form" class="film-form">
           <p class="film-copy">
-            Each scene is filmed by an outside animation service through
-            <a href="https://puter.com" target="_blank" rel="noreferrer">Puter</a>:
-            PixVerse for the moving picture, with Pixar 3D or Cel-shaded 3D from the style you pick.
-            Continue with Puter once. Filmed scenes use that account's credits.
+            Each scene is filmed by an outside animation service:
+            <a href="https://huggingface.co/spaces/Lightricks/ltx-video-distilled" target="_blank" rel="noreferrer">LTX Video</a>
+            for the moving picture. Pixar 3D follows a cinematic animated-film look, and Cel-shaded 3D follows a toon look with clean outlines.
+            No account is needed. A scene can take a minute to film.
           </p>
-          <button type="button" class="btn btn-primary" id="film-signin">Continue with Puter</button>
-          <p id="film-status" class="film-status-line">Stories are filmed when you continue with Puter.</p>
+          <p id="film-status" class="film-status-line">Open a story and the first scene starts filming.</p>
         </div>
 
         <form id="weaver" class="weaver" autocomplete="off">
@@ -93,8 +92,7 @@
             <video id="scene-film" playsinline muted loop hidden></video>
             <div id="film-wait" class="film-wait" hidden>
               <p id="film-scene-status" class="film-scene-status"></p>
-              <button type="button" class="btn btn-primary" id="film-scene-signin" hidden>Continue with Puter</button>
-              <button type="button" class="btn btn-ghost" id="film-retry" hidden>Try filming again</button>
+              <button type="button" class="btn btn-primary" id="film-retry" hidden>Try filming again</button>
             </div>
             <div class="grain"></div>
             <div class="vignette"></div>
@@ -142,7 +140,6 @@
       </section>
     </main>
 
-    <script src="https://js.puter.com/v2/"></script>
     <script src="./film.js"></script>
     <script src="./stories.js"></script>
     <script src="./app.js"></script>

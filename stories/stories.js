@@ -318,7 +318,7 @@
 
   function hasWord(text, key) {
     const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const plural = /y$/i.test(key) ? "(?:s|es|ies)?" : "(?:s|es)?";
+    const plural = /(?:s|x|z|ch|sh)$/i.test(key) ? "(?:es)?" : "s?";
     const stem = /y$/i.test(key) ? escaped.slice(0, -1) + "(?:y|ies)" : escaped + plural;
     return new RegExp("(^|[^a-z])" + stem + "([^a-z]|$)", "i").test(text);
   }

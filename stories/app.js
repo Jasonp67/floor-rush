@@ -14,9 +14,7 @@
   const filmVideo = document.getElementById("scene-film");
   const filmWait = document.getElementById("film-wait");
   const filmSceneStatus = document.getElementById("film-scene-status");
-  const filmSceneSignin = document.getElementById("film-scene-signin");
   const filmRetry = document.getElementById("film-retry");
-  const filmSignin = document.getElementById("film-signin");
   const filmStatus = document.getElementById("film-status");
   const film = window.LanternFilm;
   const captionEl = document.getElementById("caption");
@@ -250,7 +248,6 @@
   function setFilmWait(text, mode) {
     if (filmWait) filmWait.hidden = !text;
     if (filmSceneStatus) filmSceneStatus.textContent = text || "";
-    if (filmSceneSignin) filmSceneSignin.hidden = mode !== "signin";
     if (filmRetry) filmRetry.hidden = mode !== "retry";
   }
 
@@ -300,14 +297,12 @@
       setFilmWait("The film service did not load. Check the connection and try again.", "retry");
       return;
     }
-    if (!film.signedIn()) {
-      setFilmWait("Continue with Puter to film this scene.", "signin");
-      return;
-    }
     const token = state.filmToken;
     setFilmWait("Filming scene " + (state.index + 1) + ". This can take a minute.", "");
     film
-      .filmScene(state.story, state.index, state.look)
+      .filmScene(state.story, state.index, state.look, function (text) {
+        if (token === state.filmToken) setFilmWait(text, "");
+      })
       .then(function (url) {
         if (token !== state.filmToken) {
           releaseFilmUrl(url);
@@ -319,34 +314,13 @@
       })
       .catch(function (err) {
         if (token !== state.filmToken) return;
-        const needsSignIn = !film.signedIn();
-        setFilmWait(
-          err && err.message ? err.message : "This scene could not be filmed.",
-          needsSignIn ? "signin" : "retry"
-        );
+        setFilmWait(err && err.message ? err.message : "This scene could not be filmed.", "retry");
       });
   }
 
   function prefetchFilm(index) {
-    if (!film || !film.signedIn() || !state.story || index >= state.story.scenes.length) return;
+    if (!film || !state.story || index >= state.story.scenes.length) return;
     film.filmScene(state.story, index, state.look).catch(function () {});
-  }
-
-  function continueWithPuter() {
-    if (!film) return;
-    setFilmWait("Opening Puter…", "");
-    film
-      .signIn()
-      .then(function () {
-        refreshFilmStatus();
-        if (state.story && !player.hidden && endCard.hidden) showFilm();
-      })
-      .catch(function (err) {
-        refreshFilmStatus();
-        const message = err && err.message ? err.message : "Puter sign-in did not finish.";
-        if (state.story && !player.hidden) setFilmWait(message, "signin");
-        if (filmStatus) filmStatus.textContent = message;
-      });
   }
 
   function performScene(scene) {
@@ -510,6 +484,7 @@
       return;
     }
     if (filmVideo && filmVideo.src && !filmVideo.hidden) {
+      filmVideo.currentTime = 0;
       const attempt = filmVideo.play();
       if (attempt && attempt.catch) attempt.catch(function () {});
     }
@@ -547,12 +522,9 @@
       filmStatus.textContent = "The film service did not load. Stories cannot be filmed until it does.";
       return;
     }
-    if (film.signedIn()) filmStatus.textContent = "Puter is ready. Each scene will be filmed in the selected style.";
-    else filmStatus.textContent = "Continue with Puter before a story can be filmed.";
+    filmStatus.textContent = "Open a story and each scene is filmed in the selected style.";
   }
 
-  if (filmSignin) filmSignin.addEventListener("click", continueWithPuter);
-  if (filmSceneSignin) filmSceneSignin.addEventListener("click", continueWithPuter);
   if (filmRetry) {
     filmRetry.addEventListener("click", function () {
       if (state.story && !player.hidden && endCard.hidden) showFilm();

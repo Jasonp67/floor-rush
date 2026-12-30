@@ -28,10 +28,10 @@
       <section id="view-home" class="view is-active" aria-label="Story library">
         <header class="hero">
           <p class="eyebrow">Lantern Stories</p>
-          <h1>Short tales, staged and told.</h1>
+          <h1>Short tales, filmed and told.</h1>
           <p class="lede">
             Watch a finished story with character voices, or type a prompt to
-            stage a new animated short.
+            film a new animated short.
           </p>
         </header>
 
@@ -41,31 +41,16 @@
           <button type="button" class="style-pick" data-style="cel" aria-pressed="false">Cel-shaded 3D</button>
         </div>
 
-        <form id="film-form" class="film-form" autocomplete="off">
+        <div id="film-form" class="film-form">
           <p class="film-copy">
-            The live stage cannot match filmed animation. PixVerse on
-            <a href="https://fal.ai/models/fal-ai/pixverse/v6/text-to-video" target="_blank" rel="noreferrer">fal.ai</a>
-            can film each scene: 3D animation for Pixar 3D, and comic for Cel-shaded 3D.
-            Each 8-second scene uses your fal.ai credits.
+            Each scene is filmed by an outside animation service through
+            <a href="https://puter.com" target="_blank" rel="noreferrer">Puter</a>:
+            PixVerse for the moving picture, with Pixar 3D or Cel-shaded 3D from the style you pick.
+            Continue with Puter once. Filmed scenes use that account's credits.
           </p>
-          <label for="film-key">fal.ai key</label>
-          <div class="weaver-row">
-            <input
-              id="film-key"
-              name="film-key"
-              type="password"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="Paste a fal.ai key"
-            />
-            <button type="submit" class="btn btn-primary">Save key</button>
-          </div>
-          <label class="film-toggle">
-            <input id="film-on" type="checkbox" />
-            Film stories with PixVerse when a key is saved
-          </label>
-          <p id="film-status" class="film-status-line">No film key saved. Stories play on the live stage.</p>
-        </form>
+          <button type="button" class="btn btn-primary" id="film-signin">Continue with Puter</button>
+          <p id="film-status" class="film-status-line">Stories are filmed when you continue with Puter.</p>
+        </div>
 
         <form id="weaver" class="weaver" autocomplete="off">
           <label for="idea">Change the story with a prompt</label>
@@ -104,10 +89,13 @@
         </div>
 
         <div class="stage-wrap">
-          <div id="stage" class="stage" aria-hidden="true">
-            <canvas id="scene-canvas"></canvas>
-            <video id="scene-film" playsinline muted hidden></video>
-            <p id="film-scene-status" class="film-scene-status" hidden></p>
+          <div id="stage" class="stage">
+            <video id="scene-film" playsinline muted loop hidden></video>
+            <div id="film-wait" class="film-wait" hidden>
+              <p id="film-scene-status" class="film-scene-status"></p>
+              <button type="button" class="btn btn-primary" id="film-scene-signin" hidden>Continue with Puter</button>
+              <button type="button" class="btn btn-ghost" id="film-retry" hidden>Try filming again</button>
+            </div>
             <div class="grain"></div>
             <div class="vignette"></div>
           </div>
@@ -154,9 +142,8 @@
       </section>
     </main>
 
-    <script src="../vendor/three.min.js"></script>
+    <script src="https://js.puter.com/v2/"></script>
     <script src="./film.js"></script>
-    <script src="./stage3d.js"></script>
     <script src="./stories.js"></script>
     <script src="./app.js"></script>
   </body>

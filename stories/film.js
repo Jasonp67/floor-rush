@@ -1,57 +1,41 @@
 (function (global) {
   "use strict";
 
-  const MODEL = "fal-ai/pixverse/v6/text-to-video";
-  const QUEUE = "https://queue.fal.run/" + MODEL;
-  const KEY_STORE = "lantern-fal-key";
-  const FILM_STORE = "lantern-film-on";
+  const MODELS = ["pixverse/pixverse-v6", "bytedance/seedance-2.0", "kling-4.0-flash"];
   const DB_NAME = "lantern-films";
   const DB_STORE = "clips";
 
-  function readKey() {
-    try {
-      return localStorage.getItem(KEY_STORE) || "";
-    } catch (err) {
-      return "";
-    }
+  function puterReady() {
+    return !!(global.puter && global.puter.ai && global.puter.auth);
   }
 
-  function writeKey(value) {
-    const key = String(value || "").trim();
+  function signedIn() {
     try {
-      if (key) localStorage.setItem(KEY_STORE, key);
-      else localStorage.removeItem(KEY_STORE);
-    } catch (err) {
-      /* storage may be blocked */
-    }
-    return key;
-  }
-
-  function filmEnabled() {
-    try {
-      return localStorage.getItem(FILM_STORE) === "1" && !!readKey();
+      return puterReady() && global.puter.auth.isSignedIn();
     } catch (err) {
       return false;
     }
   }
 
-  function setFilmEnabled(on) {
-    try {
-      localStorage.setItem(FILM_STORE, on ? "1" : "0");
-    } catch (err) {
-      /* storage may be blocked */
-    }
+  function filmEnabled() {
+    return puterReady();
   }
 
-  function styleName(look) {
-    return look === "cel" ? "comic" : "3d_animation";
+  function signIn() {
+    if (!puterReady()) {
+      return Promise.reject(new Error("The film service did not load. Check the connection and try again."));
+    }
+    if (signedIn()) return Promise.resolve();
+    return global.puter.auth.signIn({ attempt_temp_user_creation: true }).then(function () {
+      if (!signedIn()) throw new Error("Puter sign-in did not finish.");
+    });
   }
 
   function lookPrompt(look) {
     if (look === "cel") {
-      return "Cel-shaded 3D comic animation, bold black outlines, flat colors, expressive faces, cinematic camera moves, warm practical light.";
+      return "Cel-shaded 3D animation, clean ink outlines, flat color shapes, expressive faces, readable silhouettes, cinematic camera move, no live-action footage.";
     }
-    return "Cinematic stylized 3D animated short, soft film lighting, expressive cartoon characters, detailed faces, shallow depth of field, gentle camera move.";
+    return "Premium Pixar-style 3D animated short film. Soft cinematic lighting, expressive eyes, detailed hair and cloth, appealing character design, gentle camera move, shallow depth of field.";
   }
 
   function scenePrompt(story, scene, look) {
@@ -80,7 +64,7 @@
 
   function cacheKey(story, index, look) {
     const scene = story.scenes[index] || {};
-    return [look, story.title || "", index, scene.caption || ""].join("|");
+    return ["puter-v1", look, story.title || "", index, scene.caption || ""].join("|");
   }
 
   function openDb() {
@@ -140,99 +124,87 @@
       });
   }
 
-  function authHeaders(key) {
-    return {
-      Authorization: "Key " + key,
-      "Content-Type": "application/json",
+  function errorText(err) {
+    const code = err && (err.code || (err.error && err.error.code));
+    const message = err && (err.message || err.msg || (err.error && err.error.message));
+    if (code === "insufficient_funds") return "This Puter account is out of credits for another filmed scene.";
+    if (code === "auth_canceled" || code === "auth_window_closed") return "Puter sign-in was closed before the scene could be filmed.";
+    if (code === "popup_blocked") return "The browser blocked the Puter sign-in window. Allow popups and try again.";
+    if (code === "moderation_flagged" || (err && err.errorCode === "moderation_flagged")) {
+      return "The film service refused this scene. Change the prompt and try again.";
+    }
+    if (typeof message === "string" && message) return message;
+    return "The film service could not make this scene.";
+  }
+
+  function modelMissing(err) {
+    const message = String((err && (err.message || err.msg)) || "");
+    return /model not found/i.test(message);
+  }
+
+  async function generate(prompt, model) {
+    const options = {
+      model: model,
+      seconds: 8,
+      size: "1280x720",
+      generate_audio: false,
+      negative_prompt: "text, subtitles, watermark, logo, extra fingers, deformed hands, blurry, low poly, primitive shapes",
     };
-  }
-
-  function readError(response, body) {
-    if (response.status === 401 || response.status === 403) {
-      return "fal.ai rejected that key. Check the key and try again.";
-    }
-    const detail = body && (body.detail || body.error || body.message);
-    if (typeof detail === "string" && detail) return detail;
-    return "PixVerse could not film this scene.";
-  }
-
-  async function requestJson(url, options) {
-    const response = await fetch(url, options);
-    let body = null;
     try {
-      body = await response.json();
+      return await global.puter.ai.txt2vid(prompt, options);
     } catch (err) {
-      body = null;
+      const message = String((err && (err.message || err.msg)) || "");
+      if (!/seconds|duration|size|generate_audio|negative_prompt|bad_request/i.test(message) && err && err.code !== "bad_request") {
+        throw err;
+      }
+      return global.puter.ai.txt2vid(prompt, { model: model });
     }
-    if (!response.ok) {
-      const error = new Error(readError(response, body));
-      error.status = response.status;
-      throw error;
-    }
-    return body;
   }
 
-  async function waitForResult(job, key, signal) {
-    const statusUrl = job.status_url || QUEUE + "/requests/" + job.request_id + "/status";
-    const resultUrl = job.response_url || QUEUE + "/requests/" + job.request_id;
-    const started = Date.now();
-    while (Date.now() - started < 180000) {
-      if (signal && signal.aborted) throw new Error("Film cancelled.");
-      const status = await requestJson(statusUrl, {
-        headers: authHeaders(key),
-        signal: signal,
-      });
-      if (status.status === "COMPLETED") {
-        return requestJson(resultUrl, { headers: authHeaders(key), signal: signal });
-      }
-      if (status.status === "FAILED" || status.status === "CANCELLED") {
-        throw new Error("PixVerse could not film this scene.");
-      }
-      await new Promise(function (resolve) {
-        setTimeout(resolve, 2000);
-      });
+  async function clipUrl(video) {
+    const src = (video && video.src) || String(video || "");
+    if (!src) throw new Error("The film service finished without a video.");
+    try {
+      const response = await fetch(src);
+      if (!response.ok) throw new Error("download");
+      const blob = await response.blob();
+      if (!blob || !blob.size) throw new Error("empty");
+      return { blob: blob, url: URL.createObjectURL(blob), cached: true };
+    } catch (err) {
+      return { blob: null, url: src, cached: false };
     }
-    throw new Error("PixVerse took too long to film this scene.");
   }
 
-  async function filmScene(story, index, look, signal) {
-    const key = readKey();
-    if (!key) throw new Error("Add a fal.ai key to film this story.");
+  async function filmScene(story, index, look) {
+    if (!puterReady()) throw new Error("The film service did not load. Check the connection and try again.");
+    if (!signedIn()) throw new Error("Continue with Puter to film this story.");
     const id = cacheKey(story, index, look);
     const cached = await readClip(id);
     if (cached) return URL.createObjectURL(cached);
 
     const scene = story.scenes[index];
-    const job = await requestJson(QUEUE, {
-      method: "POST",
-      headers: authHeaders(key),
-      signal: signal,
-      body: JSON.stringify({
-        prompt: scenePrompt(story, scene, look),
-        aspect_ratio: "16:9",
-        resolution: "720p",
-        duration: 8,
-        style: styleName(look),
-        generate_audio_switch: false,
-        generate_multi_clip_switch: true,
-        negative_prompt: "text, subtitles, watermark, logo, extra fingers, deformed hands, blurry",
-      }),
-    });
-    const result = job.video ? job : await waitForResult(job, key, signal);
-    const url = result && result.video && result.video.url;
-    if (!url) throw new Error("PixVerse finished without a video.");
-    const file = await fetch(url, { signal: signal });
-    if (!file.ok) throw new Error("The filmed scene could not be downloaded.");
-    const blob = await file.blob();
-    await writeClip(id, blob);
-    return URL.createObjectURL(blob);
+    const prompt = scenePrompt(story, scene, look);
+    let lastError = null;
+    for (let i = 0; i < MODELS.length; i += 1) {
+      try {
+        const video = await generate(prompt, MODELS[i]);
+        const clip = await clipUrl(video);
+        if (clip.blob) await writeClip(id, clip.blob);
+        return clip.url;
+      } catch (err) {
+        lastError = err;
+        if (!modelMissing(err)) break;
+      }
+    }
+    const error = new Error(errorText(lastError));
+    error.code = lastError && lastError.code;
+    throw error;
   }
 
   global.LanternFilm = {
-    readKey: readKey,
-    writeKey: writeKey,
     filmEnabled: filmEnabled,
-    setFilmEnabled: setFilmEnabled,
+    signedIn: signedIn,
+    signIn: signIn,
     filmScene: filmScene,
     scenePrompt: scenePrompt,
   };

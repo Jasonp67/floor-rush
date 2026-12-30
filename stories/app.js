@@ -11,12 +11,12 @@
   const ideaInput = document.getElementById("idea");
   const weaverError = document.getElementById("weaver-error");
   const stage = document.getElementById("stage");
-  const canvas = document.getElementById("scene-canvas");
   const filmVideo = document.getElementById("scene-film");
+  const filmWait = document.getElementById("film-wait");
   const filmSceneStatus = document.getElementById("film-scene-status");
-  const filmForm = document.getElementById("film-form");
-  const filmKey = document.getElementById("film-key");
-  const filmOn = document.getElementById("film-on");
+  const filmSceneSignin = document.getElementById("film-scene-signin");
+  const filmRetry = document.getElementById("film-retry");
+  const filmSignin = document.getElementById("film-signin");
   const filmStatus = document.getElementById("film-status");
   const film = window.LanternFilm;
   const captionEl = document.getElementById("caption");
@@ -35,12 +35,6 @@
   const btnVoice = document.getElementById("btn-voice");
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let stage3d = null;
-  try {
-    stage3d = window.LanternStage ? window.LanternStage.create(canvas) : null;
-  } catch (err) {
-    stage3d = null;
-  }
 
   const state = {
     story: null,
@@ -55,8 +49,8 @@
     lineTimer: 0,
     look: "pixar",
     filmToken: 0,
-    filmAbort: null,
     filmUrl: "",
+    filmReady: false,
   };
 
   const VOICE_STYLE = {
@@ -184,15 +178,6 @@
     });
   }
 
-  function resizeCanvas() {
-    if (stage3d) stage3d.resize();
-  }
-
-  function renderCast(scene) {
-    if (!stage3d) return;
-    stage3d.showScene(scene.setting, scene.cast);
-  }
-
   function sceneLines(scene) {
     const lines =
       scene.lines && scene.lines.length
@@ -242,7 +227,6 @@
     playBlock.hidden = false;
     endTitle.textContent = story.title;
     show("player");
-    resizeCanvas();
     playScene(0);
   }
 
@@ -257,25 +241,27 @@
     captionEl.textContent = scene.caption;
     sceneCount.textContent = "Scene " + (index + 1) + " of " + state.story.scenes.length;
     progressFill.style.width = "0%";
-    renderCast(scene);
     btnPlay.textContent = state.playing ? "Pause" : "Play";
     showLine(null);
-    showFilm(scene);
-    if (state.playing) performScene(scene);
+    showFilm();
     loop();
   }
 
-  function setFilmStatus(text) {
-    if (!filmSceneStatus) return;
-    filmSceneStatus.hidden = !text;
-    filmSceneStatus.textContent = text || "";
+  function setFilmWait(text, mode) {
+    if (filmWait) filmWait.hidden = !text;
+    if (filmSceneStatus) filmSceneStatus.textContent = text || "";
+    if (filmSceneSignin) filmSceneSignin.hidden = mode !== "signin";
+    if (filmRetry) filmRetry.hidden = mode !== "retry";
+  }
+
+  function releaseFilmUrl(url) {
+    if (url && url.indexOf("blob:") === 0) URL.revokeObjectURL(url);
   }
 
   function clearFilm() {
     state.filmToken += 1;
-    if (state.filmAbort) state.filmAbort.abort();
-    state.filmAbort = null;
-    if (state.filmUrl) URL.revokeObjectURL(state.filmUrl);
+    state.filmReady = false;
+    releaseFilmUrl(state.filmUrl);
     state.filmUrl = "";
     if (filmVideo) {
       filmVideo.pause();
@@ -283,15 +269,16 @@
       filmVideo.hidden = true;
     }
     if (stage) stage.classList.remove("is-filmed");
-    setFilmStatus("");
+    setFilmWait("");
   }
 
   function playFilm(url) {
     if (!filmVideo) return;
-    if (state.filmUrl && state.filmUrl !== url) URL.revokeObjectURL(state.filmUrl);
+    if (state.filmUrl && state.filmUrl !== url) releaseFilmUrl(state.filmUrl);
     state.filmUrl = url;
     filmVideo.src = url;
     filmVideo.hidden = false;
+    filmVideo.loop = true;
     if (stage) stage.classList.add("is-filmed");
     filmVideo.currentTime = 0;
     if (state.playing) {
@@ -300,33 +287,66 @@
     }
   }
 
-  function showFilm(scene) {
+  function beginFilmedScene() {
+    state.filmReady = true;
+    setFilmWait("");
+    if (state.playing && state.story) performScene(state.story.scenes[state.index]);
+  }
+
+  function showFilm() {
     clearFilm();
-    if (!film || !film.filmEnabled() || !state.story) return;
+    if (!state.story) return;
+    if (!film || !film.filmEnabled()) {
+      setFilmWait("The film service did not load. Check the connection and try again.", "retry");
+      return;
+    }
+    if (!film.signedIn()) {
+      setFilmWait("Continue with Puter to film this scene.", "signin");
+      return;
+    }
     const token = state.filmToken;
-    const controller = new AbortController();
-    state.filmAbort = controller;
-    setFilmStatus("Filming scene " + (state.index + 1) + " with PixVerse…");
+    setFilmWait("Filming scene " + (state.index + 1) + ". This can take a minute.", "");
     film
-      .filmScene(state.story, state.index, state.look, controller.signal)
+      .filmScene(state.story, state.index, state.look)
       .then(function (url) {
         if (token !== state.filmToken) {
-          URL.revokeObjectURL(url);
+          releaseFilmUrl(url);
           return;
         }
         playFilm(url);
-        setFilmStatus("");
+        beginFilmedScene();
         prefetchFilm(state.index + 1);
       })
       .catch(function (err) {
-        if (token !== state.filmToken || (err && err.name === "AbortError")) return;
-        setFilmStatus(err && err.message ? err.message : "PixVerse could not film this scene.");
+        if (token !== state.filmToken) return;
+        const needsSignIn = !film.signedIn();
+        setFilmWait(
+          err && err.message ? err.message : "This scene could not be filmed.",
+          needsSignIn ? "signin" : "retry"
+        );
       });
   }
 
   function prefetchFilm(index) {
-    if (!film || !film.filmEnabled() || !state.story || index >= state.story.scenes.length) return;
+    if (!film || !film.signedIn() || !state.story || index >= state.story.scenes.length) return;
     film.filmScene(state.story, index, state.look).catch(function () {});
+  }
+
+  function continueWithPuter() {
+    if (!film) return;
+    setFilmWait("Opening Puter…", "");
+    film
+      .signIn()
+      .then(function () {
+        refreshFilmStatus();
+        if (state.story && !player.hidden && endCard.hidden) showFilm();
+      })
+      .catch(function (err) {
+        refreshFilmStatus();
+        const message = err && (err.message || err.msg) ? err.message || err.msg : "Puter sign-in did not finish.";
+        if (state.story && !player.hidden) setFilmWait(message, "signin");
+        if (filmStatus) filmStatus.textContent = message;
+      });
   }
 
   function performScene(scene) {
@@ -361,9 +381,7 @@
     state.raf = requestAnimationFrame(loop);
     if (!state.story || player.hidden) return;
     const t = now || performance.now();
-    if (stage3d) stage3d.render(t);
-
-    if (!state.playing || !endCard.hidden) return;
+    if (!state.playing || !endCard.hidden || !state.filmReady) return;
     const elapsed = t - state.sceneStarted;
     const heldLongEnough = elapsed >= state.sceneDuration;
     const speechReady = !state.voice || state.spoken;
@@ -487,6 +505,10 @@
     state.sceneStarted = performance.now();
     state.spoken = false;
     btnPlay.textContent = "Pause";
+    if (!state.filmReady) {
+      showFilm();
+      return;
+    }
     if (filmVideo && filmVideo.src && !filmVideo.hidden) {
       const attempt = filmVideo.play();
       if (attempt && attempt.catch) attempt.catch(function () {});
@@ -516,40 +538,27 @@
       button.classList.toggle("is-selected", selected);
       button.setAttribute("aria-pressed", String(selected));
     });
-    if (stage3d && stage3d.setLook) stage3d.setLook(next);
-    if (state.story && !player.hidden && endCard.hidden) {
-      showFilm(state.story.scenes[state.index]);
-    }
+    if (state.story && !player.hidden && endCard.hidden) showFilm();
   }
 
   function refreshFilmStatus() {
-    if (!film || !filmStatus) return;
-    const saved = !!film.readKey();
-    if (filmOn) filmOn.checked = film.filmEnabled();
-    if (!saved) filmStatus.textContent = "No film key saved. Stories play on the live stage.";
-    else if (film.filmEnabled()) filmStatus.textContent = "PixVerse will film each scene in the selected style.";
-    else filmStatus.textContent = "Key saved. Turn filming on to use PixVerse.";
+    if (!filmStatus) return;
+    if (!film || !film.filmEnabled()) {
+      filmStatus.textContent = "The film service did not load. Stories cannot be filmed until it does.";
+      return;
+    }
+    if (film.signedIn()) filmStatus.textContent = "Puter is ready. Each scene will be filmed in the selected style.";
+    else filmStatus.textContent = "Continue with Puter before a story can be filmed.";
   }
 
-  if (filmForm && film) {
-    filmForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      const saved = film.writeKey(filmKey.value);
-      filmKey.value = "";
-      if (saved) film.setFilmEnabled(true);
-      refreshFilmStatus();
+  if (filmSignin) filmSignin.addEventListener("click", continueWithPuter);
+  if (filmSceneSignin) filmSceneSignin.addEventListener("click", continueWithPuter);
+  if (filmRetry) {
+    filmRetry.addEventListener("click", function () {
+      if (state.story && !player.hidden && endCard.hidden) showFilm();
     });
-    if (filmOn) {
-      filmOn.addEventListener("change", function () {
-        film.setFilmEnabled(filmOn.checked);
-        refreshFilmStatus();
-        if (state.story && !player.hidden && endCard.hidden) {
-          showFilm(state.story.scenes[state.index]);
-        }
-      });
-    }
-    refreshFilmStatus();
   }
+  refreshFilmStatus();
 
   document.querySelectorAll(".style-pick").forEach(function (button) {
     button.addEventListener("click", function () {
@@ -607,17 +616,16 @@
     if (!state.voice) {
       stopSpeech();
       sound.stop();
-      if (state.playing && state.story && endCard.hidden && !state.spoken) {
+      if (state.playing && state.story && state.filmReady && endCard.hidden && !state.spoken) {
         showLinesQuietly(sceneLines(state.story.scenes[state.index]));
       }
-    } else if (state.playing && state.story && endCard.hidden) {
+    } else if (state.playing && state.story && state.filmReady && endCard.hidden) {
       state.spoken = false;
       sound.ensure();
       performScene(state.story.scenes[state.index]);
     }
   });
 
-  window.addEventListener("resize", resizeCanvas);
   window.addEventListener("keydown", (event) => {
     if (player.hidden) return;
     const tag = event.target && event.target.tagName;
